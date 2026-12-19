@@ -44,6 +44,29 @@ class GeckoLockTest < Minitest::Test
     assert_match(/\A\h{40}\z/, GL.fetch("runtime", "commit"))
   end
 
+  def test_一つの値だけ書き換える
+    text = <<~TOML
+      [runtime]
+      gecko = "160.0"   # 注は残る
+      commit = "aaa"
+      [stock]
+      gecko = "149.0.2"
+      [check]
+      max_gap = 2
+    TOML
+    out = GL.set(text, "runtime", "gecko", "162.0.1")
+    assert_includes out, %(gecko = "162.0.1"   # 注は残る\n)
+    assert_includes out, %([stock]\ngecko = "149.0.2"), "ほかの節の同じ鍵は触らない"
+    assert_includes GL.set(text, "check", "max_gap", 3), "max_gap = 3\n"
+    assert_equal({ "gecko" => "162.0.1", "commit" => "aaa" }, GL.parse(out)["runtime"])
+    assert_raises(GL::Error) { GL.set(text, "runtime", "nope", "x") }
+  end
+
+  def test_版から_tag
+    assert_equal "FIREFOX_160_0_RELEASE", GL.release_tag("160.0")
+    assert_equal "FIREFOX_162_0_1_RELEASE", GL.release_tag("162.0.1")
+  end
+
   def test_無い鍵は言う
     assert_raises(GL::Error) { GL.fetch("runtime", "nope") }
   end
