@@ -354,6 +354,14 @@ export class TabbrowserCompat {
    * (getRelatedElement) when a selected tab has no linkedPanel yet, and what
    * a lazy browser's first real use goes through.
    */
+  /**
+   * 156 で本家は `_insertBrowser` を公開の `insertBrowser` にした。tabs.mjs の
+   * getRelatedElement が lazy タブを選ぶときに呼ぶ。中身は同じ。
+   */
+  insertBrowser(aTab: any, aInsertedOnTabCreation = false) {
+    return this._insertBrowser(aTab, aInsertedOnTabCreation);
+  }
+
   // upstream: _insertBrowser@289fa96bb0 FIREFOX_143_0_1_RELEASE
   _insertBrowser(aTab: any, aInsertedOnTabCreation = false) {
     const window = this.window as any;
