@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
+require_relative "gecko_lock"
+
 # 名前と、置き場と、どの runtime を取るか。tools/src/defines.ts から移したもの。
 module FelesBuild
   module Defines
@@ -22,8 +24,9 @@ module FelesBuild
     # noraneko-runtime の代わりに素の Firefox で開発する。dev は prebuilt の omni.ja を
     # 触るだけなので、runtime との差(build/packaging と C++ の小さな二つ)に寄りかかっていない。
     # NORANEKO_STOCK_FIREFOX=1 で on。版は patch の当たる gecko-dev に合わせて固定する。
+    # 版そのものは gecko.lock の [stock] firefox(ここに数字を書かない)。
     STOCK_FIREFOX = !ENV["NORANEKO_STOCK_FIREFOX"].to_s.empty?
-    STOCK_FIREFOX_VERSION = ENV.fetch("NORANEKO_STOCK_FIREFOX_VERSION", "149.0.2")
+    STOCK_FIREFOX_VERSION = ENV.fetch("NORANEKO_STOCK_FIREFOX_VERSION") { GeckoLock.fetch("stock", "firefox") }
 
     APP_NAME = STOCK_FIREFOX ? "Firefox" : BRANDING[:display_name] # <name>.app (darwin)
     EXE_NAME = STOCK_FIREFOX ? "firefox" : BRANDING[:base_name]    # 実行ファイル

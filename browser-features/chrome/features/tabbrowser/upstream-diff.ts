@@ -22,7 +22,8 @@
 // Tags are fetched from the mozilla-firefox mirror and cached under
 // ~/.cache/noraneko; `--to` also takes a local path. Members are keyed
 // `Container.name` (`Tabbrowser.` may be left off; getters and setters are
-// `get name` / `set name`). Unstamped members are compared from ./UPSTREAM.
+// `get name` / `set name`). Unstamped members are compared from the tag in
+// gecko.lock at the repo root (`[tabbrowser] pin`).
 
 import { parseSync } from "oxc-parser";
 
@@ -38,7 +39,16 @@ for (let i = 0; i < Deno.args.length; i++) {
   if (next && !next.startsWith("--")) { args.set(a.slice(2), next); i++; }
   else args.set(a.slice(2), true);
 }
-const pin = (await Deno.readTextFile(here + "UPSTREAM")).trim();
+// gecko.lock is the one place Gecko versions are written (docs/decisions/0003).
+// Read only the line we need; tools/lib/gecko_lock.rb is the full reader.
+const lockPath = new URL("../../../../gecko.lock", import.meta.url).pathname;
+const lockSection = (await Deno.readTextFile(lockPath)).split(/^\[/m)
+  .find((s) => s.startsWith("tabbrowser]"));
+const pin = lockSection?.match(/^pin\s*=\s*"([^"]+)"/m)?.[1];
+if (!pin) {
+  console.error(`no [tabbrowser] pin in ${lockPath}`);
+  Deno.exit(2);
+}
 const toSpec = args.get("to") as string | undefined;
 const stampArg = args.get("stamp");
 const only = args.get("only") as string | undefined;

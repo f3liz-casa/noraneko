@@ -1,0 +1,25 @@
+# Gecko の錨。「この noraneko はどの Firefox で動くのか」を、ここにだけ書く。
+# 読むもの: tools/lib/defines.rb(stock)、tabbrowser の upstream-diff.ts(tabbrowser.pin)、
+#           tools/scripts/check-gecko-lock.rb(全部。deno task check:gecko)
+# なぜ一か所か: docs/decisions/0003-one-gecko-anchor.md
+# 書ける形は `key = "字"` と `key = 数` だけ(tools/lib/gecko_lock.rb が読む)。
+
+[runtime]
+# noraneko-runtime の browser/config/version.txt と、それを読んだ commit
+repo = "f3liz-casa/noraneko-runtime"
+gecko = "160.0"
+commit = "0647363276c2630770910828b304353c85a8cf3b"
+
+[stock]
+# NORANEKO_STOCK_FIREFOX=1 で取る素の Firefox(NORANEKO_STOCK_FIREFOX_VERSION で上書きできる)
+firefox = "149.0.2"
+
+[tabbrowser]
+# 刻印の無いメンバーを比べる先(upstream-diff.ts。前は features/tabbrowser/UPSTREAM)
+pin = "FIREFOX_143_0_1_RELEASE"
+# 最後に runtime で一周させた tag(features/tabbrowser/HANDOFF.md)
+verified = "FIREFOX_155_0_1_RELEASE"
+
+[check]
+# runtime.gecko と tabbrowser.verified の major がこれより開いたら check:gecko が言う
+max_gap = 2
