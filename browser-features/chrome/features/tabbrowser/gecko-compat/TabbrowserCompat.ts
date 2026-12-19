@@ -502,6 +502,30 @@ type Duplicates = DuplicateMembers<typeof moduleMethods>;
 // A duplicate shows up here as `Type true is not assignable to { duplicate: "name" }`.
 const _noDuplicateMembers: [Duplicates] extends [never] ? true : { duplicate: Duplicates } = true;
 
+/**
+ * 156 で本家は tab の位置を `_tPos` から `_index` に改名した(`tab.index` はそれを読み、
+ * SessionStore.restoreTab は `tab.index` が無いと投げる)。この移植は `_tPos` を書くので、
+ * tab の prototype に `_index` を `_tPos` の別名として置き、どちらの版でも同じ値が見えるようにする。
+ * 乗っ取る前に本家が書いた own の `_index`(最初のタブ)は、別名を隠さないよう `_tPos` に移す。
+ */
+function aliasTabIndex(window: any) {
+  const proto = window.customElements.get("tabbrowser-tab")?.prototype;
+  if (proto && !Object.getOwnPropertyDescriptor(proto, "_index")) {
+    Object.defineProperty(proto, "_index", {
+      configurable: true,
+      get(this: any) { return this._tPos; },
+      set(this: any, v: number) { this._tPos = v; },
+    });
+  }
+  for (const tab of window.document.querySelectorAll("tab.tabbrowser-tab")) {
+    if (Object.prototype.hasOwnProperty.call(tab, "_index")) {
+      const v = (tab as any)._index;
+      delete (tab as any)._index;
+      if ((tab as any)._tPos === undefined) (tab as any)._tPos = v;
+    }
+  }
+}
+
 export function initCompat(window: any) {
   // Merge canonical module implementations onto the compat prototype so
   // the instance exposes full gBrowser behavior (modules may overwrite
@@ -529,6 +553,8 @@ export function initCompat(window: any) {
       );
     } catch (_) { /* best-effort merge */ }
   }
+
+  aliasTabIndex(window);
 
   const compat = new TabbrowserCompat(window);
   compat._bindDomElements();
