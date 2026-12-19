@@ -213,27 +213,42 @@ export class TabbrowserCompat {
     // Define lazy module getters exactly like tabbrowser.js (Lines 105-130)
     ChromeUtils.defineESModuleGetters(this, {
       AsyncTabSwitcher: "moz-src:///browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs",
-      PictureInPicture: "resource://gre/modules/PictureInPicture.sys.mjs",
       SmartTabGroupingManager: "moz-src:///browser/components/tabbrowser/SmartTabGrouping.sys.mjs",
       SponsorProtection: "moz-src:///browser/components/newtab/SponsorProtection.sys.mjs",
       TabMetrics: "moz-src:///browser/components/tabbrowser/TabMetrics.sys.mjs",
-      TabStateFlusher: "resource:///modules/sessionstore/TabStateFlusher.sys.mjs",
       TaskbarTabsUtils: "resource:///modules/taskbartabs/TaskbarTabsUtils.sys.mjs",
       TaskbarTabs: "resource:///modules/taskbartabs/TaskbarTabs.sys.mjs",
       GenAI: "resource:///modules/GenAI.sys.mjs",
       TabNotes: "moz-src:///browser/components/tabnotes/TabNotes.sys.mjs",
     });
-    // Moved between 143 (resource:///modules) and 154 (moz-src:///…/urlbar);
-    // TabProgressListener.onLocationChange reaches for it on every load.
-    ChromeUtils.defineLazyGetter(this, "UrlbarProviderOpenTabs", () => {
-      for (const url of [
-        "resource:///modules/UrlbarProviderOpenTabs.sys.mjs",
+    // Modules upstream moved from resource:// to moz-src:// between the versions
+    // this port runs on. Try the newer path first, then the older one, so one
+    // build works on both sides of the move.
+    //   UrlbarProviderOpenTabs: resource:///modules (143) → moz-src (154)
+    //   TabStateFlusher:        resource:///modules/sessionstore (155) → moz-src (156/157)
+    //   PictureInPicture:       resource://gre/modules (older) → moz-src (155)
+    const movedModules: Record<string, string[]> = {
+      UrlbarProviderOpenTabs: [
         "moz-src:///browser/components/urlbar/UrlbarProviderOpenTabs.sys.mjs",
-      ]) {
-        try { return ChromeUtils.importESModule(url).UrlbarProviderOpenTabs; } catch (_) { /* next */ }
-      }
-      throw new Error("UrlbarProviderOpenTabs.sys.mjs not found under either path");
-    });
+        "resource:///modules/UrlbarProviderOpenTabs.sys.mjs",
+      ],
+      TabStateFlusher: [
+        "moz-src:///browser/components/sessionstore/TabStateFlusher.sys.mjs",
+        "resource:///modules/sessionstore/TabStateFlusher.sys.mjs",
+      ],
+      PictureInPicture: [
+        "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
+        "resource://gre/modules/PictureInPicture.sys.mjs",
+      ],
+    };
+    for (const [name, urls] of Object.entries(movedModules)) {
+      ChromeUtils.defineLazyGetter(this, name, () => {
+        for (const url of urls) {
+          try { return ChromeUtils.importESModule(url)[name]; } catch (_) { /* next */ }
+        }
+        throw new Error(`${name}.sys.mjs not found under any of: ${urls.join(", ")}`);
+      });
+    }
   }
 
   // Filled in by defineESModuleGetters above (type only; `declare` emits nothing).
