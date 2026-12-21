@@ -100,6 +100,9 @@ new Workflow({
                 "browser-features/chrome/features/tabbrowser/**",
                 "browser-features/webext-actors/**", // 内蔵の actor は kit で組む(0007)。組めるかと、起きるかを見る
                 "kit/**",
+                "browser-features/modules/modules/BrowserGlue.sys.mts", // 起動時の actor の選びかた
+                "browser-features/modules/modules/NoranekoStartup.sys.mts",
+                "tools/lib/dev_env_manager.rb", // 試験の profile の pref
             ],
         },
     },

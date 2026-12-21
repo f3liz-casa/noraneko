@@ -34,5 +34,6 @@
   違うのは actor.json に kit の鍵(`webFrame: false`、`abi: null`、`permissions: []`、`sandbox: null`)が
   増えることと、settings-bridge の content.js の中の `//#region` の path の注記(stage が一段深い)だけ。
 - `_stage/` に kit の写しと node_modules が置かれる(.gitignore 済み、root の deno.json も見ない)。
-- まだ残っている二本目の道(BrowserGlue の古い JSActor と opt-in の pref)は、別の PR で一つずつ外す。
-  既定を新しい道に切り替え、実機で確かめてから古いほうを消す。
+- 二本目の道(BrowserGlue の古い JSActor)は、まず既定を新しい道に切り替える(pref の既定を on。
+  false にすると古い JSActor に戻る)。手元と CI の profile も pref を書かずに、製品と同じ既定で走る。
+  実機で newtab・設定・about:preferences を確かめてから、古い JSActor と pref を一つずつ消す。
