@@ -1,0 +1,9 @@
+{
+  "kit": "1",
+  "note": "registry が noraneko から借りる道具の地図。registry の scripts/kit.rb が、kit.lock の commit のこの地図どおりに写し、CI で同じかを確かめる。from は noraneko の path、to は registry の path。dir は中身を丸ごと(to の中で、ここに無い file は registry のもの)。",
+  "files": [
+    { "from": "kit/webext-actors", "to": "tooling/webext-actors", "dir": true },
+    { "from": "kit/build-drop.rb", "to": "scripts/build-drop.rb" },
+    { "from": "kit/lib/drops_spec.rb", "to": "scripts/lib/drops_spec.rb" }
+  ]
+}

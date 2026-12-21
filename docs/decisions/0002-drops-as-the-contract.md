@@ -24,7 +24,7 @@ Drops を「機能の配りかた」から、noraneko 全体の **契約** に�
 |---|---|---|
 | spec(契約) | ABI、manifest と actor.json の形、xpi の中の配置、別名の規則、版の書きかた | noraneko の `spec/`([0005](0005-spec-in-one-place.md)) |
 | host | 見る・入れる・外す・起動時の入れ直し・記録 | noraneko |
-| kit | build.ts、build-drop.rb、defineActor など。spec から型と照合を生成 | spec と同じ場所 |
+| kit | build.ts、build-drop.rb、defineActor など。spec から型と照合を生成 | noraneko の `kit/`([0006](0006-kit-in-one-place.md)) |
 | std | 殻と lib drop | registry |
 | shelf | 配る側(CI、判、台帳、dl.f3liz.casa) | registry |
 
