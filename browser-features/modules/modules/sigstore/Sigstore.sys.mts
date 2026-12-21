@@ -11,16 +11,9 @@
  */
 import { SigstoreVerifier } from "@freedomofpress/sigstore-browser";
 import trustedRoot from "./trusted_root.json" with { type: "json" };
-
-export interface AttestationCheck {
-  who: string;
-  identity: string;
-  issuer: string;
-  ok: boolean;
-  reason?: string;
-  logIndex?: number;
-  rekorUrl?: string;
-}
+import type { AttestationCheck } from "../../../../spec/types.ts";
+// 約束の型は spec/types.ts に一つだけ置く(Drops 設計案の段階 3)。ここからも今までどおり読める
+export type { AttestationCheck };
 
 let verifierPromise: Promise<SigstoreVerifier> | null = null;
 function verifier(): Promise<SigstoreVerifier> {

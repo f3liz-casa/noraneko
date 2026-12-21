@@ -18,3 +18,4 @@
 | [0002](0002-drops-as-the-contract.md) | Drops を noraneko 全体の契約にする | 提案 |
 | [0003](0003-one-gecko-anchor.md) | Gecko の版を gecko.lock 一か所に書く | 提案 |
 | [0004](0004-follow-the-runtime.md) | 新しい runtime で noraneko を毎日回し、通ったら gecko.lock を上げる | 提案 |
+| [0005](0005-spec-in-one-place.md) | Drops の約束(spec)を noraneko の中の一か所に置く | 提案 |

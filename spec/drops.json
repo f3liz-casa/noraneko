@@ -1,0 +1,100 @@
+{
+  "spec": "1.0",
+  "note": "Drops の約束の、名前と別名の規則。ここが正で、TS と Ruby は tools/scripts/gen-spec.rb がここから書く。手で写さない。足すのは minor、変えるのは major。",
+  "names": {
+    "registry": {
+      "pattern": "[a-z0-9][a-z0-9._-]{0,31}",
+      "note": "registry の名前"
+    },
+    "drop": {
+      "pattern": "[a-z0-9][a-z0-9._-]{0,63}",
+      "note": "drop の札(registry の中の dir の名前)"
+    },
+    "uuid": {
+      "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+      "note": "drop の正体。小文字"
+    },
+    "semver": {
+      "pattern": "\\d+\\.\\d+\\.\\d+",
+      "note": "配る版。dl の /drop/<uuid>/v/<semver>/"
+    }
+  },
+  "alias": {
+    "note": "resource:// の別名。版を含めるのは、module cache が URL 単位で、同じ session で版を替えたとき古いのが残らないように",
+    "sanitize": {
+      "pattern": "[^a-z0-9]",
+      "with": "-",
+      "ignore_case": true,
+      "lowercase": true
+    },
+    "drop": {
+      "prefix": "noraneko-drop-",
+      "note": "drop の xpi の root。入れる側が張り、build-drop が parent/child の URL をこれに書き換える"
+    },
+    "dep": {
+      "prefix": "noraneko-dep-",
+      "note": "library drop の root。入れる側が張り、build.ts が lib.js と wasm/ をここから読む"
+    }
+  },
+  "examples": {
+    "note": "TS と Ruby の生成物が同じ答えを出すかを見る例。tools/test/drops_spec_test.rb と spec/spec_test.ts が読む",
+    "names": {
+      "registry": {
+        "ok": [
+          "f3liz",
+          "my.reg_1"
+        ],
+        "ng": [
+          "F3liz",
+          "-x",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      },
+      "drop": {
+        "ok": [
+          "tab-stack",
+          "a.b_c-1"
+        ],
+        "ng": [
+          "Tab",
+          "_x",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      },
+      "uuid": {
+        "ok": [
+          "0f8a6c2e-1b3d-4e5f-8a9b-0c1d2e3f4a5b"
+        ],
+        "ng": [
+          "0F8A6C2E-1B3D-4E5F-8A9B-0C1D2E3F4A5B",
+          "0f8a6c2e1b3d4e5f8a9b0c1d2e3f4a5b"
+        ]
+      },
+      "semver": {
+        "ok": [
+          "1.0.0",
+          "10.20.30"
+        ],
+        "ng": [
+          "1.0",
+          "v1.0.0",
+          "1.0.0-rc1"
+        ]
+      }
+    },
+    "alias": [
+      {
+        "kind": "drop",
+        "uuid": "0f8a6c2e-1b3d-4e5f-8a9b-0c1d2e3f4a5b",
+        "version": "1.2.3",
+        "is": "noraneko-drop-0f8a6c2e-1b3d-4e5f-8a9b-0c1d2e3f4a5b-1-2-3"
+      },
+      {
+        "kind": "dep",
+        "uuid": "0F8A6C2E-1B3D-4E5F-8A9B-0C1D2E3F4A5B",
+        "version": "0.1.0",
+        "is": "noraneko-dep-0f8a6c2e-1b3d-4e5f-8a9b-0c1d2e3f4a5b-0-1-0"
+      }
+    ]
+  }
+}

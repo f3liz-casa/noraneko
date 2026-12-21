@@ -18,6 +18,7 @@
 // globals (Services, ChromeUtils, window, ...) outside of method/hook bodies.
 
 import * as path from "@std/path";
+import { depAlias as specDepAlias } from "./_shared/spec.gen.ts";
 
 const ROOT = path.dirname(path.fromFileUrl(import.meta.url));
 const DIST = path.join(ROOT, "_dist");
@@ -78,8 +79,8 @@ const DROP: DropInfo | null = (() => {
 const DEPS: Dep[] = DROP?.deps ?? [];
 /** The name a dep's lib.js binds in the scope (and the name the bundler maps the import to) */
 export const depGlobal = (name: string) => "nora_dep_" + name.replace(/[^a-z0-9]/gi, "_");
-/** resource alias of a dep: noraneko-dep-<uuid>-<semver> (Drops.sys.mts sets it; the same rule) */
-const depAlias = (d: Dep) => `noraneko-dep-${d.uuid}-${d.version}`.replace(/[^a-z0-9]/gi, "-").toLowerCase();
+/** resource alias of a dep. The rule lives in spec/drops.json; Drops.sys.mts reads the same generated copy */
+const depAlias = (d: Dep) => specDepAlias(d.uuid, d.version);
 
 interface Actor {
   dir: string;

@@ -8,13 +8,6 @@
 
 const PREF_REGISTRIES = "noraneko.drops.registries"; // JSON: Registry[]。空なら既定の一つ
 
-/** drop を配る registry(iOS の代替ストアと同じ絵: 既定の一つ + 本人が足したもの) */
-export interface Registry {
-  name: string;
-  base: string; // 例: https://dl.f3liz.casa/drop  → <base>/<uuid>/manifest.json
-  identity: string; // 判を押す workflow(Fulcio の cert の SAN)
-  issuer: string;
-}
 export const DEFAULT_REGISTRY: Registry = {
   name: "f3liz",
   base: "https://dl.f3liz.casa/drop",
@@ -48,14 +41,12 @@ function registryByName(name?: string): Registry {
   return r;
 }
 
-/** registry の名前(短い)。drop / dep の名前(札)はもっと長い */
-export const REGISTRY_NAME_RE = /^[a-z0-9][a-z0-9._-]{0,31}$/;
-/** drop / dep の名前(札)の形。正体は uuid で、これは人が読むためのもの */
-export const DROP_NAME_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
-/** drop の正体。この字が全部を引く */
-export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-/** library(dep)の版。semver 三つ */
-export const SEMVER_RE = /^\d+\.\d+\.\d+$/;
+// 名前・uuid・版の形は Drops の約束(spec/drops.json)。ここで書かず、生成された spec.sys.mjs から読む
+import { DROP_NAME_RE, REGISTRY_NAME_RE, SEMVER_RE, UUID_RE } from "./spec.sys.mjs";
+import type { DepRef, DropEntry, DropManifest, Registry, Shot } from "../../../../spec/types.ts";
+// 約束の型は spec/types.ts に一つだけ置く(Drops 設計案の段階 3)。ここからも今までどおり読める
+export type { Registry, DropEntry, Shot, DropManifest, DepRef };
+export { DROP_NAME_RE, REGISTRY_NAME_RE, SEMVER_RE, UUID_RE };
 
 /**
  * drop の正体は uuid(registry の drop.toml で一度振ったら変えない)。配る URL も、ここに入れる字も uuid。
@@ -64,49 +55,6 @@ export function parseUuid(ref: string): string {
   const u = ref.trim().toLowerCase();
   if (!UUID_RE.test(u)) throw new Error(`書きかたは uuid(例: ec4dfa7c-9e5a-4c1d-8d0d-771e3ee81030): ${ref}`);
   return u;
-}
-
-export interface DropEntry {
-  id: string;
-  name: string;
-  version: string;
-  file: string;
-  sha256: string;
-  size: number;
-}
-/** 絵の一枚。どの entry の xpi に入っているかを、manifest が覚えている */
-export interface Shot {
-  file: string;
-  type?: string;
-  size?: number;
-  in: string;
-}
-export interface DropManifest {
-  uuid: string;
-  name: string; // 札(registry の中の dir の名前)
-  note?: string;
-  contact?: string[]; // 作者の連絡先。"gh/<user>" "mail/<addr>" "social/<@user@host か URL>" か URL(drop.toml から CI が写す)
-  source?: { repo?: string; commit?: string; commit_time?: string; path?: string };
-  entries: DropEntry[];
-  lib?: boolean; // library drop(actor を持たない。使う drop の scope に読まれる)
-  deps?: DepRef[];
-  /**
-   * 96px までの PNG。同じ bytes が **xpi の中**(`in` の xpi の `icon.png`)と、
-   * **manifest の隣**(dl の `/drop/<uuid>/<file>`)の両方にある。
-   * 一枚を見るときは落とした xpi から読む(取りに行かない)。棚は落とす前なので隣のほうを使い、
-   * 配る側がこの sha256 を照らしてからでないと返さない。
-   */
-  icon?: { file: string; type?: string; size?: number; sha256: string; in?: string };
-  /** xpi の中の絵。落として判を見たあと(= 一枚を開いたとき)だけ読む */
-  shots?: Shot[];
-}
-/** 使う library drop。registry の build が版を固定して manifest に写す(組み直さない限り古いまま) */
-export interface DepRef {
-  name: string;
-  uuid: string;
-  version: string; // semver(1.0.0)。dl の /drop/<uuid>/v/<semver>/ から落とす
-  lib: boolean; // lib.js を持つ(content の scope に先に読む)
-  wasm: boolean; // wasm/ を持つ(Tsubaki の runtime)
 }
 
 /** dl の path: <uuid>(最新)か <uuid>/v/<semver>(その版のまま) */
