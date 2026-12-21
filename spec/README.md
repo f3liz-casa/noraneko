@@ -14,7 +14,6 @@ drop を作る側([kit/](../kit/README.md)。registry が版で借りる)と、
 
 - `browser-features/modules/modules/drops/spec.sys.mts`
 - `kit/webext-actors/_shared/spec.gen.ts`
-- `browser-features/webext-actors/_shared/spec.gen.ts`(内蔵の actor。段階 5 で kit に合流)
 - `kit/lib/drops_spec.rb`(Ruby の側の試験は `tools/test/drops_spec_test.rb`)
 
 版は `drops.json` の `"spec"`。足すのは minor、変える(今まで通っていたものを通さなくする)のは major。

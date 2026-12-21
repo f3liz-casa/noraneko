@@ -20,3 +20,4 @@
 | [0004](0004-follow-the-runtime.md) | 新しい runtime で noraneko を毎日回し、通ったら gecko.lock を上げる | 提案 |
 | [0005](0005-spec-in-one-place.md) | Drops の約束(spec)を noraneko の中の一か所に置く | 提案 |
 | [0006](0006-kit-in-one-place.md) | drop を作る道具(kit)を noraneko の kit/ に一つ置き、registry は版で借りる | 提案 |
+| [0007](0007-builtins-on-the-drop-road.md) | 内蔵の actor を drop と同じ道具で組み、同じ道で入れる | 提案 |

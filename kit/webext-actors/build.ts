@@ -115,7 +115,18 @@ interface Abi {
   key_combo: { modifiers: Record<string, string>; named: Record<string, string> };
   props: { any: string[]; prefixes: string[]; url_valued: string[]; url_schemes: string[] };
 }
-const ABI: Abi = JSON.parse(Deno.readTextFileSync(path.join(ROOT, "abi.json")));
+/**
+ * 内蔵の actor(noraneko が本体と一緒に配るもの。drop.json が無い)は殻を使わないので、表も要らない。
+ * 表が無いときは、許すものの行は空で、actor.json の abi も null になる。drop は表が無ければ止める。
+ */
+const ABI: Abi | null = (() => {
+  try {
+    return JSON.parse(Deno.readTextFileSync(path.join(ROOT, "abi.json")));
+  } catch (e) {
+    if (DROP) throw e;
+    return null;
+  }
+})();
 
 /** 自分の名前空間。ここの pref は、書かなくても読み書きできる */
 const ownPrefix = () => `noraneko.${DROP?.name ?? ""}.`;
@@ -154,7 +165,7 @@ function grantsOf(): { name: string; ja: string }[] {
   const p = DROP?.permissions ?? {};
   const out: { name: string; ja: string }[] = [];
   for (const [name, value] of Object.entries(p)) {
-    const spec = ABI.permissions[name];
+    const spec = ABI?.permissions[name];
     if (!spec) continue;
     if (spec.shape === "flag") {
       if (value === true) out.push({ name, ja: spec.ja });
@@ -581,7 +592,7 @@ function genActorJson(a: Actor): string {
     // JS that a reviewer reads line by line.
     webFrame: permissionsOf().webFrame,
     // 入れる人の画面はこれを読む。殻の語彙ぜんぶではなく、この drop が宣言した行だけ。
-    abi: ABI.abi,
+    abi: ABI?.abi ?? null,
     permissions: grantsOf(),
     // 「宣言した以外のことはできない」と言い切れるのは、この drop に自分の JS が
     // 一枚も無いとき。読んで当てるのではなく、組んだ側が押す印。

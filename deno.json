@@ -35,6 +35,7 @@
   },
   "exclude": [
     "**/_dist/**/*",
+    "**/_stage/**/*",
     "libs/@types/gecko/**/*",
     "node_modules/**/*",
     "workflows/**/*",
