@@ -3,6 +3,7 @@
 // Section: Lifecycle · Tab Switcher · Progress Listeners
 
 import type { TabbrowserCompat } from "../TabbrowserCompat.ts";
+import { setTabPermanentKey } from "../compat-helpers.ts";
 
 const { XPCOMUtils } = ChromeUtils.importESModule("resource://gre/modules/XPCOMUtils.sys.mjs");
 
@@ -68,7 +69,7 @@ export const methods = {
     const initialBrowser = this.selectedBrowser as any;
     if (initialTab && initialBrowser) {
       this._tabForBrowser.set(initialBrowser, initialTab);
-      (initialTab as any).permanentKey = initialBrowser.permanentKey;
+      setTabPermanentKey(initialTab, initialBrowser.permanentKey);
       (initialTab as any)._tPos = 0;
       (initialTab as any)._fullyOpen = true;
       (initialTab as any).linkedBrowser = initialBrowser;

@@ -20,7 +20,7 @@ declare module "../TabbrowserCompat.ts" {
     removeAllTabsBut(keepTab: any, options?: any): void;
     closeTabsByURI(urisToClose: any[]): Promise<number>;
     pinTab(tab: MozTabbrowserTab, options?: any): void;
-    unpinTab(tab: MozTabbrowserTab): void;
+    unpinTab(tab: MozTabbrowserTab, options?: any): void;
     showTab(tab: MozTabbrowserTab): void;
     hideTab(tab: MozTabbrowserTab, source?: string): void;
     duplicateTab(tab: MozTabbrowserTab, restoreTabImmediately?: boolean, options?: any): any;
@@ -509,8 +509,12 @@ export const methods = {
       skipSessionStore = false,
       isUserTriggered,
       telemetrySource,
+      metricsContext,
     }: any = {},
   ): boolean {
+    metricsContext = this._metricsContextOf({ metricsContext, isUserTriggered, telemetrySource });
+    isUserTriggered = metricsContext.isUserTriggered;
+    telemetrySource = metricsContext.telemetrySource;
     const win = this.window as any;
     const tab = aTab as any;
     if (tab.closing || this._windowIsClosing) {
@@ -657,6 +661,7 @@ export const methods = {
         skipSessionStore,
         isUserTriggered,
         telemetrySource,
+        metricsContext,
       },
     });
     tab.dispatchEvent(evt);
@@ -843,6 +848,7 @@ export const methods = {
       skipSessionStore,
       isUserTriggered,
       telemetrySource,
+      metricsContext,
     }: any = {},
   ) {
     const win = this.window as any;
@@ -874,6 +880,7 @@ export const methods = {
         skipSessionStore,
         isUserTriggered,
         telemetrySource,
+        metricsContext,
       })
     ) {
       return;
@@ -1117,8 +1124,8 @@ export const methods = {
 
   /** Pin `aTab`: it moves into the pinned container and gets the `pinned` attribute. */
   // upstream: pinTab@84399e5062 FIREFOX_143_0_1_RELEASE
-  pinTab(aTab: MozTabbrowserTab, { telemetrySource }: any = {}) {
-    telemetrySource ??= this.TabMetrics.METRIC_SOURCE.UNKNOWN;
+  pinTab(aTab: MozTabbrowserTab, options: any = {}) {
+    const metricsContext = this._metricsContextOf(options);
     const tab = aTab as any;
     if (tab.pinned || tab == (this.window as any).FirefoxViewHandler.tab) {
       return;
@@ -1129,11 +1136,11 @@ export const methods = {
 
     tab.setAttribute("pinned", "true");
     this._updateTabBarForPinnedTabs();
-    this._notifyPinnedStatus(tab, { telemetrySource });
+    this._notifyPinnedStatus(tab, { metricsContext });
   },
 
   // upstream: unpinTab@487c881bd5 FIREFOX_143_0_1_RELEASE
-  unpinTab(aTab: MozTabbrowserTab) {
+  unpinTab(aTab: MozTabbrowserTab, options: any = {}) {
     const tab = aTab as any;
     if (!tab.pinned) {
       return;
@@ -1150,7 +1157,7 @@ export const methods = {
     tab.style.marginInlineStart = "";
     tab._pinnedUnscrollable = false;
     this._updateTabBarForPinnedTabs();
-    this._notifyPinnedStatus(tab);
+    this._notifyPinnedStatus(tab, options);
   },
 
   /**

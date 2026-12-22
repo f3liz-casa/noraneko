@@ -3,6 +3,7 @@
 // Section: Browser Creation — "how is a new browser DOM element created?"
 
 import type { TabbrowserCompat } from "../TabbrowserCompat.ts";
+import { setTabPermanentKey } from "../compat-helpers.ts";
 
 /** @augments TabbrowserCompat */
 declare module "../TabbrowserCompat.ts" {
@@ -182,7 +183,7 @@ export const methods = {
 
     (tab as any).linkedBrowser = b;
     this._tabForBrowser.set(b, tab);
-    (tab as any).permanentKey = b.permanentKey;
+    setTabPermanentKey(tab, b.permanentKey);
     (tab as any)._browserParams = {
       uriIsAboutBlank,
       remoteType,

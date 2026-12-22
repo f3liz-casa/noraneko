@@ -6,3 +6,21 @@ export function dispatch(target: EventTarget | null, name: string, detail?: any)
   if (!target) return;
   target.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
 }
+
+/**
+ * tab の permanentKey を browser のものに揃える。
+ *
+ * 162 から本家の tab.mjs は `get permanentKey() { return this.linkedBrowser?.permanentKey }` だけを持ち、
+ * setter が無い(代入すると strict mode の TypeError で、tabbrowser の初期化がそこで止まる)。
+ * その版では tab は browser から読むので、代入しなくても同じ値になる。setter の無い getter が
+ * 見つかったときだけ代入を飛ばし、それより前の版(ただの property)では今までどおり代入する。
+ */
+export function setTabPermanentKey(tab: any, key: unknown): void {
+  for (let o = tab; o; o = Object.getPrototypeOf(o)) {
+    const d = Object.getOwnPropertyDescriptor(o, "permanentKey");
+    if (!d) continue;
+    if (d.get && !d.set) return; // 162 以降: browser から読む
+    break;
+  }
+  tab.permanentKey = key;
+}

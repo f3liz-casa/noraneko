@@ -4,6 +4,7 @@
 
 import type { TabbrowserCompat } from "../TabbrowserCompat.ts";
 import { TabProgressListener, URILoadingWrapper } from "../tabbrowser-scope.ts";
+import { setTabPermanentKey } from "../compat-helpers.ts";
 
 /** @augments TabbrowserCompat */
 declare module "../TabbrowserCompat.ts" {
@@ -146,7 +147,7 @@ export const methods = {
     tab.linkedPanel = uniqueId;
     this._selectedTab = tab;
     this._selectedBrowser = browser;
-    tab.permanentKey = browser.permanentKey;
+    setTabPermanentKey(tab, browser.permanentKey);
     tab._tPos = 0;
     tab._fullyOpen = true;
     tab.linkedBrowser = browser;

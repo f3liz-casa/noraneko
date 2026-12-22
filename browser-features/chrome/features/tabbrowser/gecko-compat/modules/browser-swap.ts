@@ -3,6 +3,7 @@
 
 import type { TabbrowserCompat } from "../TabbrowserCompat.ts";
 import { TabProgressListener, updateUserContextUIIndicator } from "../tabbrowser-scope.ts";
+import { setTabPermanentKey } from "../compat-helpers.ts";
 
 /** @augments TabbrowserCompat */
 declare module "../TabbrowserCompat.ts" {
@@ -294,11 +295,11 @@ export const swapBrowserMethods = {
     const ourPermanentKey = ourBrowser.permanentKey;
     ourBrowser.permanentKey = (otherBrowser as any).permanentKey;
     (otherBrowser as any).permanentKey = ourPermanentKey;
-    (ourTab as any).permanentKey = ourBrowser.permanentKey;
+    setTabPermanentKey(ourTab, ourBrowser.permanentKey);
     if (remoteBrowser) {
       const otherTab = remoteBrowser.getTabForBrowser(otherBrowser);
       if (otherTab) {
-        otherTab.permanentKey = (otherBrowser as any).permanentKey;
+        setTabPermanentKey(otherTab, (otherBrowser as any).permanentKey);
       }
     }
 
