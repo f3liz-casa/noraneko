@@ -21,7 +21,7 @@
 //
 // IMPORTANT: the module top level must be pure. Reference Firefox globals
 // (Services, ChromeUtils, window, exportFunction, browser) only *inside* method
-// or hook bodies — the build imports this file under Node to read `meta`, and
+// or hook bodies — the build imports this file under Deno to read `meta`, and
 // top-level use of those globals would throw there.
 
 export interface ActorMeta {

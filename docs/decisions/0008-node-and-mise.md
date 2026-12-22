@@ -35,6 +35,9 @@
   @types/gecko に esnext.collection を足し、classList の null を一か所だけ見るようにした(動きは同じ)。
 - kit の build.ts は actor.ts を走らせて meta を読む。deno は JSX(.tsx)と dep の lib(名前で引く .ts)の中まで
   面倒を見たが、Node は見ないので、一度 rolldown で一枚の .mjs に束ねてから import する(registry の newtab-hello がそれ)。
+- kit/webext-actors/_shared/defineActor.ts の「Deno で import する」という注記は、あえて直していない。
+  この file は drop の source/ に同梱されるので、一字変えると registry の 13 の drop の bytes が変わり、
+  中身は同じなのに判を押し直すことになる。次に defineActor.ts を本当に直すときに一緒に直す。
 - 小さな TypeScript の道具(upstream-diff、spec の試験、sigstore の試験、update.xml)は Node の API に書き換えた。
   試験は `node --test`。
 
