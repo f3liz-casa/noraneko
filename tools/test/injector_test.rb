@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 #
-#   ruby tools/test/injector_test.rb   (deno task test:tools に入っている)
+#   ruby tools/test/injector_test.rb   (npm run test:tools に入っている)
 #
 # flat 配置の chrome.manifest の行が、defines.rb の FEATURE_MOUNTS で張る名前を指しているか。
 # 二つは手で揃えていて、newtab の行が古い名前(pages-newtab)のまま残り、新しいタブが開かなかった。

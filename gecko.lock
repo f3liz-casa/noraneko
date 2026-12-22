@@ -1,6 +1,6 @@
 # Gecko の錨。「この noraneko はどの Firefox で動くのか」を、ここにだけ書く。
 # 読むもの: tools/lib/defines.rb(stock)、tabbrowser の upstream-diff.ts(tabbrowser.pin)、
-#           tools/scripts/check-gecko-lock.rb(全部。deno task check:gecko)
+#           tools/scripts/check-gecko-lock.rb(全部。npm run check:gecko)
 # なぜ一か所か: docs/decisions/0003-one-gecko-anchor.md
 # 書ける形は `key = "字"` と `key = 数` だけ(tools/lib/gecko_lock.rb が読む)。
 
