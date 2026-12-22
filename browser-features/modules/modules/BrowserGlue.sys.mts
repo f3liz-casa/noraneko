@@ -77,6 +77,8 @@ const JS_WINDOW_ACTORS: {
 // Mutually exclusive with the WebExtension-based actors: when a builtin
 // WebExtension version is enabled (see webext-actors), skip the JSActor so the
 // two don't both expose the same page API.
+// The webext-actors are ON by default (docs/decisions/0007). Setting the pref to
+// false falls back to these JSActors; they go away one by one once checked.
 const WEBEXT_REPLACED_ACTORS: { [actorName: string]: string } = {
   NRSettings: "noraneko.webext-actors.settings-bridge.enabled",
   NRAboutPreferences: "noraneko.webext-actors.about-preferences.enabled",
@@ -84,7 +86,7 @@ const WEBEXT_REPLACED_ACTORS: { [actorName: string]: string } = {
 };
 
 for (const [actorName, pref] of Object.entries(WEBEXT_REPLACED_ACTORS)) {
-  if (Services.prefs.getBoolPref(pref, false)) {
+  if (Services.prefs.getBoolPref(pref, true)) {
     delete JS_WINDOW_ACTORS[actorName];
   }
 }

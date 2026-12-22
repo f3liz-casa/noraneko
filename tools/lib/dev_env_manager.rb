@@ -29,10 +29,8 @@ module FelesBuild
       // drops(modules/Drops.sys.mts)= temporary add-on を privileged にする(experiment_apis と about: への注入)。
       // firefox.js の既定は false(Nightly/DevEdition だけ true)。製品の既定をどうするかは別途
       user_pref("extensions.experiments.enabled", true);
-      // webext-actors(xpi + JSWindowActor。Firefox の about:newtab と同じ形)を使う。on のものは古い JSActor が外れる(BrowserGlue)
-      user_pref("noraneko.webext-actors.newtab.enabled", true);
-      user_pref("noraneko.webext-actors.about-preferences.enabled", true);
-      user_pref("noraneko.webext-actors.settings-bridge.enabled", true);
+      // webext-actors(xpi + JSWindowActor)は既定で on になった(docs/decisions/0007)。
+      // ここで書かないのは、手元と CI の試験が製品と同じ既定で走るように
     JS
 
     def self.save_prefs(profile_dir)

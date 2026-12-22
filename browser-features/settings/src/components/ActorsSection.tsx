@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // noraneko の actor(xpi + JSWindowActor)を一つずつ on/off する。古い JSActor との二者択一。再起動で効く
+// 既定は on(docs/decisions/0007)。off にすると古い JSActor に戻る
 
 import { useState } from "preact/hooks";
 import { prefsApi, readBool } from "../lib/privileged.ts";
@@ -25,11 +26,11 @@ const ROWS: Row[] = [
 ];
 
 function Toggle({ row }: { row: Row }) {
-  const [value, setValue] = useState(readBool(row.key));
+  const [value, setValue] = useState(readBool(row.key, true));
   const onChange = (e: Event) => {
     const next = (e.currentTarget as HTMLInputElement).checked;
     if (prefsApi) prefsApi.setBoolPref(row.key, next);
-    setValue(prefsApi ? readBool(row.key) : next);
+    setValue(prefsApi ? readBool(row.key, true) : next);
   };
   return (
     <label class="row click">

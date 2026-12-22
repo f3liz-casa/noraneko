@@ -13,7 +13,8 @@ export interface PrefsApi {
 export const prefsApi: PrefsApi | null =
   typeof Services !== "undefined" ? (Services?.prefs ?? null) : null;
 
-export const readBool = (key: string): boolean => (prefsApi ? prefsApi.getBoolPref(key, false) : false);
+export const readBool = (key: string, fallback = false): boolean =>
+  prefsApi ? prefsApi.getBoolPref(key, fallback) : fallback;
 
 // ---- Drops の約束の型は spec/types.ts に一つだけある。入れる側(modules/drops)と同じものを読む ----
 import type {
