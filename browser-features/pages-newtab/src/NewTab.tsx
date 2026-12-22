@@ -184,6 +184,8 @@ export function NewTab() {
       setBrowserData((e as CustomEvent<BrowserData>).detail);
     }
     window.addEventListener("noranekoNewtabData", onData);
+    // 受け口ができたことを actor に言う。先にデータが届いていても、ここでもう一度もらえる
+    window.dispatchEvent(new Event("noranekoNewtabRequest"));
     return () => window.removeEventListener("noranekoNewtabData", onData);
   }, []);
 

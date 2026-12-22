@@ -22,7 +22,7 @@ module FelesBuild
     FLAT_MANIFEST = <<~MANIFEST.freeze
       content noraneko content/ contentaccessible=yes
       content noraneko-startup startup/ contentaccessible=yes
-      content noraneko-newtab pages-newtab contentaccessible=yes
+      content noraneko-newtab newtab/ contentaccessible=yes
       skin noraneko classic/1.0 skin/
       resource noraneko resource/ contentaccessible=yes
       resource noraneko-builtin resource-builtin/ contentaccessible=yes

@@ -46,10 +46,24 @@ export const parent = defineParent({
 });
 
 export const content = defineContent<typeof parent>((parent) => {
-  window.addEventListener("DOMContentLoaded", async () => {
-    const data = await parent.getData();
+  // 渡すのは二度: DOMContentLoaded のあと(今までどおり)と、ページが「受け口ができた」と言ってきたとき。
+  // ページ(Preact)の受け口は描画のあとにできるので、早く届いたデータは誰にも拾われず、
+  // タイルが灰色の枠のまま残ることがあった(先読みされた新しいタブで起きやすい)。
+  let last: unknown = null;
+  let loading: Promise<void> | null = null;
+  const send = () =>
     window.dispatchEvent(
-      new window.CustomEvent("noranekoNewtabData", { detail: data }),
+      new window.CustomEvent("noranekoNewtabData", { detail: last }),
     );
+  const load = () =>
+    (loading ??= parent.getData().then((data) => {
+      last = data;
+      loading = null;
+      send();
+    }));
+  window.addEventListener("DOMContentLoaded", () => load());
+  window.addEventListener("noranekoNewtabRequest", () => {
+    if (last) send();
+    else load();
   });
 });
