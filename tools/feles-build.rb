@@ -32,6 +32,7 @@ module FelesBuild
     Commands:
       dev        Run the development workflow
       stage      Build production assets and run browser in dev mode
+      prepare    Only build and mount (dev|stage, default stage); no servers, no browser. For CI
       build      Run the production build workflow (--phase before-mach|after-mach)
       stop       Close the dev browser started from this checkout
       misc       Misc commands (e.g. 'misc patch --action apply', 'misc writeVersion')
@@ -120,6 +121,13 @@ module FelesBuild
       LOGGER.info "Starting staged production build (production assets) with browser in dev mode..."
       prepare("stage")
       serve_and_launch
+    when "prepare"
+      # 建てて omni を結ぶところまで。browser は呼ぶ側(tools/scripts/tabbrowser-headless.rb など)が起こす
+      mode = argv.shift || "stage"
+      abort "prepare は dev か stage(いまは #{mode})" unless %w[dev stage].include?(mode)
+      LOGGER.info "Preparing (#{mode}) without servers or browser..."
+      prepare(mode)
+      LOGGER.success "Prepared: #{Defines::BIN_PATH_EXE}"
     when "build" then run_build(flag(argv, "--phase"))
     when "stop" then DevBrowser.stop
     when "misc" then run_misc(argv)

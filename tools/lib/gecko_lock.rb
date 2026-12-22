@@ -27,6 +27,31 @@ module FelesBuild
       lock
     end
 
+    # 一つの値だけ書き換えた本文を返す。行末の注や並び、ほかの行は触らない。
+    # 無い節・無い鍵には足さない(錨を増やすのは人が書く PR で)。
+    def self.set(text, section, key, value)
+      current = nil
+      done = false
+      lit = value.is_a?(Integer) ? value.to_s : %("#{value}")
+      out = text.each_line.map do |line|
+        if (m = line.match(/\A\s*\[([a-z][a-z0-9_-]*)\]/))
+          current = m[1]
+          line
+        elsif current == section && !done &&
+              (m = line.match(/\A(\s*#{Regexp.escape(key)}\s*=\s*)(?:"[^"]*"|-?\d+)(.*)\z/m))
+          done = true
+          "#{m[1]}#{lit}#{m[2]}"
+        else
+          line
+        end
+      end.join
+      raise Error, "#{section}.#{key} が無いので書けない" unless done
+      out
+    end
+
+    # "160.0" → "FIREFOX_160_0_RELEASE"
+    def self.release_tag(version) = "FIREFOX_#{version_of(version).join('_')}_RELEASE"
+
     def self.load(path = PATH) = parse(File.read(path, encoding: "UTF-8"), path: path)
 
     def self.fetch(*keys, path: PATH)

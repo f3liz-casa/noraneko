@@ -49,7 +49,8 @@
     "gha:dev": "gaji dev",
     "gha:build": "gaji build",
     "check:tabbrowser": "ruby tools/scripts/check-tabbrowser-methods.rb",
-    "check:gecko": "ruby tools/scripts/check-gecko-lock.rb"
+    "check:gecko": "ruby tools/scripts/check-gecko-lock.rb",
+    "test:tabbrowser": "ruby tools/scripts/tabbrowser-headless.rb"
   },
   "nodeModulesDir": "auto",
   "vendor": true

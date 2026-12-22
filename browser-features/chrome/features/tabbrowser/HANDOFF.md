@@ -59,6 +59,15 @@ tests/headless/         Marionette で叩く試験(下)
 krun VM(Linux、`noraneko-runtime passed-20250917` = 143.0.1)でも動くが、143 用の
 分岐は残していないので、いまの compat が想定しているのは 155。
 
+六本まとめて一周させるだけなら、手で起こさなくていい(CI の follow-runtime も同じものを回す):
+
+```sh
+deno task feles-build prepare stage   # 建てて omni を結ぶところまで
+deno task test:tabbrowser             # 一本ずつ起こし直して回し、合否を言う(--only 名前、--record で控え)
+```
+
+手で一つずつ見るときは下。
+
 ```sh
 # Mac で一周(dev の profile をそのまま headless で使う)
 deno task feles-build dev     # 一度だけ。_dist/bin を取って omni を結ぶところまでやってくれる
