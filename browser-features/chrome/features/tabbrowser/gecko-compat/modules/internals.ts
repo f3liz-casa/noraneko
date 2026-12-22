@@ -30,6 +30,7 @@ declare module "../TabbrowserCompat.ts" {
     _notifyOnTabMove(tab: MozTabbrowserTab, previousTabState: any, currentTabState: any, metricsContext?: any): void;
     _getTabMoveState(tab: MozTabbrowserTab): any;
     _handleTabMove(element: any, moveCallback: () => void, metricsContext?: any): void;
+    handleTabMove(element: any, moveCallback: () => void, options?: { metricsContext?: any }): void;
     _moveTabNextTo(element: any, targetElement: any, moveBefore?: boolean, metricsContext?: any): void;
     _isLastTabInWindow(tab: MozTabbrowserTab): boolean;
     _isFirstOrLastInTabGroup(tab: MozTabbrowserTab): boolean;
@@ -61,6 +62,11 @@ export const methods = {
   // Internal Tab Move & Position Methods
   // tabbrowser.js L6461~L7019
   // ==========================================================================
+
+  /** 本家の公開名(tabsplitview.mjs が呼ぶ)。本家は第三引数を `{ metricsContext }` で受ける。 */
+  handleTabMove(element: any, moveActionCallback: () => void, { metricsContext }: { metricsContext?: any } = {}): void {
+    this._handleTabMove(element, moveActionCallback, metricsContext);
+  },
 
   /** Run `moveActionCallback`, then renumber, refocus, and tell everyone (TabMove / TabGroupMoved). */
   _handleTabMove(element: any, moveActionCallback: () => void, metricsContext?: any): void {

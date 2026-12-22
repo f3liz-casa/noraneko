@@ -213,27 +213,42 @@ export class TabbrowserCompat {
     // Define lazy module getters exactly like tabbrowser.js (Lines 105-130)
     ChromeUtils.defineESModuleGetters(this, {
       AsyncTabSwitcher: "moz-src:///browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs",
-      PictureInPicture: "resource://gre/modules/PictureInPicture.sys.mjs",
       SmartTabGroupingManager: "moz-src:///browser/components/tabbrowser/SmartTabGrouping.sys.mjs",
       SponsorProtection: "moz-src:///browser/components/newtab/SponsorProtection.sys.mjs",
       TabMetrics: "moz-src:///browser/components/tabbrowser/TabMetrics.sys.mjs",
-      TabStateFlusher: "resource:///modules/sessionstore/TabStateFlusher.sys.mjs",
       TaskbarTabsUtils: "resource:///modules/taskbartabs/TaskbarTabsUtils.sys.mjs",
       TaskbarTabs: "resource:///modules/taskbartabs/TaskbarTabs.sys.mjs",
       GenAI: "resource:///modules/GenAI.sys.mjs",
       TabNotes: "moz-src:///browser/components/tabnotes/TabNotes.sys.mjs",
     });
-    // Moved between 143 (resource:///modules) and 154 (moz-src:///…/urlbar);
-    // TabProgressListener.onLocationChange reaches for it on every load.
-    ChromeUtils.defineLazyGetter(this, "UrlbarProviderOpenTabs", () => {
-      for (const url of [
-        "resource:///modules/UrlbarProviderOpenTabs.sys.mjs",
+    // Modules upstream moved from resource:// to moz-src:// between the versions
+    // this port runs on. Try the newer path first, then the older one, so one
+    // build works on both sides of the move.
+    //   UrlbarProviderOpenTabs: resource:///modules (143) → moz-src (154)
+    //   TabStateFlusher:        resource:///modules/sessionstore (155) → moz-src (156/157)
+    //   PictureInPicture:       resource://gre/modules (older) → moz-src (155)
+    const movedModules: Record<string, string[]> = {
+      UrlbarProviderOpenTabs: [
         "moz-src:///browser/components/urlbar/UrlbarProviderOpenTabs.sys.mjs",
-      ]) {
-        try { return ChromeUtils.importESModule(url).UrlbarProviderOpenTabs; } catch (_) { /* next */ }
-      }
-      throw new Error("UrlbarProviderOpenTabs.sys.mjs not found under either path");
-    });
+        "resource:///modules/UrlbarProviderOpenTabs.sys.mjs",
+      ],
+      TabStateFlusher: [
+        "moz-src:///browser/components/sessionstore/TabStateFlusher.sys.mjs",
+        "resource:///modules/sessionstore/TabStateFlusher.sys.mjs",
+      ],
+      PictureInPicture: [
+        "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
+        "resource://gre/modules/PictureInPicture.sys.mjs",
+      ],
+    };
+    for (const [name, urls] of Object.entries(movedModules)) {
+      ChromeUtils.defineLazyGetter(this, name, () => {
+        for (const url of urls) {
+          try { return ChromeUtils.importESModule(url)[name]; } catch (_) { /* next */ }
+        }
+        throw new Error(`${name}.sys.mjs not found under any of: ${urls.join(", ")}`);
+      });
+    }
   }
 
   // Filled in by defineESModuleGetters above (type only; `declare` emits nothing).
@@ -339,6 +354,14 @@ export class TabbrowserCompat {
    * (getRelatedElement) when a selected tab has no linkedPanel yet, and what
    * a lazy browser's first real use goes through.
    */
+  /**
+   * 156 で本家は `_insertBrowser` を公開の `insertBrowser` にした。tabs.mjs の
+   * getRelatedElement が lazy タブを選ぶときに呼ぶ。中身は同じ。
+   */
+  insertBrowser(aTab: any, aInsertedOnTabCreation = false) {
+    return this._insertBrowser(aTab, aInsertedOnTabCreation);
+  }
+
   // upstream: _insertBrowser@289fa96bb0 FIREFOX_143_0_1_RELEASE
   _insertBrowser(aTab: any, aInsertedOnTabCreation = false) {
     const window = this.window as any;
@@ -487,6 +510,30 @@ type Duplicates = DuplicateMembers<typeof moduleMethods>;
 // A duplicate shows up here as `Type true is not assignable to { duplicate: "name" }`.
 const _noDuplicateMembers: [Duplicates] extends [never] ? true : { duplicate: Duplicates } = true;
 
+/**
+ * 156 で本家は tab の位置を `_tPos` から `_index` に改名した(`tab.index` はそれを読み、
+ * SessionStore.restoreTab は `tab.index` が無いと投げる)。この移植は `_tPos` を書くので、
+ * tab の prototype に `_index` を `_tPos` の別名として置き、どちらの版でも同じ値が見えるようにする。
+ * 乗っ取る前に本家が書いた own の `_index`(最初のタブ)は、別名を隠さないよう `_tPos` に移す。
+ */
+function aliasTabIndex(window: any) {
+  const proto = window.customElements.get("tabbrowser-tab")?.prototype;
+  if (proto && !Object.getOwnPropertyDescriptor(proto, "_index")) {
+    Object.defineProperty(proto, "_index", {
+      configurable: true,
+      get(this: any) { return this._tPos; },
+      set(this: any, v: number) { this._tPos = v; },
+    });
+  }
+  for (const tab of window.document.querySelectorAll("tab.tabbrowser-tab")) {
+    if (Object.prototype.hasOwnProperty.call(tab, "_index")) {
+      const v = (tab as any)._index;
+      delete (tab as any)._index;
+      if ((tab as any)._tPos === undefined) (tab as any)._tPos = v;
+    }
+  }
+}
+
 export function initCompat(window: any) {
   // Merge canonical module implementations onto the compat prototype so
   // the instance exposes full gBrowser behavior (modules may overwrite
@@ -514,6 +561,8 @@ export function initCompat(window: any) {
       );
     } catch (_) { /* best-effort merge */ }
   }
+
+  aliasTabIndex(window);
 
   const compat = new TabbrowserCompat(window);
   compat._bindDomElements();

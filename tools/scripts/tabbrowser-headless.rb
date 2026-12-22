@@ -170,16 +170,23 @@ results = tests.map do |name|
     r[:problems].concat(diff(JSON.parse(File.read(expect_file, encoding: "UTF-8")), r[:value]))
   end
 
-  errors = File.exist?(log) ? File.read(log, encoding: "UTF-8", invalid: :replace)
-                                  .lines.grep(/JavaScript error:.*(chrome|resource):\/\/noraneko/) : []
+  lines = File.exist?(log) ? File.read(log, encoding: "UTF-8", invalid: :replace).lines : []
+  errors = lines.grep(/JavaScript error:.*(chrome|resource):\/\/noraneko/)
   r[:problems].concat(errors.first(5).map { |l| "browser: #{l.strip}" })
+  # 落ちたときは、browser が console に出した error を添える(CI の log だけで原因まで辿れるように)。
+  # compat は投げた例外を console.error で出してから null を返すことがある(addTab の catch)
+  unless r[:problems].empty?
+    noise = /newtab file|GFX|telemetry|remote-settings|NetworkError/i
+    r[:console] = lines.grep(/console\.error|JavaScript error|Exception/).reject { |l| l.match?(noise) }.first(8).map(&:strip)
+  end
   r
 end
 
 lines = results.map do |r|
   mark = r[:problems].empty? ? "ok" : "NG"
   how = r[:checked] ? "控えと比べた" : "控え無し(動くかだけ)"
-  ["#{mark}  #{r[:name]}  (#{how})", *r[:problems].map { |p| "      #{p}" }]
+  ["#{mark}  #{r[:name]}  (#{how})", *r[:problems].map { |p| "      #{p}" },
+   *Array(r[:console]).map { |c| "      | #{c[0, 400]}" }]
 end.flatten
 
 puts "", *lines
