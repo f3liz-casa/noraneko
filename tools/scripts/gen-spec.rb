@@ -8,8 +8,9 @@
 #
 # 書く先(どれも手で直さない。頭にそう書いてある):
 #   browser-features/modules/modules/drops/spec.sys.mts   入れる側(resource://noraneko/modules/drops/spec.sys.mjs)
-#   browser-features/webext-actors/_shared/spec.gen.ts    作る側(build.ts)
-#   tools/lib/drops_spec.rb                               作る側(build-drop.rb)
+#   kit/webext-actors/_shared/spec.gen.ts                 kit(drop を作る build.ts。registry が版で借りる)
+#   kit/lib/drops_spec.rb                                 kit(build-drop.rb。tools/scripts/build-drop.rb も読む)
+#   browser-features/webext-actors/_shared/spec.gen.ts    内蔵の actor の build.ts(段階 5 で kit に合流する)
 # 型(DropManifest など)は spec/types.ts に TS のまま置き、両側が import type で読む。
 
 require "json"
@@ -74,8 +75,9 @@ rb << "  end\nend\n"
 
 targets = {
   "browser-features/modules/modules/drops/spec.sys.mts" => ts,
+  "kit/webext-actors/_shared/spec.gen.ts" => ts,
   "browser-features/webext-actors/_shared/spec.gen.ts" => ts,
-  "tools/lib/drops_spec.rb" => rb,
+  "kit/lib/drops_spec.rb" => rb,
 }
 
 check = ARGV.include?("--check")

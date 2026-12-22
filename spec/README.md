@@ -1,6 +1,6 @@
 # spec — Drops の約束
 
-drop を作る側(kit: `webext-actors/build.ts`、`tools/scripts/build-drop.rb`)と、
+drop を作る側([kit/](../kit/README.md)。registry が版で借りる)と、
 入れる側(host: `browser-features/modules/modules/drops/`)と、見せる側(`browser-features/settings`)が、
 同じものを読むための場所。決めた経緯は [docs/decisions/0005](../docs/decisions/0005-spec-in-one-place.md)。
 
@@ -13,7 +13,8 @@ drop を作る側(kit: `webext-actors/build.ts`、`tools/scripts/build-drop.rb`)
 生成物(手で直さない):
 
 - `browser-features/modules/modules/drops/spec.sys.mts`
-- `browser-features/webext-actors/_shared/spec.gen.ts`
-- `tools/lib/drops_spec.rb`(Ruby の側の試験は `tools/test/drops_spec_test.rb`)
+- `kit/webext-actors/_shared/spec.gen.ts`
+- `browser-features/webext-actors/_shared/spec.gen.ts`(内蔵の actor。段階 5 で kit に合流)
+- `kit/lib/drops_spec.rb`(Ruby の側の試験は `tools/test/drops_spec_test.rb`)
 
 版は `drops.json` の `"spec"`。足すのは minor、変える(今まで通っていたものを通さなくする)のは major。

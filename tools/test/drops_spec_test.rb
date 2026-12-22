@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MPL-2.0
-# spec/drops.json の examples を、生成された Ruby(tools/lib/drops_spec.rb)が満たすか。
+# spec/drops.json の examples を、生成された Ruby(kit/lib/drops_spec.rb)が満たすか。
 # TS の側は spec/spec_test.ts が同じ examples を読む。両方が通れば、二つの写しは同じ答えを出す。
 require "json"
 require "minitest/autorun"
-require_relative "../lib/drops_spec"
+require_relative "../../kit/lib/drops_spec"
 
 class DropsSpecTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)

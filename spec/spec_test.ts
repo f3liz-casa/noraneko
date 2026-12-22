@@ -4,6 +4,7 @@
 import spec from "./drops.json" with { type: "json" };
 import * as S from "../browser-features/modules/modules/drops/spec.sys.mts";
 import * as G from "../browser-features/webext-actors/_shared/spec.gen.ts";
+import * as K from "../kit/webext-actors/_shared/spec.gen.ts";
 
 const RE: Record<string, RegExp> = {
   registry: S.REGISTRY_NAME_RE,
@@ -25,7 +26,7 @@ Deno.test("names", () => {
 
 Deno.test("aliases", () => {
   for (const a of spec.examples.alias) {
-    for (const m of [S, G]) {
+    for (const m of [S, G, K]) {
       const got = a.kind === "drop" ? m.dropAlias(a.uuid, a.version) : m.depAlias(a.uuid, a.version);
       assert(got === a.is, `${a.kind}: ${got} != ${a.is}`);
     }

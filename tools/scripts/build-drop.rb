@@ -17,7 +17,7 @@ require "digest"
 require "fileutils"
 require "tmpdir"
 require "time"
-require_relative "../lib/drops_spec"
+require_relative "../../kit/lib/drops_spec"
 
 uuid = nil
 name = nil
