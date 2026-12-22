@@ -53,6 +53,7 @@ declare module "../TabbrowserCompat.ts" {
     _moveTabsNextTo(elements: any[], targetElement: any, moveBefore?: boolean, metricsContext?: any): void;
     // Utility
     _notifyPinnedStatus(tab: MozTabbrowserTab, options?: any): void;
+    _metricsContextOf(options?: any): { isUserTriggered: boolean; telemetrySource: string };
     _separateWholeGroups(tabs: MozTabbrowserTab[]): [any[], MozTabbrowserTab[]];
   }
 }
@@ -153,6 +154,7 @@ export const methods = {
             currentTabState,
             isUserTriggered: metricsContext?.isUserTriggered ?? false,
             telemetrySource: metricsContext?.telemetrySource ?? this.TabMetrics.METRIC_SOURCE.UNKNOWN,
+            metricsContext: this._metricsContextOf({ metricsContext }),
           },
         }),
       );
@@ -507,8 +509,22 @@ export const methods = {
   // tabbrowser.js L872~L1053
   // ==========================================================================
 
-  _notifyPinnedStatus(aTab: MozTabbrowserTab, { telemetrySource }: any = {}): void {
-    telemetrySource ??= this.TabMetrics.METRIC_SOURCE.UNKNOWN;
+  /**
+   * 162 から本家は `{ isUserTriggered, telemetrySource }` を一つの `metricsContext` にまとめて受け渡し、
+   * BrowserUsageTelemetry は event.detail.metricsContext を読む。古い呼びかた(二つの鍵)も、
+   * 新しい呼びかた(metricsContext)も受けて、ここで一つにする。
+   */
+  _metricsContextOf(options: any = {}): { isUserTriggered: boolean; telemetrySource: string } {
+    if (options?.metricsContext) return options.metricsContext;
+    return {
+      isUserTriggered: !!options?.isUserTriggered,
+      telemetrySource: options?.telemetrySource ?? this.TabMetrics.METRIC_SOURCE.UNKNOWN,
+    };
+  },
+
+  _notifyPinnedStatus(aTab: MozTabbrowserTab, options: any = {}): void {
+    const metricsContext = this._metricsContextOf(options);
+    const telemetrySource = metricsContext.telemetrySource;
     const tab = aTab as any;
     // browsingContext is expected to not be defined on discarded tabs.
     if (tab.linkedBrowser.browsingContext) {
@@ -518,7 +534,7 @@ export const methods = {
     const event = new CustomEvent(tab.pinned ? "TabPinned" : "TabUnpinned", {
       bubbles: true,
       cancelable: false,
-      detail: { telemetrySource },
+      detail: { telemetrySource, metricsContext },
     });
     tab.dispatchEvent(event);
   },

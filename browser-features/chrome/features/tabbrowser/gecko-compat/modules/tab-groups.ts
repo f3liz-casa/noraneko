@@ -52,6 +52,7 @@ declare module "../TabbrowserCompat.ts" {
     reloadTabs(tabs: MozTabbrowserTab[]): void;
     // Succession, blur
     setSuccessor(tab: MozTabbrowserTab, successor: MozTabbrowserTab | null): void;
+    getSuccessor(tab: MozTabbrowserTab): MozTabbrowserTab | null;
     replaceInSuccession(tab: MozTabbrowserTab, otherTab: MozTabbrowserTab | null): void;
     _blurTab(tab: MozTabbrowserTab): void;
     _findTabToBlurTo(tab: MozTabbrowserTab, excludeTabs?: MozTabbrowserTab[]): MozTabbrowserTab | null;
@@ -136,6 +137,8 @@ export const methods = {
           bubbles: true,
           detail: {
             telemetryUserCreateSource,
+            // 162 の BrowserUsageTelemetry は detail.metricsContext.telemetrySource を読む
+            metricsContext: { isUserTriggered: true, telemetrySource: telemetryUserCreateSource },
           },
         }),
       );
@@ -727,6 +730,14 @@ export const methods = {
       }
       s.predecessors.add(aTab);
     }
+  },
+
+  /**
+   * The tab to select when `aTab` is closed or hidden while selected.
+   * 162 で本家に足された公開名(ext-tabs.js / ext-browser.js が呼ぶ)。こちらは tab の successor に持つ。
+   */
+  getSuccessor(aTab: MozTabbrowserTab): MozTabbrowserTab | null {
+    return (aTab as any).successor ?? null;
   },
 
   /** Everyone whose successor was `aTab` now points at `aOtherTab`. */

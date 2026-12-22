@@ -39,6 +39,8 @@ module FelesBuild
         LOGGER.warn "閉じてから起こすなら: deno task feles-build stop"
       end
 
+      # 162 から --remote-allow-system-access は command line では効かず、env で渡す(旗は古い版のために残す)
+      ENV["MOZ_REMOTE_ALLOW_SYSTEM_ACCESS"] = "1"
       cmd = command(port)
       puts "[launcher] Launching browser with command: #{cmd.join(' ')}"
       Utils.run_with_logging(cmd) do |stream, raw|

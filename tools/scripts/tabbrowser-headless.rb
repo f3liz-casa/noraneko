@@ -116,7 +116,8 @@ results = tests.map do |name|
   JS
 
   log = File.join(out_dir, "#{base}.browser.log")
-  env = { "MOZ_HEADLESS" => "1", "MOZ_MARIONETTE" => "1" }
+  # 162 から --remote-allow-system-access は command line では効かず、env で渡す。古い版のために旗も残す
+  env = { "MOZ_HEADLESS" => "1", "MOZ_MARIONETTE" => "1", "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS" => "1" }
   pid = Process.spawn(env, exe, "--profile", profile, "--remote-allow-system-access",
                       out: log, err: [:child, :out], pgroup: true)
   puts "== #{name} (pid #{pid}, marionette #{port})"

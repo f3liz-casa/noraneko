@@ -216,8 +216,6 @@ export class TabbrowserCompat {
       SmartTabGroupingManager: "moz-src:///browser/components/tabbrowser/SmartTabGrouping.sys.mjs",
       SponsorProtection: "moz-src:///browser/components/newtab/SponsorProtection.sys.mjs",
       TabMetrics: "moz-src:///browser/components/tabbrowser/TabMetrics.sys.mjs",
-      TaskbarTabsUtils: "resource:///modules/taskbartabs/TaskbarTabsUtils.sys.mjs",
-      TaskbarTabs: "resource:///modules/taskbartabs/TaskbarTabs.sys.mjs",
       GenAI: "resource:///modules/GenAI.sys.mjs",
       TabNotes: "moz-src:///browser/components/tabnotes/TabNotes.sys.mjs",
     });
@@ -227,6 +225,7 @@ export class TabbrowserCompat {
     //   UrlbarProviderOpenTabs: resource:///modules (143) → moz-src (154)
     //   TabStateFlusher:        resource:///modules/sessionstore (155) → moz-src (156/157)
     //   PictureInPicture:       resource://gre/modules (older) → moz-src (155)
+    //   TaskbarTabs(Utils):     resource:///modules/taskbartabs → moz-src (162)
     const movedModules: Record<string, string[]> = {
       UrlbarProviderOpenTabs: [
         "moz-src:///browser/components/urlbar/UrlbarProviderOpenTabs.sys.mjs",
@@ -239,6 +238,14 @@ export class TabbrowserCompat {
       PictureInPicture: [
         "moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs",
         "resource://gre/modules/PictureInPicture.sys.mjs",
+      ],
+      TaskbarTabs: [
+        "moz-src:///browser/components/taskbartabs/TaskbarTabs.sys.mjs",
+        "resource:///modules/taskbartabs/TaskbarTabs.sys.mjs",
+      ],
+      TaskbarTabsUtils: [
+        "moz-src:///browser/components/taskbartabs/TaskbarTabsUtils.sys.mjs",
+        "resource:///modules/taskbartabs/TaskbarTabsUtils.sys.mjs",
       ],
     };
     for (const [name, urls] of Object.entries(movedModules)) {
