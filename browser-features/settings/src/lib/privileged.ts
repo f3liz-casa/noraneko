@@ -15,103 +15,34 @@ export const prefsApi: PrefsApi | null =
 
 export const readBool = (key: string): boolean => (prefsApi ? prefsApi.getBoolPref(key, false) : false);
 
-// ---- modules/Drops.sys.mts の型(こちらで写しを持つ。向こうが正) ----
-export interface Registry {
-  name: string;
-  base: string; // その registry の URL(裏は registry ごとの Worker と bucket。npm と jsr が別なのと同じ)
-  identity: string;
-  issuer: string;
-}
-export interface AttestationCheck {
-  who: string;
-  identity: string;
-  issuer: string;
-  ok: boolean;
-  reason?: string;
-  logIndex?: number;
-  rekorUrl?: string;
-}
-export interface DropManifest {
-  uuid: string;
-  name: string; // 札
-  note?: string;
-  contact?: string | string[];
-  source?: { repo?: string; commit?: string; commit_time?: string; path?: string };
-  lib?: boolean;
-  deps?: DepRef[];
-}
-export interface InspectedEntry {
-  id: string;
-  name: string;
-  version: string;
-  file: string;
-  sha256: string;
-  matches: string[];
-  chrome: boolean;
-  /** view に <browser> を置ける = ページを読み込む窓(drop.toml の [actor] web_frame) */
-  webFrame: boolean;
-  permissions: string[];
-  functions: string[];
-  sources: { path: string; text: string }[];
-  files: { path: string; text: string }[];
-}
-export interface DepRef {
-  name: string;
-  uuid: string;
-  version: string;
-  lib: boolean;
-  wasm: boolean;
-}
-export interface InspectedDep extends DepRef {
-  attestations: AttestationCheck[];
-  manifest: DropManifest;
-  entries: { file: string; version: string; sha256: string; files: { path: string; text: string }[] }[];
-}
-export interface DropInspection {
-  uuid: string;
-  name: string; // 札
-  shots?: { file: string; dataUri: string }[];
-  registry: Registry;
-  attestations: AttestationCheck[];
-  manifest: DropManifest;
-  deps: InspectedDep[];
-  entries: InspectedEntry[];
-}
-export interface CatalogItem {
-  uuid: string;
-  name: string;
-  note: string;
-  contact: string[];
-  lib: boolean;
-  icon: string | null;
-  shots: number;
-  version: string | null;
-  entries: { name?: string; version?: string; file?: string; size?: number }[];
-  deps: { name?: string; version?: string }[];
-  source?: { repo?: string; commit?: string; commit_time?: string; path?: string } | null;
-  rekor: number | null;
-  registry: string;
-}
-export interface InstalledDrop {
-  name?: string;
-  ids: string[];
-  files: string[];
-  versions: string[];
-  note?: string;
-  registry?: string;
-}
-/** 起動時に一つ入れ直した結果(Drops.sys.mts と同じ形) */
-export interface DropStartupEntry {
-  name: string;
-  ok: boolean;
-  ms: number;
-  error: string;
-}
-export interface DropStartupReport {
-  running: boolean;
-  ms: number;
-  entries: Record<string, DropStartupEntry>;
-}
+// ---- Drops の約束の型は spec/types.ts に一つだけある。入れる側(modules/drops)と同じものを読む ----
+import type {
+  AttestationCheck,
+  CatalogItem,
+  DepRef,
+  DropInspection,
+  DropManifest,
+  DropStartupEntry,
+  DropStartupReport,
+  InspectedDep,
+  InstalledDrop,
+  Registry,
+} from "../../../../spec/types.ts";
+export type {
+  AttestationCheck,
+  CatalogItem,
+  DepRef,
+  DropInspection,
+  DropManifest,
+  DropStartupEntry,
+  DropStartupReport,
+  InspectedDep,
+  InstalledDrop,
+  Registry,
+};
+/** 一枚の entry(DropInspection の entries の一つ) */
+export type InspectedEntry = DropInspection["entries"][number];
+
 export interface DropsApi {
   listRegistries(): Registry[];
   addRegistry(r: Registry): void;

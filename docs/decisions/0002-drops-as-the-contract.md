@@ -22,7 +22,7 @@ Drops を「機能の配りかた」から、noraneko 全体の **契約** に�
 
 | 部品 | 何か | 持ち主 |
 |---|---|---|
-| spec(契約) | ABI、manifest と actor.json の形、xpi の中の配置、別名の規則、版の書きかた | 一か所(置き場は未決) |
+| spec(契約) | ABI、manifest と actor.json の形、xpi の中の配置、別名の規則、版の書きかた | noraneko の `spec/`([0005](0005-spec-in-one-place.md)) |
 | host | 見る・入れる・外す・起動時の入れ直し・記録 | noraneko |
 | kit | build.ts、build-drop.rb、defineActor など。spec から型と照合を生成 | spec と同じ場所 |
 | std | 殻と lib drop | registry |
@@ -49,7 +49,7 @@ registry は noraneko の kit を版で知る。
 この ADR を「決定」にする前に、持ち主が選ぶもの。決まったら一つずつ ADR を足す。
 
 - noraneko の既定の枝(main / rftr-bridge)
-- spec と kit の置き場(noraneko の中 / 独立した repo / registry の中)
+- ~~spec と kit の置き場~~ → noraneko の中(2026-12-21、[0005](0005-spec-in-one-place.md))
 - 許可を守る場所(殻だけ / 境界で要るものは host も / 全部 host)
 - 入れた状態の置き場(pref の JSON / profile の state.json)
 - 内蔵の drop を registry にも載せるか

@@ -8,7 +8,11 @@
  * 版を path に入れる理由は docs/TRAPS.md「入れ替えた dep は、その session では
  * まだ古い bytes」: file を上書きすると、入れ替えた版の別名が前の版の bytes を指す。
  */
-import { DROP_NAME_RE, SEMVER_RE, type DepRef } from "./registry.sys.mjs";
+import { DROP_NAME_RE, SEMVER_RE } from "./registry.sys.mjs";
+import { depAlias as specDepAlias, dropAlias } from "./spec.sys.mjs";
+import type { DepRef, InstalledDrop } from "../../../../spec/types.ts";
+// 約束の型は spec/types.ts に一つだけ置く(Drops 設計案の段階 3)。ここからも今までどおり読める
+export type { InstalledDrop };
 
 const DIR_NAME = "noraneko-drops";
 const PREF_INSTALLED = "noraneko.drops.installed"; // JSON: { [uuid]: InstalledDrop }
@@ -18,18 +22,6 @@ export const VERSION_RE = /^\d+(\.\d+){1,3}$/;
 const { FileUtils } = ChromeUtils.importESModule(
   "resource://gre/modules/FileUtils.sys.mjs",
 );
-
-export interface InstalledDrop {
-  name?: string; // 札(manifest の name)
-  ids: string[];
-  files: string[];
-  versions: string[];
-  actors?: string[]; // 登録した JSWindowActor の名前(外すときに使う)
-  deps?: (DepRef & { file: string })[]; // 一緒に入れた library(profile の deps/<uuid>/<version>)
-  at: number;
-  note?: string;
-  registry?: string;
-}
 
 export function readInstalled(): Record<string, InstalledDrop> {
   try {
@@ -85,13 +77,13 @@ export function legacyDepDir(uuid: string, name: string, version: string): strin
   return PathUtils.join(dropDir(uuid), "deps", name, version);
 }
 
-/** build.ts(child.sys.mjs)と同じ規則: "noraneko-dep-" + uuid + "-" + semver、[a-z0-9] 以外は "-"、小文字 */
+/** library drop の resource:// の別名。規則は spec/drops.json(build.ts と同じ生成物を読む) */
 export function depAlias(d: Pick<DepRef, "uuid" | "version">): string {
-  return `noraneko-dep-${d.uuid}-${d.version}`.replace(/[^a-z0-9]/gi, "-").toLowerCase();
+  return specDepAlias(d.uuid, d.version);
 }
-/** build-drop.rb と同じ規則: "noraneko-drop-" + uuid + "-" + 版、[a-z0-9] 以外は "-"、小文字 */
+/** drop の resource:// の別名。規則は spec/drops.json(build-drop.rb と同じ生成物を読む) */
 export function resAlias(uuid: string, version: string): string {
-  return `noraneko-drop-${uuid}-${version}`.replace(/[^a-z0-9]/gi, "-").toLowerCase();
+  return dropAlias(uuid, version);
 }
 
 /**

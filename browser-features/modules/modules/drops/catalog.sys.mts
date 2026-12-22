@@ -2,29 +2,10 @@
 /**
  * 棚(catalog): registry の `<base>/index.json` を並べて読み、並べられるものを返す。
  */
-import { DROP_NAME_RE, listRegistries, UUID_RE, type Registry } from "./registry.sys.mjs";
-
-/** 棚の一件(registry の /index.json が返す形に、どの registry のものかを足したもの) */
-export interface CatalogItem {
-  uuid: string;
-  name: string;
-  note: string;
-  contact: string[];
-  /** library(ほかの drop が使うもの)。棚には並べない */
-  lib: boolean;
-  /** 絵の URL(`<registry>/<uuid>/<file>`)。配る側が sha256 を照らしてから返す。無ければ null */
-  icon: string | null;
-  /** 絵の枚数(中身は「見る」で開いたときに xpi から読む) */
-  shots: number;
-  version: string | null;
-  entries: { name?: string; version?: string; file?: string; size?: number }[];
-  deps: { name?: string; version?: string }[];
-  source: { repo?: string; commit?: string; commit_time?: string; path?: string } | null;
-  /** registry の判が Rekor に載っている番号(registry が判を押していれば) */
-  rekor: number | null;
-  /** どの registry の棚か */
-  registry: string;
-}
+import { DROP_NAME_RE, listRegistries, UUID_RE } from "./registry.sys.mjs";
+import type { CatalogItem, Registry } from "../../../../spec/types.ts";
+// 約束の型は spec/types.ts に一つだけ置く(Drops 設計案の段階 3)。ここからも今までどおり読める
+export type { CatalogItem };
 
 /** index.json の icon(`{ file, sha256 }`)から、棚が <img> に渡せる URL を組む */
 function iconUrlOf(reg: Registry, uuid: string, icon: unknown): string | null {

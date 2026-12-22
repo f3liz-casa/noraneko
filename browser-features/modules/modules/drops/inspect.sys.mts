@@ -10,13 +10,11 @@ import {
   fetchDropManifest,
   findDrop,
   parseUuid,
-  type DepRef,
-  type DropEntry,
-  type DropManifest,
-  type Registry,
 } from "./registry.sys.mjs";
-import type { AttestationCheck } from "../sigstore/Sigstore.sys.mjs";
 import { dropDir, ensureFile, entryDir, sharedDepDir } from "./storage.sys.mjs";
+import type { AttestationCheck, DepRef, DropEntry, DropInspection, DropManifest, InspectedDep, Registry } from "../../../../spec/types.ts";
+// 約束の型は spec/types.ts に一つだけ置く(Drops 設計案の段階 3)。ここからも今までどおり読める
+export type { InspectedDep, DropInspection };
 
 const { FileUtils } = ChromeUtils.importESModule(
   "resource://gre/modules/FileUtils.sys.mjs",
@@ -103,40 +101,6 @@ async function checkAttestations(reg: Registry, uuid: string, manifestBytes: Uin
     return [{ who: "registry", identity: reg.identity, issuer: reg.issuer, ok: false, reason: "registry の判(manifest.json.sigstore.json)が無い" }];
   }
   return [await verifyKeylessBundle("registry", await r.json(), manifestBytes, reg.identity, reg.issuer)];
-}
-
-/** 見た library drop。使う drop の一枚に一緒に出す */
-export interface InspectedDep extends DepRef {
-  attestations: AttestationCheck[];
-  manifest: DropManifest;
-  entries: { file: string; version: string; sha256: string; files: { path: string; text: string }[] }[];
-}
-/** 見るための情報。manifest / schema / source を読んだだけで、何も実行していない */
-export interface DropInspection {
-  uuid: string;
-  name: string; // 札(manifest の name)
-  /** manifest の icon を xpi から読んだもの(data: URI)。読めなければ null */
-  icon?: string | null;
-  /** manifest の shots を xpi から読んだもの(data: URI)。読めなかったものは並ばない */
-  shots?: { file: string; dataUri: string }[];
-  registry: Registry;
-  attestations: AttestationCheck[]; // registry の判
-  manifest: DropManifest;
-  deps: InspectedDep[];
-  entries: {
-    id: string;
-    name: string;
-    version: string;
-    file: string;
-    sha256: string;
-    matches: string[]; // content.js が動くページ(actor.json の matches)
-    chrome: boolean; // ブラウザの窓そのもの(browser.xhtml)にも効く(actor.json の includeChrome)
-    webFrame: boolean; // view に <browser> を置ける = ページを読み込む窓(actor.json の webFrame)
-    permissions: string[]; // (xpi の manifest に permissions があれば。いまの actor には無い)
-    functions: string[]; // 親プロセスで呼べる関数(actor.json の methods)
-    sources: { path: string; text: string }[]; // 書いたもの(source/)
-    files: { path: string; text: string }[]; // 実際に実行される・読まれるもの(xpi の中の JS と JSON、source/ 以外)
-  }[];
 }
 
 /** entry の xpi を落として確かめ、中を読む。実行はしない */

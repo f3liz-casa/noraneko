@@ -12,33 +12,16 @@ import {
   readInstalled,
   sharedDepDir,
   writeInstalled,
-  type InstalledDrop,
 } from "./storage.sys.mjs";
 import { installDrop, installFile } from "./install.sys.mjs";
 import { inspectDrop } from "./inspect.sys.mjs";
+import type { DropStartupEntry, DropStartupReport, InstalledDrop } from "../../../../spec/types.ts";
+// 約束の型は spec/types.ts に一つだけ置く(Drops 設計案の段階 3)。ここからも今までどおり読める
+export type { DropStartupEntry, DropStartupReport };
 
 const ENV_UUID = "NORANEKO_DROP_UUID"; // dev build だけ: 起動時にこの env(uuid)があれば見ずに入れる(試験用)
 // tsdown の --env.MODE は import.meta.env.MODE の式をそのまま置き換えるので、cast や ?. を挟むと効かない
 const IS_DEV = import.meta.env.MODE === "dev";
-
-/** 起動時に一つ入れ直した結果(about:nora:drops の「入っている」が、これを行に出す) */
-export interface DropStartupEntry {
-  name: string;
-  /** dep も file も全部通ったか */
-  ok: boolean;
-  /** かかった時間(ms) */
-  ms: number;
-  /** 転んだ理由。ok なら空 */
-  error: string;
-}
-/** 起動時の入れ直し、ぜんぶ。console を読まなくても、画面がこれを見れば分かる */
-export interface DropStartupReport {
-  /** まだ入れ直している途中 */
-  running: boolean;
-  /** 全部でかかった時間(ms)。running のあいだは 0 */
-  ms: number;
-  entries: Record<string, DropStartupEntry>;
-}
 
 let startup: DropStartupReport = { running: false, ms: 0, entries: {} };
 

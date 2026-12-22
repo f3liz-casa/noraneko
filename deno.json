@@ -44,7 +44,9 @@
   "tasks": {
     "feles-build": "ruby tools/feles-build.rb",
     "launcher": "ruby tools/launcher.rb",
-    "test:tools": "ruby tools/test/dev_browser_test.rb && ruby tools/test/gecko_lock_test.rb",
+    "test:tools": "ruby tools/test/dev_browser_test.rb && ruby tools/test/gecko_lock_test.rb && ruby tools/test/drops_spec_test.rb",
+    "spec:gen": "ruby tools/scripts/gen-spec.rb",
+    "test:spec": "deno test spec/spec_test.ts",
     "drop:build": "ruby tools/scripts/build-drop.rb",
     "gha:dev": "gaji dev",
     "gha:build": "gaji build",
