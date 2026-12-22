@@ -47,7 +47,7 @@ gecko-compat/
 state/store.ts          鏡。attachMirror(gBrowser)、appState/orderedTabs/selectedTab、tabById
 types/TabState.ts       鏡が言えること(全部 <tab> から読む)
 ui/                     鏡を読む Preact。操作は gBrowser を呼ぶ。XUL の箱に描く(下の石)
-upstream-diff.ts        本家との差分をメンバー単位で(`--fog` で霧の数、本家に無い ours の一覧も)。UPSTREAM = 最後に照合した tag
+upstream-diff.ts        本家との差分をメンバー単位で(`--fog` で霧の数、本家に無い ours の一覧も)。刻印の無いメンバーの比べ先は repo の根の gecko.lock の `[tabbrowser] pin`
 tests/headless/         Marionette で叩く試験(下)
 ```
 

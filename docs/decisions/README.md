@@ -16,3 +16,4 @@
 |---|---|---|
 | [0001](0001-record-decisions.md) | 決めたことを ADR で残す | 決定 |
 | [0002](0002-drops-as-the-contract.md) | Drops を noraneko 全体の契約にする | 提案 |
+| [0003](0003-one-gecko-anchor.md) | Gecko の版を gecko.lock 一か所に書く | 提案 |

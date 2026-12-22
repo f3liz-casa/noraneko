@@ -189,8 +189,9 @@ remove them is [ADR 0002](./decisions/0002-drops-as-the-contract.md).
 - The registry builds drops with its own copy of this repo's tooling
   (`tooling/`), which has grown apart (its `build.ts` is about twice as long and
   reads the ABI; ours does not).
-- The Gecko version is anchored in several places: the runtime's version, the
-  tabbrowser stamps, and `STOCK_FIREFOX_VERSION` in `tools/lib/defines.rb`.
+- The Gecko versions (runtime, stock Firefox for dev, tabbrowser reconciliation)
+  are written in one file, `gecko.lock`, but they are still apart from each other.
+  `deno task check:gecko` says by how much.
 
 ## Further Reading
 

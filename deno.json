@@ -44,11 +44,12 @@
   "tasks": {
     "feles-build": "ruby tools/feles-build.rb",
     "launcher": "ruby tools/launcher.rb",
-    "test:tools": "ruby tools/test/dev_browser_test.rb",
+    "test:tools": "ruby tools/test/dev_browser_test.rb && ruby tools/test/gecko_lock_test.rb",
     "drop:build": "ruby tools/scripts/build-drop.rb",
     "gha:dev": "gaji dev",
     "gha:build": "gaji build",
-    "check:tabbrowser": "ruby tools/scripts/check-tabbrowser-methods.rb"
+    "check:tabbrowser": "ruby tools/scripts/check-tabbrowser-methods.rb",
+    "check:gecko": "ruby tools/scripts/check-gecko-lock.rb"
   },
   "nodeModulesDir": "auto",
   "vendor": true
