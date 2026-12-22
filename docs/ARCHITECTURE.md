@@ -1,315 +1,201 @@
 # Noraneko Architecture
 
-This document provides a high-level overview of the Noraneko browser architecture.
+A high-level map of the Noraneko browser, as the tree stands (checked 2026-12-19).
 
 ## What is Noraneko?
 
-Noraneko is a Firefox-based browser (testbed for Floorp 12) that extends Firefox with custom features, UI components, and modules. It uses Mozilla's artifact build system combined with a TypeScript/Deno-based toolchain.
+Noraneko is a Firefox-based browser (testbed for Floorp 12). It runs on
+[noraneko-runtime](https://github.com/f3liz-casa/noraneko-runtime), a branded
+Firefox with a few overlays, and adds its own code on top of the prebuilt binary
+(no Gecko compile here). Most user-facing features now arrive as **drops** from
+[noraneko-registry](https://github.com/f3liz-casa/noraneko-registry); this repo is
+the host that receives them, plus the parts that still live in the browser itself.
+
+## Three repositories
+
+```
+noraneko-registry   drops, std (the shell drops run in), abi/v1.json, the ledger, CI that signs
+        │  (built with a copy of noraneko's drop tooling, see "Known drift")
+        ▼
+noraneko            the host: installs drops, the settings page, built-in actors,
+        │           the tabbrowser port, the build tools
+        ▼
+noraneko-runtime    Firefox + overlays + branding, built by bsys6 / Woodpecker,
+                    served from dl.f3liz.casa
+```
+
+Arrows mean "builds on". One arrow still points the other way today: the
+runtime's `UpdateService.sys.mjs` overlay imports
+`resource://noraneko/modules/NoranekoConstants.sys.mjs` from this repo.
 
 ## Architecture Diagram
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                           Noraneko Browser                               │
-├─────────────────────────────────────────────────────────────────────────┤
+┌──────────────────────────────────────────────────────────────────────────┐
+│                              Noraneko Browser                            │
+├──────────────────────────────────────────────────────────────────────────┤
+│  browser-features/                                                       │
+│  ┌──────────────┐ ┌──────────────────┐ ┌──────────────┐ ┌─────────────┐ │
+│  │ chrome/      │ │ modules/         │ │ settings/    │ │ webext-     │ │
+│  │ tabbrowser   │ │ Drops host,      │ │ about:nora:  │ │ actors/     │ │
+│  │ (gBrowser    │ │ NoraActors,      │ │ settings     │ │ built-in    │ │
+│  │  port)       │ │ DropBus, sigstore│ │ (drops shelf)│ │ actors      │ │
+│  └──────┬───────┘ └────────┬─────────┘ └──────────────┘ └─────────────┘ │
+│         │                  │        pages-newtab/, pages-aboutDialog/,  │
+│         │                  │        skin/, shared/                      │
+│  ┌──────▼──────────────────▼────────────────────────────────────────┐   │
+│  │ bridge/   startup/ (earliest code) · loader-features/ ·          │   │
+│  │           loader-modules/ (builds modules/ into resource://)     │   │
+│  └──────────────────────────────────────────────────────────────────┘   │
 │                                                                          │
-│  ┌────────────────────────────────────────────────────────────────────┐ │
-│  │                     browser-features/                               │ │
-│  │  ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐      │ │
-│  │  │     chrome/     │ │    modules/     │ │     shared/     │      │ │
-│  │  │   (UI/Content)  │ │ (System Modules)│ │  (Common Code)  │      │ │
-│  │  │                 │ │                 │ │                 │      │ │
-│  │  │ • Preact UI     │ │ • Actors        │ │ • CSK Commands  │      │ │
-│  │  │ • Components    │ │ • Observers     │ │ • Type Defs     │      │ │
-│  │  │ • Sidebars      │ │ • Handlers      │ │ • Utilities     │      │ │
-│  │  └────────┬────────┘ └────────┬────────┘ └─────────────────┘      │ │
-│  └───────────│────────────────────│─────────────────────────────────────┘ │
-│              │                    │                                      │
-│              │    Event Dispatcher                                       │
-│              ▼                    ▼                                      │
-│  ┌────────────────────────────────────────────────────────────────────┐ │
-│  │                         bridge/                                     │ │
-│  │  ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐      │ │
-│  │  │     startup/    │ │ loader-features/│ │  loader-modules/│      │ │
-│  │  │ (Entry Point)   │ │ (Feature Loader)│ │ (Module Loader) │      │ │
-│  │  │                 │ │                 │ │                 │      │ │
-│  │  │ • Boot Scripts  │ │ • Module Init   │ │ • Constants     │      │ │
-│  │  │ • Early Init    │ │ • EventDispatch │ │ • System Mods   │      │ │
-│  │  │                 │ │ • Event System  │ │                 │      │ │
-│  │  └─────────────────┘ └─────────────────┘ └─────────────────┘      │ │
-│  └────────────────────────────────────────────────────────────────────┘ │
-│                                                                          │
-├─────────────────────────────────────────────────────────────────────────┤
-│                         Firefox Runtime                                  │
-│                    (noraneko-runtime binary)                            │
-└─────────────────────────────────────────────────────────────────────────┘
+│  drops (from noraneko-registry), each a hidden xpi + JSWindowActor,      │
+│  run by the std shell and logged to DropBus                              │
+├──────────────────────────────────────────────────────────────────────────┤
+│              noraneko-runtime (or stock Firefox for dev)                 │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## Directory Structure
 
 ```
 noraneko/
-├── browser-features/          # Browser feature implementations
-│   ├── chrome/                # UI components (Preact + XUL)
-│   │   ├── features/          # Feature modules (DOP structure)
-│   │   ├── lib/               # Shared chrome libraries
-│   │   ├── static/            # Static content
-│   │   ├── utils/             # Chrome utilities
-│   │   └── vite.config.ts     # Vite bundler config
-│   ├── modules/               # System modules
-│   │   ├── actors/            # XPCOM actors
-│   │   └── modules/           # System module code
-│   ├── shared/                # Shared code between chrome and modules
-│   │   └── custom-shortcut-key/
-│   ├── pages-newtab/          # New tab page
-│   └── skin/                  # CSS themes and styles
-│       ├── fluerial/          # Fluerial theme
-│       ├── lepton/            # Lepton theme
-│       └── noraneko/          # Noraneko theme
-│
-├── bridge/                    # Bridges between Noraneko and Firefox
-│   ├── startup/               # Startup scripts (earliest execution)
-│   ├── loader-features/       # Feature loader and module system
-│   │   └── loader/            # DOP structure
-│   │       ├── types/         # Type definitions
-│   │       ├── data/          # Module registry data
-│   │       ├── ops/           # Pure operations
-│   │       ├── io/            # Side-effectful operations
-│   │       ├── state/         # Module-level state
-│   │       └── mod.ts         # Main entry point
-│   └── loader-modules/        # System module loader
-│
-├── libs/                      # Internal libraries
-│   ├── @types/gecko/          # Gecko/Firefox type definitions
-│   ├── preact-xul/            # Preact XUL integration
-│   ├── solid-xul/             # Solid.js XUL integration (legacy)
-│   ├── vite-oxc-decorator-stage-3/
-│   └── vite-plugin-gen-jarmn/
-│
-├── tools/                     # Build system (Ruby)
-│   ├── feles-build.rb         # Main build entry point
-│   ├── lib/                   # Build steps
-│   ├── patches/               # Runtime patches
-│   └── scripts/               # Utility scripts
-│
-├── docs/                      # Documentation
-├── i18n/                      # Internationalization
-├── static/                    # Static assets
-│   └── gecko/                 # Gecko-specific files
-├── vendor/                    # Vendored dependencies
-│
-├── deno.json                  # Deno workspace config
-├── package.json               # Node dependencies
-└── moz.build                  # Mozilla build integration
+├── browser-features/
+│   ├── chrome/                # chrome:// code. Today: features/tabbrowser (gBrowser port)
+│   ├── modules/               # resource://noraneko/ system modules
+│   │   ├── actors/            # JSActors (NR*Parent/Child) used by BrowserGlue
+│   │   ├── modules/           # Drops host (Drops.sys.mts + drops/), NoraActors,
+│   │   │                      # DropBus, DropLinks, BrowserGlue, NoranekoStartup,
+│   │   │                      # NoranekoConstants, pwa/, sigstore/
+│   │   └── test/              # sigstore fixtures
+│   ├── settings/              # about:nora:settings (shelf, inspect, install)
+│   ├── webext-actors/         # built-in actors (newtab, settings-bridge,
+│   │                          # about-preferences) and build.ts for xpi + actor
+│   ├── pages-newtab/          # new tab page
+│   ├── pages-aboutDialog/     # replaces aboutDialog.xhtml
+│   ├── shared/                # code shared between chrome and modules
+│   └── skin/                  # fluerial / lepton / noraneko themes
+├── bridge/
+│   ├── startup/               # earliest code at browser startup
+│   ├── loader-features/       # feature loader (ModuleEventBus)
+│   └── loader-modules/        # builds browser-features/modules (via link-modules/)
+├── native/macos-app-menu/     # Swift dylib, loaded through ctypes
+├── libs/                      # @types/gecko, preact-xul, solid-xul (legacy), vite plugins
+├── tools/                     # build system (Ruby)
+│   ├── feles-build.rb         # entry: dev / stage / build
+│   ├── launcher.rb            # the two-button launcher page
+│   ├── lib/                   # build steps (defines, initializer, omni, injector, …)
+│   ├── patches/               # runtime patches applied by patcher.rb (empty today)
+│   ├── scripts/               # build-drop.rb, check-tabbrowser-methods.rb
+│   └── test/                  # minitest for the tools
+├── workflows/                 # GitHub Actions written in TS (gaji) → .github/workflows
+├── generated/                 # gaji's generated action types
+├── i18n/ static/              # strings and Gecko-side static files
+├── docs/                      # this folder; decisions/ holds ADRs
+├── deno.json                  # Deno workspace and tasks
+└── mise.toml                  # pinned deno and ruby
 ```
+
+## Drops (the host side)
+
+A drop is a feature delivered as code: a hidden xpi (manifest.json only) plus a
+JSWindowActor, the same shape Firefox uses for its own about:newtab.
+
+1. The registry's CI builds a drop, signs it (sigstore), and puts it on
+   `dl.f3liz.casa/drop/<uuid>/`.
+2. In about:nora:settings the person enters a uuid or picks from the shelf.
+   Noraneko first **inspects** it (`drops/inspect`: download, verify, read; nothing runs).
+3. The person presses install: `drops/install` loads it as a temporary add-on and
+   registers its actor (`NoraActors`).
+4. On every start `drops/startup` reinstalls what was installed.
+5. The shell (`std-actor`, from the registry) runs the drop's logic, draws its
+   view, carries out effects, and refuses what the drop did not declare. Each
+   effect is written as one line to `DropBus`.
+
+What a drop may do is the table in the registry's `abi/v1.json`.
 
 ## Component Responsibilities
 
 ### browser-features/chrome
-
-**Purpose:** Implements the user-facing features and UI components.
-
-**Technology:** 
-- Preact for reactive UI
-- Custom XUL bindings (`@nora/preact-xul`)
-- Vite for bundling
-
-**Key Features:**
-- Sidebar panel system
-- Addon panels
-- Undo closed tab UI
-- Custom shortcut keys
-
-**Output:** `chrome://noraneko/content/*`
+chrome:// code, bundled by Vite. Today it is mainly `features/tabbrowser`, a
+re-implementation of Firefox's gBrowser (`TabbrowserCompat`). It is reconciled
+member by member against upstream tags with `deno task upstream-diff`; see
+`features/tabbrowser/HANDOFF.md`. Output: `chrome://noraneko/content/`.
 
 ### browser-features/modules
+System modules and JSActors, compiled by `bridge/loader-modules` (which links
+this folder in as `link-modules/`). Output: `resource://noraneko/`.
+Holds the Drops host described above.
 
-**Purpose:** System-level modules that integrate with Firefox internals.
+### browser-features/settings
+The settings page, `chrome://noraneko-settings/`, shown as about:nora:settings.
+It keeps a copy of the Drops types in `src/lib/privileged.ts`.
 
-**Technology:**
-- TypeScript/JavaScript
-- XPCOM actors
-- Firefox's module system
+### browser-features/webext-actors
+Built-in features in the same xpi + JSWindowActor shape as drops. One file per
+actor (`<name>/actor.ts`); `build.ts` generates the rest. Prefs
+(`noraneko.webext-actors.<name>.enabled`) choose between these and the older
+BrowserGlue JSActors. See its README.
 
-**Components:**
-- Parent/Child actors
-- System observers
-- Background handlers
-
-**Output:** `resource://noraneko/modules/*`
-
-### browser-features/shared
-
-**Purpose:** Code shared between chrome and modules.
-
-**Contains:**
-- Type definitions
-- Utility functions
-- Command definitions
-- Codecs
-
-**Import Path:** `@nora/shared/`
-
-### browser-features/skin
-
-**Purpose:** CSS themes and styling.
-
-**Themes:**
-- **Fluerial** - Modern fluent design
-- **Lepton** - Compact/efficient design
-- **Noraneko** - Default Noraneko theme
-
-**Output:** `skin://noraneko/*`
-
-### bridge/startup
-
-**Purpose:** First code to run during browser startup.
-
-**Responsibilities:**
-- Initialize Noraneko bootstrap
-- Load feature loader
-- Set up early preferences
-
-**Output:** `chrome://noraneko-startup/content/*`
-
-### bridge/loader-features
-
-**Purpose:** Loads and manages feature modules.
-
-**Key Components:**
-- **Module Loader** - Loads modules based on preferences
-- **ModuleEventBus** - Inter-module communication with Result error handling
-- **Event Dispatcher** - Event routing between modules
-- **Dependency Manager** - Handles module dependencies
-
-**Features:**
-- Soft and hard dependencies
-- Graceful degradation
-- Hot module replacement (dev)
-
-### bridge/loader-modules
-
-**Purpose:** Provides system modules and constants to Noraneko.
-
-**Contents:**
-- `NoranekoConstants` - Build info, versions
-- `BrowserGlue` - Browser integration
-
-**Output:** `resource://noraneko/*`
-
-### libs/preact-xul
-
-**Purpose:** Custom Preact integration for XUL elements.
-
-**Features:**
-- XUL element creation via Preact's `options.vnode` hook
-- Standard Preact rendering retargeted to XUL elements
-- DOM manipulation utilities
-
-`libs/solid-xul` is the legacy Solid.js renderer — retained but no longer used by the chrome layer.
+### bridge/
+`startup/` runs first at browser startup; `loader-features/` loads chrome
+features through the ModuleEventBus; `loader-modules/` builds the system modules.
 
 ### tools/
-
-**Purpose:** Build system implementation.
-
-See [BUILD_SYSTEM.md](./BUILD_SYSTEM.md) for detailed documentation.
+The Ruby build. It unpacks the runtime's omni.ja, mounts the built features,
+patches `chrome.manifest`, and starts the browser. See [BUILD_SYSTEM.md](./BUILD_SYSTEM.md)
+and [DEV.md](./DEV.md).
 
 ## Module Communication
 
-Noraneko uses a **ModuleEventBus** for inter-module communication:
-
-Modules are defined with the `registerModule()` / `module()` factory in
-`lib/core/module_factory.ts`. A module declares:
-
-- `name` — module identifier
-- `deps` / `softDeps` — hard and soft dependencies on other modules
-- `events` — the interface this module exposes to other modules
-- `init(ctx)` / `cleanup(ctx)` — lifecycle hooks (`cleanup` is required for hotswap)
-
-`init`/`cleanup` receive a `ctx` carrying a prefixed `log`, the module's `state`,
-and its `events`. Cross-module calls are routed through the ModuleEventBus
-(`lib/core/module-event-bus.ts`): a module reaches another
-module's events only after declaring it as a (soft) dependency, so modules never
-import one another directly.
-
-**Benefits:**
-- No direct imports between modules
-- Graceful handling of missing modules
-- Clear API boundaries
-- Type-safe error handling with Result
+Chrome features are defined with `registerModule()` / `module()`
+(`browser-features/chrome/lib/core/module_factory.ts`). A module declares `name`,
+`deps` / `softDeps`, `events`, and `init(ctx)` / `cleanup(ctx)`. Cross-module
+calls go through the ModuleEventBus (`lib/core/module-event-bus.ts`): a module
+reaches another's events only after declaring it as a (soft) dependency, so
+modules never import one another directly. Passing `import.meta` to
+`registerModule()` enables Vite HMR.
 
 ## Chrome URLs
 
-| URL | Source | Description |
-|-----|--------|-------------|
-| `chrome://noraneko/content/` | `browser-features/chrome/_dist` | Main UI content |
-| `chrome://noraneko-startup/content/` | `bridge/startup/_dist` | Startup scripts |
-| `resource://noraneko/` | `bridge/loader-modules/_dist` | System modules |
-| `skin://noraneko/` | `browser-features/skin` | CSS themes |
+From `tools/lib/injector.rb`:
 
-## Build Process
-
-```
-Source Files                    Build                        Output
-─────────────────────────────────────────────────────────────────────
-browser-features/chrome/   ───► Vite ───►   _dist/content/
-browser-features/skin/     ───► Copy ───►   _dist/skin/
-bridge/startup/            ───► tsdown ──►  _dist/startup/
-bridge/loader-modules/     ───► tsdown ──►  _dist/resource/
-                                   │
-                                   ▼
-                           Runtime Binary
-                          (with patches)
-```
+| URL | Source |
+|-----|--------|
+| `chrome://noraneko/content/` | `browser-features/chrome/_dist` |
+| `chrome://noraneko-startup/content/` | `bridge/startup/_dist` |
+| `chrome://noraneko-newtab/content/` | `browser-features/pages-newtab/_dist` |
+| `chrome://noraneko-settings/content/` | `browser-features/settings/_dist` |
+| `chrome://noraneko-pages-aboutdialog/content/` | `browser-features/pages-aboutDialog/_dist` (overrides aboutDialog.xhtml) |
+| `resource://noraneko/` | `bridge/loader-modules/_dist` (from `browser-features/modules`) |
+| `resource://noraneko-builtin/` | `browser-features/webext-actors/_dist` |
+| `chrome://noraneko/skin/` | `browser-features/skin` |
 
 ## Runtime Integration
 
-Noraneko integrates with Firefox through:
-
-1. **Patches** - Modify Firefox source to load Noraneko
-2. **Manifest** - `chrome.manifest` registers chrome URLs
-3. **Startup Script** - Runs during browser initialization
-4. **Actors** - XPCOM actors for process communication
-
-## Development vs Production
-
 | Aspect | Development | Production |
 |--------|-------------|------------|
-| Assets | Symlinks to source | Copied to `_dist/noraneko/` |
-| HMR | Enabled (Vite) | Disabled |
-| Source Maps | Yes | Yes |
-| Minification | No | No (intentional) |
-| Binary | Downloaded artifact | Built via mach |
+| Binary | runtime from `dl.f3liz.casa` (or stock Firefox with `NORANEKO_STOCK_FIREFOX=1`) | built via mach in noraneko-runtime |
+| Assets | mounted from source, Vite HMR | copied into the package |
+| Minification | no | no (on purpose, for debugging) |
 
-## Technology Stack
+## Known drift
 
-| Layer | Technology |
-|-------|------------|
-| Build Runner | Deno |
-| Build Tools | Vite, tsdown, Rolldown |
-| UI Framework | Preact |
-| XUL Binding | preact-xul |
-| Type System | TypeScript |
-| Inter-module Communication | ModuleEventBus with ts-belt Result |
-| Styling | CSS, Tailwind CSS |
-| Runtime | Firefox/Gecko |
-| Package Manager | Deno |
+These are the places where copies of the same thing disagree today. The plan to
+remove them is [ADR 0002](./decisions/0002-drops-as-the-contract.md).
 
-## Key Concepts
-
-### Artifact Builds
-Noraneko uses Firefox's artifact build system - a prebuilt binary is downloaded and patched rather than compiling Firefox from source.
-
-### Chrome Registration
-Firefox uses `chrome.manifest` files to register content at chrome:// URLs. Noraneko creates its own manifest during build.
-
-### Hot Module Replacement (HMR)
-During development, Vite provides HMR for instant updates without browser restart. Passing `import.meta` to `registerModule()` wires a module into Vite's HMR, so it can be hotswapped without a restart.
-
-### Soft Dependencies
-Modules can declare soft dependencies that are optional. If a soft dependency isn't loaded, the module continues to work with degraded functionality.
+- The resource alias rule for drops is written in four places
+  (`drops/storage.sys.mts`, `tools/scripts/build-drop.rb`,
+  `webext-actors/build.ts`, and the registry's `scripts/build-drop.rb`).
+- The registry builds drops with its own copy of this repo's tooling
+  (`tooling/`), which has grown apart (its `build.ts` is about twice as long and
+  reads the ABI; ours does not).
+- The Gecko version is anchored in several places: the runtime's version, the
+  tabbrowser stamps, and `STOCK_FIREFOX_VERSION` in `tools/lib/defines.rb`.
 
 ## Further Reading
 
-- [BUILD_SYSTEM.md](./BUILD_SYSTEM.md) - Detailed build system documentation
-- [SHARED_CODE_STRUCTURE.md](./SHARED_CODE_STRUCTURE.md) - Shared code organization
+- [DEV.md](./DEV.md) — getting a dev browser running
+- [BUILD_SYSTEM.md](./BUILD_SYSTEM.md) — build system details
+- [SHARED_CODE_STRUCTURE.md](./SHARED_CODE_STRUCTURE.md) — shared code organization
+- [decisions/](./decisions/) — architecture decision records
+- [webext-actors/README.md](../browser-features/webext-actors/README.md) — actors

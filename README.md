@@ -89,10 +89,11 @@ For developers and contributors, see the following documentation:
 | [Actors](browser-features/webext-actors/README.md) | How a feature reaches a page: xpi + JSWindowActor, one file per actor |
 | [Shared Code](docs/SHARED_CODE_STRUCTURE.md) | Shared code organization |
 | [Questions](docs/QUESTIONS.md) | Open questions for contributors |
+| [Decisions](docs/decisions/) | Why things are the way they are (ADRs) |
 
 ## Useful Links
 
-[![Link to Noraneko Runtime Repository](.github/assets/readme/Link2RuntimeRepo.svg)](https://github.com/f3liz-dev/noraneko-runtime/)
+[![Link to Noraneko Runtime Repository](.github/assets/readme/Link2RuntimeRepo.svg)](https://github.com/f3liz-casa/noraneko-runtime/)
 
 ## LICENSE
 

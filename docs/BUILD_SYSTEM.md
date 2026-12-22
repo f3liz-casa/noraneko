@@ -364,7 +364,7 @@ The build system uses:
 
 ### Binary download fails
 - Check internet connection
-- Verify GitHub releases exist at `f3liz-dev/noraneko-runtime/releases`
+- Verify GitHub releases exist at `f3liz-casa/noraneko-runtime/releases`
 
 ### Patches fail to apply
 - Run `deno task feles-build misc patch --action init` to reinitialize

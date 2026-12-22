@@ -136,6 +136,7 @@ This document contains questions that would help future AI agents (or developers
   No, it is required but there is no user of noraneko so not critical for now. sometime, I want to do it.
 - **Q15.3:** Are there architecture decision records (ADRs) for major decisions?
   No, I've heard it first time. Thank you for idea :)
+  (2026-12: they live in [decisions/](./decisions/) now.)
 
 ### 16. Contributing
 - **Q16.1:** What is the process for contributing new modules?
