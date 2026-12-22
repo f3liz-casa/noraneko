@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-/// <reference lib="deno.ns" />
 //
 // Where does this port stand against Firefox's tabbrowser.js?
 //
@@ -13,11 +12,11 @@
 // ported still shows on the members that lean on it. One level only: with
 // the whole closure, one change to `set selectedTab` rings the entire class.
 //
-//   deno task upstream-diff --to FIREFOX_154_0_RELEASE                   # what drifted since the stamps
-//   deno task upstream-diff --to FIREFOX_154_0_RELEASE --diff --only addTab
-//   deno task upstream-diff --stamp FIREFOX_143_0_1_RELEASE              # stamp the unstamped members
-//   deno task upstream-diff --stamp FIREFOX_154_0_RELEASE --only addTab  # re-stamp one after reconciling it
-//   deno task upstream-diff --fog                                        # `?.` and `catch (` here vs there, per member
+//   npm run upstream-diff -- --to FIREFOX_154_0_RELEASE                   # what drifted since the stamps
+//   npm run upstream-diff -- --to FIREFOX_154_0_RELEASE --diff --only addTab
+//   npm run upstream-diff -- --stamp FIREFOX_143_0_1_RELEASE              # stamp the unstamped members
+//   npm run upstream-diff -- --stamp FIREFOX_154_0_RELEASE --only addTab  # re-stamp one after reconciling it
+//   npm run upstream-diff -- --fog                                        # `?.` and `catch (` here vs there, per member
 //
 // Tags are fetched from the mozilla-firefox mirror and cached under
 // ~/.cache/noraneko; `--to` also takes a local path. Members are keyed
@@ -26,28 +25,33 @@
 // gecko.lock at the repo root (`[tabbrowser] pin`).
 
 import { parseSync } from "oxc-parser";
+import * as fs from "node:fs/promises";
+import { tmpdir, homedir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 
 const UPSTREAM_PATH = "browser/components/tabbrowser/content/tabbrowser.js";
 const here = new URL(".", import.meta.url).pathname;
 
 // ---------------------------------------------------------------- arguments
 const args = new Map<string, string | true>();
-for (let i = 0; i < Deno.args.length; i++) {
-  const a = Deno.args[i];
+const argv = process.argv.slice(2);
+for (let i = 0; i < argv.length; i++) {
+  const a = argv[i];
   if (!a.startsWith("--")) continue;
-  const next = Deno.args[i + 1];
+  const next = argv[i + 1];
   if (next && !next.startsWith("--")) { args.set(a.slice(2), next); i++; }
   else args.set(a.slice(2), true);
 }
 // gecko.lock is the one place Gecko versions are written (docs/decisions/0003).
 // Read only the line we need; tools/lib/gecko_lock.rb is the full reader.
 const lockPath = new URL("../../../../gecko.lock", import.meta.url).pathname;
-const lockSection = (await Deno.readTextFile(lockPath)).split(/^\[/m)
+const lockSection = (await fs.readFile(lockPath, "utf8")).split(/^\[/m)
   .find((s) => s.startsWith("tabbrowser]"));
 const pin = lockSection?.match(/^pin\s*=\s*"([^"]+)"/m)?.[1];
 if (!pin) {
   console.error(`no [tabbrowser] pin in ${lockPath}`);
-  Deno.exit(2);
+  process.exit(2);
 }
 const toSpec = args.get("to") as string | undefined;
 const stampArg = args.get("stamp");
@@ -56,21 +60,21 @@ const fog = args.has("fog");
 const showDiff = args.get("diff") === true;
 if (!toSpec && !stampArg) {
   console.error("usage: upstream-diff --to <tag|path> [--diff] [--only <member>]\n       upstream-diff --stamp [<tag>] [--only <member>]");
-  Deno.exit(2);
+  process.exit(2);
 }
 
 // ----------------------------------------------------------------- sources
 async function resolve(spec: string): Promise<string> {
-  try { return await Deno.readTextFile(spec); } catch { /* not a path */ }
-  const cacheDir = `${Deno.env.get("HOME")}/.cache/noraneko`;
+  try { return await fs.readFile(spec, "utf8"); } catch { /* not a path */ }
+  const cacheDir = `${homedir()}/.cache/noraneko`;
   const cached = `${cacheDir}/tabbrowser.js@${spec}`;
-  try { return await Deno.readTextFile(cached); } catch { /* fetch below */ }
+  try { return await fs.readFile(cached, "utf8"); } catch { /* fetch below */ }
   const url = `https://raw.githubusercontent.com/mozilla-firefox/firefox/${spec}/${UPSTREAM_PATH}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${res.status} fetching ${url}`);
   const text = await res.text();
-  await Deno.mkdir(cacheDir, { recursive: true });
-  await Deno.writeTextFile(cached, text);
+  await fs.mkdir(cacheDir, { recursive: true });
+  await fs.writeFile(cached, text);
   return text;
 }
 
@@ -204,12 +208,12 @@ const bare = (name: string) => name.replace(/^(get|set) /, "");
 async function indexCompat(): Promise<Map<string, Entry[]>> {
   const byFile = new Map<string, Entry[]>();
   async function walkDir(dir: string) {
-    for await (const e of Deno.readDir(dir)) {
+    for (const e of await fs.readdir(dir, { withFileTypes: true })) {
       const p = `${dir}/${e.name}`;
-      if (e.isDirectory) await walkDir(p);
+      if (e.isDirectory()) await walkDir(p);
       else if (e.name.endsWith(".ts") && !e.name.endsWith(".d.ts")) {
         const file = p.slice(here.length);
-        const lines = (await Deno.readTextFile(p)).split("\n");
+        const lines = (await fs.readFile(p, "utf8")).split("\n");
         const entries: Entry[] = [];
         // `export const methods = {` and `class TabbrowserCompat` both stand
         // for Tabbrowser; a class or object with another name at column 0
@@ -252,11 +256,11 @@ const loc = (e: Entry) => `${e.file}:${e.line + 1}`;
 // -------------------------------------------------------------------- stamp
 if (stampArg) {
   const tag = stampArg === true ? pin : stampArg;
-  if (/[/.]/.test(tag)) { console.error("--stamp wants a tag name, not a path (the stamp records it)"); Deno.exit(2); }
+  if (/[/.]/.test(tag)) { console.error("--stamp wants a tag name, not a path (the stamp records it)"); process.exit(2); }
   const up = await upstream(tag);
   let written = 0;
   for (const [path, entries] of await indexCompat()) {
-    const lines = (await Deno.readTextFile(path)).split("\n");
+    const lines = (await fs.readFile(path, "utf8")).split("\n");
     const edits: { at: number; replace: boolean; text: string }[] = [];
     for (const e of entries) {
       if (!wanted(e)) continue;
@@ -269,10 +273,10 @@ if (stampArg) {
       edits.push(e.stamp ? { at: e.stamp.line, replace: true, text } : { at: e.line, replace: false, text });
     }
     for (const ed of edits.sort((a, b) => b.at - a.at)) lines.splice(ed.at, ed.replace ? 1 : 0, ed.text);
-    if (edits.length) { await Deno.writeTextFile(path, lines.join("\n")); written += edits.length; }
+    if (edits.length) { await fs.writeFile(path, lines.join("\n")); written += edits.length; }
   }
   console.log(`stamped ${written} member(s) at ${tag}`);
-  Deno.exit(0);
+  process.exit(0);
 }
 
 // ------------------------------------------------------------------- report
@@ -312,7 +316,7 @@ if (fog) {
   const count = (text: string) => ({ opt: (text.match(/\?\./g) ?? []).length, cat: (text.match(/catch \(/g) ?? []).length });
   let members = 0, opt = 0, cat = 0;
   for (const [path, es] of byFile) {
-    const lines = (await Deno.readTextFile(path)).split("\n");
+    const lines = (await fs.readFile(path, "utf8")).split("\n");
     es.forEach((e, i) => {
       if (!wanted(e)) return;
       let end = es[i + 1] ? (es[i + 1].stamp?.line ?? es[i + 1].line) : lines.length;
@@ -328,7 +332,7 @@ if (fog) {
     });
   }
   console.log(`\n${members} members with more guards than upstream: ${opt} extra \`?.\`, ${cat} extra \`catch (\``);
-  Deno.exit(0);
+  process.exit(0);
 }
 
 const stamped = entries.filter((e) => e.stamp).length;
@@ -364,18 +368,16 @@ if (!only) {
 }
 
 if (showDiff) {
-  const tmp = await Deno.makeTempDir();
+  const tmp = await fs.mkdtemp(join(tmpdir(), "upstream-diff-"));
   for (const d of drifted) {
     if (d.kind !== "changed") continue;
     const base = d.entry.stamp ? await upstream(d.since) : from;
     const a = `${tmp}/a`, b = `${tmp}/b`;
-    await Deno.writeTextFile(a, (base.get(d.key)?.raw ?? "") + "\n");
-    await Deno.writeTextFile(b, to.get(d.key)!.raw + "\n");
-    const out = await new Deno.Command("diff", {
-      args: ["-u", "--label", `${d.since}:${d.key}`, "--label", `${toSpec}:${d.key}`, a, b],
-    }).output();
+    await fs.writeFile(a, (base.get(d.key)?.raw ?? "") + "\n");
+    await fs.writeFile(b, to.get(d.key)!.raw + "\n");
+    const out = spawnSync("diff", ["-u", "--label", `${d.since}:${d.key}`, "--label", `${toSpec}:${d.key}`, a, b]);
     console.log(`\n### ${d.key}  (${loc(d.entry)})`);
     console.log(new TextDecoder().decode(out.stdout));
   }
-  await Deno.remove(tmp, { recursive: true });
+  await fs.rm(tmp, { recursive: true });
 }

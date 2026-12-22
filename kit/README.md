@@ -9,11 +9,11 @@ drop(xpi と manifest.json)を作る道具の、ただ一つの元。registry(f3
 
 | path | 何か | registry での置き場 |
 |---|---|---|
-| `webext-actors/` | build.ts、`_shared/`(defineActor など)、tsdown の設定、deno.lock、tsubakic | `tooling/webext-actors/` |
+| `webext-actors/` | build.ts、`_shared/`(defineActor など)、tsdown の設定、package.json と package-lock.json(版の固定)、tsubakic | `tooling/webext-actors/` |
 | `build-drop.rb` | `_dist` の actor を xpi と manifest.json に(reproducible、minify 禁止、source 同梱) | `scripts/build-drop.rb` |
 | `lib/drops_spec.rb` | 名前と別名の規則(`spec/drops.json` から生成。手で直さない) | `scripts/lib/drops_spec.rb` |
 
-`webext-actors/_shared/spec.gen.ts` と `lib/drops_spec.rb` は `deno task spec:gen` が書く。
+`webext-actors/_shared/spec.gen.ts` と `lib/drops_spec.rb` は `npm run spec:gen` が書く。
 
 ## 直すとき
 

@@ -15,7 +15,7 @@
 - 中身は本家どおり: `TabProgressListener`・`URILoadingWrapper`(`tabbrowser-scope.ts`、tabbrowser.js のブロック内から写した)、`_insertBrowser`、lazy browser、`updateBrowserRemoteness`、挿入/移動/pin/hide、グループ/マルチ選択/succession、閉じる経路。
 - `initCompat` は本家インスタンスから**引き取る**: `mProgressListeners` の配列を共有、初期タブの filter に自分の listener を差し替え、本家が自分を handler にして登録したリスナーを外す。
 - `ui/` の帯は鏡から Preact で描き、鏡が変わると描き直す。描いたタブを押すと本物が選ばれる(`mirror.js` の `drawnFollows`・`clickSelects`)。
-- 走らせて確かめた: `deno task check` 0、headless の六 suite 緑(下の「動かし方」)。
+- 走らせて確かめた: `npm run check` 0、headless の六 suite 緑(下の「動かし方」)。
 - 刻印 274/348(うち六つは 155)。**runtime は Firefox 155.0.1 で一周する**(2026-09-12、Mac headless)。
   155 に対する drift は 197 だが、大半は本家が `_x`/`mX` を `#x` の真の private に変えたぶんで、
   外から触られないので互換には効かない。**実際に落ちていた 155 の差は下の「155 で直したこと」**。
@@ -51,7 +51,7 @@ upstream-diff.ts        本家との差分をメンバー単位で(`--fog` で�
 tests/headless/         Marionette で叩く試験(下)
 ```
 
-刻印: 各メンバーの直上の `// upstream: name@hash TAG` は「その tag の本家と照合した」印。**手で書かない**。`deno task upstream-diff --stamp` が本物のハッシュを入れる。照合し直したら `--stamp TAG --only name`。
+刻印: 各メンバーの直上の `// upstream: name@hash TAG` は「その tag の本家と照合した」印。**手で書かない**。`npm run upstream-diff -- --stamp` が本物のハッシュを入れる。照合し直したら `--stamp TAG --only name`。
 
 ## 動かし方
 
@@ -62,16 +62,16 @@ krun VM(Linux、`noraneko-runtime passed-20250917` = 143.0.1)でも動くが、1
 六本まとめて一周させるだけなら、手で起こさなくていい(CI の follow-runtime も同じものを回す):
 
 ```sh
-deno task feles-build prepare stage   # 建てて omni を結ぶところまで
-deno task test:tabbrowser             # 一本ずつ起こし直して回し、合否を言う(--only 名前、--record で控え)
+npm run feles-build -- prepare stage   # 建てて omni を結ぶところまで
+npm run test:tabbrowser             # 一本ずつ起こし直して回し、合否を言う(--only 名前、--record で控え)
 ```
 
 手で一つずつ見るときは下。
 
 ```sh
 # Mac で一周(dev の profile をそのまま headless で使う)
-deno task feles-build dev     # 一度だけ。_dist/bin を取って omni を結ぶところまでやってくれる
-deno task feles-build stop    # 窓は閉じて、profile はそのまま使う
+npm run feles-build -- dev     # 一度だけ。_dist/bin を取って omni を結ぶところまでやってくれる
+npm run feles-build -- stop    # 窓は閉じて、profile はそのまま使う
 cat >> _dist/profile/test/user.js <<'EOF'
 user_pref("marionette.port", 2829);
 EOF
@@ -82,7 +82,7 @@ cd browser-features/chrome
 MPORT=2829 python3 features/tabbrowser/tests/headless/marionette-eval.py < features/tabbrowser/tests/headless/listener.js
 ```
 
-止めるときは `deno task feles-build stop`(親に TERM)。**`kill -9` で親を落とすと
+止めるときは `npm run feles-build -- stop`(親に TERM)。**`kill -9` で親を落とすと
 plugin-container が孤児になって profile の錠が残る**。それと、起こすときは
 **絶対 path で**(相対で起こすと `ps` の command も相対になり、path で探す停止処理に
 引っかからず、古い instance が marionette の port を握ったまま生き残る)。
@@ -90,16 +90,16 @@ plugin-container が孤児になって profile の錠が残る**。それと、�
 VM で走らせるときは以下。
 
 ```sh
-# Mac(deno は mise 経由で入る)
+# Mac(node は mise 経由で入る)
 cd browser-features/chrome
-mise exec deno@2 -- deno task check                       # 0 であること
-mise exec deno@2 -- deno task upstream-diff --to FIREFOX_154_0_RELEASE [--diff --only addTab]
+mise exec -- npm run check                       # 0 であること
+mise exec -- npm run upstream-diff -- --to FIREFOX_154_0_RELEASE [--diff --only addTab]
 
 # VM へ写して建てる
 rsync -a --delete -e "ssh -F /Volumes/Lima/lima-home/krun/ssh.config" \
   browser-features/chrome/features/tabbrowser/ lima-krun:~/noraneko/browser-features/chrome/features/tabbrowser/
 limactl shell krun   # 以下 VM
-cd ~/noraneko/browser-features/chrome && deno run -A vite build --base chrome://noraneko/content
+cd ~/noraneko/browser-features/chrome && npm exec -- vite build --base chrome://noraneko/content
 
 # headless(profile は /tmp なので VM 再起動で消える → 作り直す)
 mkdir -p /tmp/nora-profile && cat > /tmp/nora-profile/user.js <<'EOF'
@@ -153,9 +153,9 @@ no-op を足せば黙るが、noraneko の newtab を 155 の built-in addon の
 
 ## 手の要るところ(お願い)
 
-1. **155 との照合の残り。** `deno task upstream-diff --to FIREFOX_155_0_1_RELEASE` で 197 メンバーが drift(大半は `_x`→`#x` の改名ぶん)。`--diff --only name` で一つずつ見て、直したら `--stamp FIREFOX_155_0_1_RELEASE --only name`。**まだ途中のもの**: `_setupInitialBrowserAndTab`(`_defaultDropLinkHandler` と `AIWindow` の節)、`updateBrowserRemoteness`(`droppedLinkHandler` の退避)、`updateCurrentBrowser`(listener の欄名)、`createTabsForSessionRestore`。以下は 154 のときの記述(まだ有効): `--diff --only name` で一つずつ見て、直したら `--stamp FIREFOX_154_0_RELEASE --only name`。runtime を 154 に上げるときにまとめてやるのが自然。`UrlbarProviderOpenTabs` の path が 143/154 で違う(両方試す getter が `TabbrowserCompat.ts` にある)、`TabNotes` は 143 に無い。
+1. **155 との照合の残り。** `npm run upstream-diff -- --to FIREFOX_155_0_1_RELEASE` で 197 メンバーが drift(大半は `_x`→`#x` の改名ぶん)。`--diff --only name` で一つずつ見て、直したら `--stamp FIREFOX_155_0_1_RELEASE --only name`。**まだ途中のもの**: `_setupInitialBrowserAndTab`(`_defaultDropLinkHandler` と `AIWindow` の節)、`updateBrowserRemoteness`(`droppedLinkHandler` の退避)、`updateCurrentBrowser`(listener の欄名)、`createTabsForSessionRestore`。以下は 154 のときの記述(まだ有効): `--diff --only name` で一つずつ見て、直したら `--stamp FIREFOX_154_0_RELEASE --only name`。runtime を 154 に上げるときにまとめてやるのが自然。`UrlbarProviderOpenTabs` の path が 143/154 で違う(両方試す getter が `TabbrowserCompat.ts` にある)、`TabNotes` は 143 に無い。
 2. **split view** は 154 の `<tab-split-view-wrapper>` を前提にしていて、143 には要素が無く、呼び元も無い。154 で初めて動かせる。
-3. **霧の残り 14 メンバー**(`deno task upstream-diff --fog` で出る。`?.` と `catch (` の数を本家と比べて多いものだけ)。残した理由: `_xulEl`・`constructor`(UrlbarProviderOpenTabs の path 探し)は ours で比べる本家が無い。`_reregisterOpenTab` 系・`_insertSplitViewFooter`・`isSplitViewWrapper`・`hideSplitViewPanels`・`createTabsForSessionRestore`(arrowscrollbox の分岐)は split view/154 と一緒に見る。`replaceTabWithWindow`/`replaceTabsWithWindow`/`replaceGroupWithWindow` は **143 とも 154 とも別の古い書き方**(observer + swapBrowsersAndCloseOther)で、本家は `openDialog`/`BrowserWindowTracker.openWindow` に tab を渡すだけ。`translateTabContextMenu` は古い `translateFragment` API で、本家は `data-lazy-l10n-id` の昇格。書き直しは霧取りでなく移植の仕事。
+3. **霧の残り 14 メンバー**(`npm run upstream-diff -- --fog` で出る。`?.` と `catch (` の数を本家と比べて多いものだけ)。残した理由: `_xulEl`・`constructor`(UrlbarProviderOpenTabs の path 探し)は ours で比べる本家が無い。`_reregisterOpenTab` 系・`_insertSplitViewFooter`・`isSplitViewWrapper`・`hideSplitViewPanels`・`createTabsForSessionRestore`(arrowscrollbox の分岐)は split view/154 と一緒に見る。`replaceTabWithWindow`/`replaceTabsWithWindow`/`replaceGroupWithWindow` は **143 とも 154 とも別の古い書き方**(observer + swapBrowsersAndCloseOther)で、本家は `openDialog`/`BrowserWindowTracker.openWindow` に tab を渡すだけ。`translateTabContextMenu` は古い `translateFragment` API で、本家は `data-lazy-l10n-id` の昇格。書き直しは霧取りでなく移植の仕事。
 4. **霧を取ったら見えた、未移植・設計違い**(直していない): `handleEvent` の `GloballyAutoplayBlocked` は本家が `SitePermissions.setForPrincipal` で永続化するのに compat は属性を立てるだけ / `updateBrowserRemotenessByURL` の式が三か所違う(`!gMultiProcessBrowser` 分岐・`predictOriginAttributes` の引数・`getRemoteTypeForURI` の引数) / `tab-dedup.ts` は本家と別アルゴリズム(コンテナ無視・`lastSeenActive` で並べない) / `_adjustFocusAfterTabSwitch` の末尾(`Services.focus.setFocus`)と `pagetitlechanged` の `pending` 判定が無い / `createTabsForSessionRestore` の後半(`tab.initialize()`・`TabHide`/`TabOpen`/`TabBrowserInserted` の発火・leftover の `removeTab`)が無い / `setIcon` に `aLoadingPrincipal` が無く `iconloadingprincipal` を管理していない / `_checkIfShouldTriggerTabSelectMessage`・`_cleanupTabSwitchTelemetry` は 143 に無く 154 とも中身が違う。
 5. `tabbrowser-scope.ts` の `TabProgressListener` は本家をそのまま写したので、`gInitialPages`・`gReduceMotion`・`BrowserUIUtils`・`gURLBar` を `this.mTabBrowser.window` 経由で読む。window global が無い場所(別 window の browser)で使うときは注意。
 
@@ -169,7 +169,7 @@ no-op を足せば黙るが、noraneko の newtab を 155 の built-in addon の
 - limactl の `cd` 警告を `grep -v "No such file"` で消すと、本物の "No such file" も消える。
 - `/tmp/nora-profile` は VM 再起動で消える。SSD が抜けると VM ごと消える(`limactl stop -f && start` で戻る)。
 - gecko の型は `Ci.nsIX.CONST` を `number | undefined` にする → `as Required<typeof Ci.nsIX>` で一度受ける。
-- **preact が二つ束ねられる**: `libs/preact-xul/node_modules/preact` は deno が張った symlink(実体は root と同じ)だが、vite の `preserveSymlinks: true` では別モジュール。`resolve.dedupe: ["preact"]` で一本に。数えるのは `_dist/core.js.map` の `sources` に `preact` が何回出るか。
+- **preact が二つ束ねられる**(deno のころ): `libs/preact-xul/node_modules/preact` は deno が張った symlink(実体は root と同じ)だが、vite の `preserveSymlinks: true` では別モジュール。`resolve.dedupe: ["preact"]` で一本に。npm の workspaces に移ってからは symlink が無く、preact-xul 自体も一つしか入らない(deno のときは二つ入って、vnode の hook を二度掛けていた。害は無かった)。数えるのは `_dist/core.js.map` の `sources` に `preact` が何回出るか。
 - **preact-xul は親の namespace を継ぐ**(preact ≥10.16 は `render(vnode, parent)` を `parent.namespaceURI` から始める)。`xul:` は接頭辞を剥がすだけ。だから帯は XUL の箱に描く。HTML 要素として作ってから ref で XUL に差し替える古い形は、preact が捨てた要素を覚えたままになって二回目から描けなかった。XUL の中の `<div>` は XUL の div になる(downloadbar にそれがある、未対応)。
 - **描いた帯は custom element を借りない**: `<tab>` を document に付けると MozTab が目を覚まし、自分の中身を組み立てて `.tab-text` の `value` を `label` 属性から継承させる(手で描いたラベルが消える)。だから `ui/` は `<hbox class="tabbrowser-tab">` で描く。class は CSS のために借りるだけ。
 - **`class` で宣言された browser.js の global は window のプロパティにならない**(`TabDialogBox`)。`this.window.X` では undefined。`declare const X: any` して裸の名前で呼ぶ ── loadSubScript で同じ global に載った compat からは見える(discard で確認)。

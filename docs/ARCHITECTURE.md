@@ -91,8 +91,9 @@ noraneko/
 ├── generated/                 # gaji's generated action types
 ├── i18n/ static/              # strings and Gecko-side static files
 ├── docs/                      # this folder; decisions/ holds ADRs
-├── deno.json                  # Deno workspace and tasks
-└── mise.toml                  # pinned deno and ruby
+├── package.json               # npm workspaces and scripts (`npm run …`)
+├── package-lock.json          # every npm package, pinned
+└── mise.toml                  # pinned node and ruby
 ```
 
 ## Drops (the host side)
@@ -118,7 +119,7 @@ What a drop may do is the table in the registry's `abi/v1.json`.
 ### browser-features/chrome
 chrome:// code, bundled by Vite. Today it is mainly `features/tabbrowser`, a
 re-implementation of Firefox's gBrowser (`TabbrowserCompat`). It is reconciled
-member by member against upstream tags with `deno task upstream-diff`; see
+member by member against upstream tags with `npm run upstream-diff`; see
 `features/tabbrowser/HANDOFF.md`. Output: `chrome://noraneko/content/`.
 
 ### browser-features/modules
@@ -191,7 +192,7 @@ remove them is [ADR 0002](./decisions/0002-drops-as-the-contract.md).
   reads the ABI; ours does not).
 - The Gecko versions (runtime, stock Firefox for dev, tabbrowser reconciliation)
   are written in one file, `gecko.lock`, but they are still apart from each other.
-  `deno task check:gecko` says by how much.
+  `npm run check:gecko` says by how much.
 
 ## Further Reading
 

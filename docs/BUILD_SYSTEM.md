@@ -7,23 +7,26 @@ This document provides a comprehensive overview of the Noraneko build system, ex
 Noraneko's build system is designed to:
 1. Download and extract the prebuilt Firefox/Noraneko runtime binary
 2. Apply custom patches to the runtime
-3. Build browser features and modules using Vite/Deno
+3. Build browser features and modules using Vite and tsdown (on Node)
 4. Inject the built assets into the runtime
 5. Create the final distributable package
 
 The build system is **Ruby** (`tools/`). It never uses the JS ecosystem as a library — it only
-starts programs: `deno task build` / `vite` for the bundling, and `git` / `unzip` / `zip` / `tar` /
-`curl` / `codesign` for everything else. Ruby and Deno both come from `mise install`.
+starts programs: `npm run build` / `vite` for the bundling, and `git` / `unzip` / `zip` / `tar` /
+`curl` / `codesign` for everything else. Ruby and Node both come from `mise install`.
+The npm packages are installed with `npm ci` (workspaces, pinned by `package-lock.json`);
+the first build runs it by itself when `node_modules/` is missing or older than the lock.
 
 ## Entry Point
 
 The main build entry point is:
 ```bash
-deno task feles-build <command>
+npm run feles-build -- <command>
 ```
 
 This runs `tools/feles-build.rb`, which orchestrates the entire build process.
-(`deno task` is kept as the front door so the command people type does not change.)
+(`npm run` is only the front door; `ruby tools/feles-build.rb <command>` is the same thing.
+Arguments for the script go after `--`.)
 
 ## Commands
 
@@ -173,7 +176,7 @@ resource noraneko resource/ contentaccessible=yes
 
 **Closing the dev browser (`stop`).** Firefox hands a profile to whoever already holds it,
 so a dev browser left running from an earlier session silently swallows the next `dev` run —
-the new process starts, hands off, and exits. `deno task feles-build stop` closes it.
+the new process starts, hands off, and exits. `npm run feles-build -- stop` closes it.
 
 Because this kills a browser, `DevBrowser` decides what it may touch from the narrow side.
 A process is closed only if **both** locks pass:
@@ -239,7 +242,7 @@ too. `tools/test/dev_browser_test.rb` pins this; if you ever loosen the rule, ad
 
 ## Development Workflow
 
-When you run `deno task feles-build dev`:
+When you run `npm run feles-build -- dev`:
 
 ```
 1. Initializer.run
@@ -256,7 +259,7 @@ When you run `deno task feles-build dev`:
    └── Create development symlinks
 
 5. Builder.run("dev", build_id)
-   └── deno task build in each package
+   └── `npm ci` if needed, then `npm run build` in each package
 
 6. Injector.run("dev")
    └── chrome.manifest + built_in_addons.json (packaged),
@@ -284,14 +287,14 @@ The CI workflow (`package.yml`) runs in two phases:
 
 ### Phase 1: `before-mach`
 ```bash
-deno task feles-build build --phase before-mach
+npm run feles-build -- build --phase before-mach
 ```
 1. Create symlinks
 2. Build all assets in production mode
 
 ### Phase 2: `after-mach`
 ```bash
-deno task feles-build build --phase after-mach
+npm run feles-build -- build --phase after-mach
 ```
 1. Inject XHTML modifications
 
@@ -343,8 +346,9 @@ _dist/
 ## Dependencies
 
 The build system uses:
-- **Deno** - Runtime for build scripts
-- **Vite** - Frontend bundling (via rolldown-vite)
+- **Node** (22.18+, 24 in `mise.toml`) - runs the bundlers and the small TypeScript tools as-is (type stripping)
+- **npm workspaces** - one `package-lock.json` for every package
+- **Vite** - Frontend bundling
 - **tsdown** - TypeScript bundling for modules
 - **Preact** - UI framework for browser features
 - **birpc** - Inter-module RPC communication
@@ -353,11 +357,12 @@ The build system uses:
 
 | File | Purpose |
 |------|---------|
-| `deno.json` | Deno workspace configuration |
-| `package.json` | Node dependencies (for Vite plugins) |
+| `package.json` | npm workspaces, scripts (`npm run …`) and shared dependencies |
+| `package-lock.json` | The exact version of every npm package |
+| `mise.toml` | Node and Ruby versions |
 | `moz.build` | Mozilla build system integration |
 | `browser-features/chrome/vite.config.ts` | Chrome features Vite config |
-| `bridge/*/deno.json` | Bridge module configs |
+| `*/*/package.json`, `*/*/tsconfig.json` | Each package: its build script, dependencies and types |
 | `bridge/*/tsdown.config.ts` | tsdown bundler configs |
 
 ## Troubleshooting
@@ -367,7 +372,7 @@ The build system uses:
 - Verify GitHub releases exist at `f3liz-casa/noraneko-runtime/releases`
 
 ### Patches fail to apply
-- Run `deno task feles-build misc patch --action init` to reinitialize
+- Run `npm run feles-build -- misc patch --action init` to reinitialize
 - Check if runtime version has changed
 
 ### Dev server doesn't start

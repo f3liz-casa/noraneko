@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # SPDX-License-Identifier: MPL-2.0
 #
-#   ruby tools/launcher.rb        (= deno task launcher)
+#   ruby tools/launcher.rb        (= npm run launcher)
 #
 # feles-build を押して呼ぶための小さな画面。127.0.0.1 にだけ立って、ブラウザが開く。
 # 走らせられるのは下の COMMANDS に書いてあるものだけ。gem は使わない。

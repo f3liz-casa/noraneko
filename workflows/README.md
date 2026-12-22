@@ -20,7 +20,7 @@ without any network access or token.
 
 ## Install gaji
 
-gaji is a small Rust CLI, distributed independently of this Deno project:
+gaji is a small Rust CLI, distributed independently of this project:
 
 ```sh
 cargo install gaji      # or: npm install -g gaji
@@ -30,11 +30,11 @@ cargo install gaji      # or: npm install -g gaji
 
 ```sh
 # Edit a workflow in workflows/*.ts, then:
-deno task gha:build     # compile TypeScript -> .github YAML
+npm run gha:build      # compile TypeScript -> .github YAML
 
 # When you add a new action via getAction("owner/repo@ver"),
 # fetch its types first (needs network, optionally GITHUB_TOKEN):
-deno task gha:dev
+npm run gha:dev
 ```
 
 Commit **both** the `.ts` source and the regenerated YAML. Review the YAML diff
@@ -42,8 +42,8 @@ before pushing — the YAML is what GitHub actually runs.
 
 ## Notes
 
-- These files are excluded from the repo's `deno check` (they target gaji's
-  runtime, not Deno). gaji validates the generated YAML on build.
+- These files are not part of any workspace type check (they target gaji's
+  runtime). gaji validates the generated YAML on build.
 - `run-name` isn't expressible through gaji's builder, so the workflows that
   need it splice it into the definition and re-emit via `Workflow.fromObject`.
 - gaji emits `workflow_dispatch: {}` where the old YAML wrote a bare

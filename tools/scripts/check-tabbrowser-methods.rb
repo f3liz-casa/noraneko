@@ -9,7 +9,7 @@
 #     (own property が accessor を隠す)
 # のときに落ちる。class の *method* は module に上書きさせるのが意図なので、言わない。
 #
-#   deno task check:tabbrowser   (= ruby tools/scripts/check-tabbrowser-methods.rb)
+#   npm run check:tabbrowser   (= ruby tools/scripts/check-tabbrowser-methods.rb)
 
 ROOT = File.expand_path("../..", __dir__)
 DIR = File.join(ROOT, "browser-features/chrome/features/tabbrowser/gecko-compat")

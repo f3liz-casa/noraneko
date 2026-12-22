@@ -1,8 +1,9 @@
 # 道具の版。`mise install` で揃う。
 # - ruby: 建てる段(tools/)。ファイルを触って、program を起こす役
-# - deno: 束ねる役(vite / 各 package の `deno task build`)と、ブラウザに入るコードそのもの
+# - node: 束ねる役(vite / tsdown / 各 package の `npm run build`)と、TypeScript の小さな道具
+#   (Node 22.18 からは .ts をそのまま走らせられる。型は剥がすだけなので、enum などは使わない)
 [tools]
-deno = "2.9.6"
+node = "24"
 ruby = "3.4"
 
 [settings]

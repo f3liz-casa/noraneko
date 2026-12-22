@@ -8,30 +8,31 @@ runtime, the profile, the build output — is downloaded or generated under
 
 - **git**
 - **[mise](https://mise.jdx.dev)** — pins the toolchain in `mise.toml`
-  (deno 2.9.6, ruby 3.4). If you would rather not use mise, install those two
-  yourself; nothing else is required.
+  (node 24, ruby 3.4). If you would rather not use mise, install those two
+  yourself (Node 22.18 or newer); nothing else is required.
 - **~3 GB** of free disk (runtime archive + extracted runtime + build output)
 - `tar` with xz support (standard on both platforms)
 - macOS only: the Xcode Command Line Tools, for `codesign` and `xattr`
   (`xcode-select --install`). The runtime is cross-built and unsigned, so it is
   ad-hoc signed on extraction — without it, macOS refuses to load XPCOM.
 
-No Node, no pnpm: the npm packages are resolved by Deno.
+npm comes with Node. The first build runs `npm ci` by itself, so the packages
+are exactly the ones in `package-lock.json`; no pnpm or yarn.
 
 ## Start it
 
 ```sh
 mise install
-mise exec -- deno task feles-build dev
+mise exec -- npm run feles-build -- dev
 ```
 
-If you would rather not keep commands in your head, `deno task launcher` opens a
+If you would rather not keep commands in your head, `npm run launcher` opens a
 page that does all of this from two buttons — see [Launcher](LAUNCHER.md).
 
 `mise install` only *installs* the tools — it does not put them on your `PATH`.
 Either keep the `mise exec --` prefix, or activate mise in your shell once
 (`eval "$(mise activate bash)"`, `zsh`, …) and then just
-`deno task feles-build dev`.
+`npm run feles-build -- dev`.
 
 ### What the first run does
 
@@ -61,7 +62,7 @@ than leaving you with a broken extract.
 ### Pinning a particular runtime
 
 ```sh
-NORANEKO_RUNTIME_TAG=passed-20260902074154 mise exec -- deno task feles-build dev
+NORANEKO_RUNTIME_TAG=passed-20260902074154 mise exec -- npm run feles-build -- dev
 ```
 
 Tags are the releases of
@@ -81,7 +82,7 @@ switch.
 
 ## When something goes wrong
 
-- **`deno: command not found`** — `mise install` installed it, but your shell
+- **`npm: command not found`** (or `node`) — `mise install` installed it, but your shell
   does not see it. Use `mise exec -- …` or activate mise.
 - **The browser closes right after launching** (`[launcher] Browser Closed`
   immediately) — another Noraneko is already running on the same profile, so

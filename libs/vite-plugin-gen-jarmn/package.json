@@ -1,0 +1,9 @@
+{
+  "name": "@nora/vite-plugin-gen-jarmn",
+  "private": true,
+  "type": "module",
+  "exports": "./plugin.ts",
+  "dependencies": {
+    "rolldown": "^1.0.0-rc.7"
+  }
+}

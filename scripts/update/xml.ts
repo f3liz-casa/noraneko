@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * Generate update.xml for Firefox/Noraneko update system
- * Usage: deno run -A xml.ts <meta.json path> <output.xml path>
+ * Usage: node xml.ts <meta.json path> <output.xml path>
  */
+
+import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 interface MetaData {
   version: string;
@@ -20,7 +23,7 @@ async function generateUpdateXML(
   // Read and parse meta.json with error handling
   let meta: MetaData;
   try {
-    const metaContent = await Deno.readTextFile(metaJsonPath);
+    const metaContent = await readFile(metaJsonPath, "utf8");
     meta = JSON.parse(metaContent);
     
     // Validate required fields
@@ -57,7 +60,7 @@ async function generateUpdateXML(
 `;
 
   // Write output XML
-  await Deno.writeTextFile(outputXmlPath, xml);
+  await writeFile(outputXmlPath, xml);
   console.log(`✅ Generated update XML at: ${outputXmlPath}`);
   console.log(`   Platform: ${platform}`);
   console.log(`   Version: ${meta.noraneko_version}@${meta.version}`);
@@ -65,11 +68,11 @@ async function generateUpdateXML(
 }
 
 // Main execution
-if (import.meta.main) {
-  const args = Deno.args;
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
   if (args.length !== 2) {
-    console.error("Usage: deno run -A xml.ts <meta.json path> <output.xml path>");
-    Deno.exit(1);
+    console.error("Usage: node xml.ts <meta.json path> <output.xml path>");
+    process.exit(1);
   }
 
   const [metaJsonPath, outputXmlPath] = args;
@@ -78,6 +81,6 @@ if (import.meta.main) {
     await generateUpdateXML(metaJsonPath, outputXmlPath);
   } catch (error) {
     console.error("Error generating update XML:", error);
-    Deno.exit(1);
+    process.exit(1);
   }
 }

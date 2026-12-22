@@ -5,7 +5,6 @@ const downloadArtifact = getAction("actions/download-artifact@v4");
 const githubScript = getAction("actions/github-script@v7");
 const setupNode = getAction("actions/setup-node@v4");
 const uploadArtifact = getAction("actions/upload-artifact@v4");
-const setupDeno = getAction("denoland/setup-deno@v2");
 
 const main = new Job("ubuntu-latest")
     .steps(s => s
@@ -74,18 +73,13 @@ fi
         }))
         .add(setupNode({
             with: {
-                "node-version": 22,
-            },
-        }))
-        .add(setupDeno({
-            with: {
-                "deno-version": "v2.x",
+                "node-version": 24,
             },
         }))
         .add({
             name: "Setup Noraneko",
             run: `cd noraneko
-deno install --allow-scripts
+npm ci
 `,
         })
         .add({
@@ -97,7 +91,7 @@ deno install --allow-scripts
         .add({
             name: "Write Versions",
             run: `cd noraneko
-deno task feles-build misc writeVersion
+npm run feles-build -- misc writeVersion
 `,
         })
         .add({
@@ -254,7 +248,7 @@ echo "Found artifact: $FOUND"
         .add({
             name: "Build Noraneko",
             run: `cd noraneko
-NODE_ENV='production' deno task feles-build build --phase before-mach
+NODE_ENV='production' npm run feles-build -- build --phase before-mach
 `,
         })
         .add({
@@ -274,7 +268,7 @@ MOZ_ARTIFACT_FILE="$ART\${XPT:+:$XPT}" ./mach build
         .add({
             name: "Inject Noraneko",
             run: `cd noraneko
-deno task feles-build build --phase after-mach
+npm run feles-build -- build --phase after-mach
 rsync -aL ../obj-artifact-build-output/dist/bin/ ../obj-artifact-build-output/dist/tmp__bin
 rm -rf ../obj-artifact-build-output/dist/bin
 mv ../obj-artifact-build-output/dist/tmp__bin ../obj-artifact-build-output/dist/bin

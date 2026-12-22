@@ -9,7 +9,7 @@ the same work underneath.
 ## Start it
 
 ```sh
-mise exec -- deno task launcher
+mise exec -- npm run launcher
 ```
 
 It prints a URL and, on macOS, opens it for you:
@@ -19,7 +19,7 @@ noraneko dev launcher: http://127.0.0.1:53271/?t=662633ed7e6f0952
 ```
 
 The port is whatever was free. Set `PORT` if you want a fixed one
-(`PORT=5199 mise exec -- deno task launcher`). Keep the terminal open — that
+(`PORT=5199 mise exec -- npm run launcher`). Keep the terminal open — that
 process *is* the launcher. `Ctrl-C` stops whatever is running and quits.
 
 The first run still has to download the Firefox runtime (~66 MB) and build

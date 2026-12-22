@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 #
-#   ruby tools/test/gecko_lock_test.rb   (deno task test:tools に入っている)
+#   ruby tools/test/gecko_lock_test.rb   (npm run test:tools に入っている)
 #
 # gecko.lock の読みかた。読み違えると、違う Firefox で建てることになるので、知らない行は止まること。
 

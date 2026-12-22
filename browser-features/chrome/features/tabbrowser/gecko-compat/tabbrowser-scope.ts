@@ -32,7 +32,7 @@ export function updateUserContextUIIndicator(window: any) {
       return;
     }
     for (const className of element.classList) {
-      if (className.startsWith(prefix)) {
+      if (className?.startsWith(prefix)) {
         element.classList.remove(className);
       }
     }

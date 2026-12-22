@@ -6,9 +6,9 @@ drop を作る側([kit/](../kit/README.md)。registry が版で借りる)と、
 
 | ファイル | 中身 | 読みかた |
 |---|---|---|
-| `drops.json` | 名前・uuid・版の形、resource:// の別名の規則、例 | `deno task spec:gen` が TS と Ruby を書く |
+| `drops.json` | 名前・uuid・版の形、resource:// の別名の規則、例 | `npm run spec:gen` が TS と Ruby を書く |
 | `types.ts` | manifest、inspect、棚、入れたもの、起動の結果の型 | `import type` で直接 |
-| `spec_test.ts` | `drops.json` の例を TS の生成物で確かめる | `deno task test:spec` |
+| `spec_test.ts` | `drops.json` の例を TS の生成物で確かめる | `npm run test:spec` |
 
 生成物(手で直さない):
 

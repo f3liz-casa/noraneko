@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// このファイルは tools/scripts/gen-spec.rb が spec/drops.json から書いた。手で直さず、元を直して `deno task spec:gen`
+// このファイルは tools/scripts/gen-spec.rb が spec/drops.json から書いた。手で直さず、元を直して `npm run spec:gen`
 
 /** spec/drops.json の版。足すのは minor、変えるのは major */
 export const SPEC_VERSION = "1.0";

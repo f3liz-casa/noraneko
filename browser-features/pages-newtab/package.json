@@ -1,0 +1,14 @@
+{
+  "name": "@nora/pages-newtab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.8.1",
+    "@vitejs/plugin-react": "^5.1.4",
+    "preact": "^10.28.4",
+    "vite": "^7.3.1"
+  }
+}

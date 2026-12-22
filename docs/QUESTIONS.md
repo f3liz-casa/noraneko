@@ -86,6 +86,7 @@ This document contains questions that would help future AI agents (or developers
 ### 10. Development Workflow
 - **Q10.1:** What is the recommended IDE setup (extensions, settings)?
   VSCode with Deno extension.
+  (Dec 2026: the project moved to Node; the TypeScript server reads the tsconfig.json in each package. See decisions/0008.)
 - **Q10.2:** How do developers debug issues in the browser chrome?
   Just retrying w/ browser console.
 - **Q10.3:** What logging levels are available and how are they configured?
@@ -119,6 +120,7 @@ This document contains questions that would help future AI agents (or developers
 ### 14. Dependencies
 - **Q14.1:** The project uses both Deno and Node.js (pnpm). Is there a plan to consolidate?
   pnpm is not used now. only deno will enough.
+  (Dec 2026: consolidated the other way, on Node + npm workspaces + mise, at the owner's request. See decisions/0008.)
 - **Q14.2:** Why is `rolldown-vite` used instead of standard Vite?
   it is fast, isn't it? :3
 - **Q14.3:** Are there concerns about the `linkedom` dependency (version pinned at 0.18.12)?

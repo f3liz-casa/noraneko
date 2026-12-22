@@ -7,17 +7,18 @@
 
 import { defineConfig } from "tsdown";
 import process from "node:process";
-import { dirname, fromFileUrl, join } from "@std/path";
-import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 
 // npm の preact は dist が minify 済(一行が 400 字を超えて、xpi の「読める形」の
 // 検査に引っかかる)。同梱するのは src のほう。exports に src は無いので、
 // package.json の実パスから辿って alias で指す。
 const pkg = (name: string) => {
   // main の実パスから、その package の package.json がある dir まで上がる
-  // (node_modules でも deno の cache でも同じ形で辿れる)
-  let dir = dirname(fromFileUrl(import.meta.resolve(`npm:${name}`)));
-  while (!existsSync(join(dir, "package.json")) || JSON.parse(Deno.readTextFileSync(join(dir, "package.json"))).name !== name) {
+  // (node_modules の中を上がる)
+  let dir = dirname(createRequire(import.meta.url).resolve(name));
+  while (!existsSync(join(dir, "package.json")) || JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).name !== name) {
     const up = dirname(dir);
     if (up === dir) throw new Error(`package dir not found for ${name}`);
     dir = up;
@@ -41,7 +42,7 @@ if (!actor) {
 // their lib.js is loaded into the same scope first and binds nora_dep_<name>
 let deps: { name: string }[] = [];
 try {
-  deps = JSON.parse(Deno.readTextFileSync(new URL("./drop.json", import.meta.url))).deps ?? [];
+  deps = JSON.parse(readFileSync(new URL("./drop.json", import.meta.url), "utf8")).deps ?? [];
 } catch {
   // built-ins have no deps
 }

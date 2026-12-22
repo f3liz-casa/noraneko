@@ -6,16 +6,17 @@
 // bound the same way. preact comes from its source, like the content bundle.
 
 import { defineConfig } from "tsdown";
-import { dirname, fromFileUrl, join } from "@std/path";
-import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 
-const drop = JSON.parse(Deno.readTextFileSync(new URL("./drop.json", import.meta.url)));
+const drop = JSON.parse(readFileSync(new URL("./drop.json", import.meta.url), "utf8"));
 const depGlobal = (name: string) => "nora_dep_" + name.replace(/[^a-z0-9]/gi, "_");
 const deps: { name: string }[] = drop.deps ?? [];
 
 const pkg = (name: string) => {
-  let dir = dirname(fromFileUrl(import.meta.resolve(`npm:${name}`)));
-  while (!existsSync(join(dir, "package.json")) || JSON.parse(Deno.readTextFileSync(join(dir, "package.json"))).name !== name) {
+  let dir = dirname(createRequire(import.meta.url).resolve(name));
+  while (!existsSync(join(dir, "package.json")) || JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).name !== name) {
     const up = dirname(dir);
     if (up === dir) throw new Error(`package dir not found for ${name}`);
     dir = up;

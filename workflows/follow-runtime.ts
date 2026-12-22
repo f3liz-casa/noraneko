@@ -17,17 +17,17 @@ const follow = new Job("ubuntu-24.04-arm", {
     "timeout-minutes": 60,
 }).steps(s => s
     .add(checkout({ name: "Checkout" }))
-    .add(mise({ name: "Tools from mise.toml (deno, ruby)" }))
+    .add(mise({ name: "Tools from mise.toml (node, ruby)" }))
     .add({
         name: "Libraries Firefox needs, even headless",
         run: `sudo apt-get update -qq
 sudo apt-get install -y -qq --no-install-recommends libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6 >/dev/null
 `,
     })
-    .add({ name: "Dependencies", run: "mise exec -- deno i --allow-scripts" })
+    .add({ name: "Dependencies", run: "mise exec -- npm ci" })
     .add({
         name: "Build and mount noraneko on the newest runtime",
-        run: "mise exec -- deno task feles-build prepare stage",
+        run: "mise exec -- npm run feles-build -- prepare stage",
     })
     .add({
         name: "Which runtime is this",
@@ -37,12 +37,12 @@ sudo apt-get install -y -qq --no-install-recommends libgtk-3-0t64 libdbus-glib-1
     .add({
         id: "headless",
         name: "tabbrowser headless suite",
-        run: "mise exec -- deno task test:tabbrowser --out _dist/headless",
+        run: "mise exec -- npm run test:tabbrowser -- --out _dist/headless",
     })
     .add({
         name: "How far apart the anchors are",
         "if": "${{ always() }}",
-        run: "mise exec -- deno task check:gecko --remote",
+        run: "mise exec -- npm run check:gecko -- --remote",
     })
     .add(uploadArtifact({
         name: "Keep what the suite saw",
@@ -103,6 +103,10 @@ new Workflow({
                 "browser-features/modules/modules/BrowserGlue.sys.mts", // 起動時の actor の選びかた
                 "browser-features/modules/modules/NoranekoStartup.sys.mts",
                 "tools/lib/dev_env_manager.rb", // 試験の profile の pref
+                "package.json", // 道具の版と、組みかた(0008)
+                "package-lock.json",
+                "mise.toml",
+                "tools/lib/builder.rb",
             ],
         },
     },

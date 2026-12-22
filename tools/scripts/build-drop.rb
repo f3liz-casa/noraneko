@@ -3,10 +3,10 @@
 #
 # 内蔵の actor を、手元で試す drop(xpi と manifest.json)にする。
 #
-#   deno task drop:build --uuid <uuid> --name <name> [--note "..."] <actor>...
+#   npm run drop:build -- --uuid <uuid> --name <name> [--note "..."] <actor>...
 #
 # 組むのは kit/build-drop.rb(registry と同じ道具。Drops 設計案の段階 5、docs/decisions/0007)。
-# ここは置き場を渡すだけ: 先に `deno task build`(browser-features/webext-actors)で _dist を作っておく。
+# ここは置き場を渡すだけ: 先に `npm run build`(browser-features/webext-actors)で _dist を作っておく。
 ROOT = File.expand_path("../..", __dir__)
 env = {
   "BUILD_ROOT" => ROOT,

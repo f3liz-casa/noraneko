@@ -5,7 +5,6 @@ import path from "node:path";
 import react from "@vitejs/plugin-react";
 import decorators from "../../libs/vite-oxc-decorator-stage-3/dist/index.js";
 import { genJarmnPlugin } from "../../libs/vite-plugin-gen-jarmn/plugin.ts";
-import deno from "@deno/vite-plugin";
 
 const r = (dir: string) => path.resolve(import.meta.dirname ?? ".", dir);
 
@@ -47,7 +46,6 @@ export default defineConfig({
 
   
   plugins: [
-    deno(),
     react({
       jsxRuntime: "automatic",
       jsxImportSource: "preact",
@@ -57,7 +55,7 @@ export default defineConfig({
 
   resolve: {
     preserveSymlinks: true,
-    // libs/preact-xul has its own node_modules/preact (a deno symlink to the
+    // libs/preact-xul has its own node_modules/preact (a symlink to the
     // same files). With preserveSymlinks that counts as a second copy, and
     // the options.vnode hook then lands on a preact nobody renders with.
     dedupe: ["preact"],
@@ -75,9 +73,12 @@ export default defineConfig({
         find: "@nora/shared",
         replacement: r("../shared"),
       },
-      { find: "@std/toml", replacement: "@jsr/std__toml" },
       { find: "#i18n", replacement: r("../../i18n") },
       { find: "#features-chrome", replacement: r(".") },
+      { find: "#libs", replacement: r("../../libs") },
+      // chrome の中の近道(deno の import map にあったもの。tsconfig の paths と揃える)
+      { find: /^@lib\/(std|core|ui)$/, replacement: r("lib/$1/mod.ts") },
+      { find: /^@lib$/, replacement: r("lib/mod.ts") },
     ],
   },
 });

@@ -1,0 +1,13 @@
+{
+  "name": "@nora/builtin-actors",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.ts"
+  },
+  "dependencies": {
+    "@preact/signals-core": "^1.13.0",
+    "birpc": "^4.0.0",
+    "preact": "^10.28.4"
+  }
+}

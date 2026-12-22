@@ -5,7 +5,7 @@
 > **2026-12-21 から:** ここは内蔵の actor の source だけを持つ。組む道具は noraneko の
 > [kit/](../../kit/README.md)(drop と同じもの)で、`build.ts` は kit とここの `<name>/actor.ts` を
 > `_stage/` に並べて kit の build を走らせるだけ。`_shared/` と `tsconfig.json` は kit への symlink。
-> 試しの drop にするのは `deno task drop:build`(kit/build-drop.rb)。経緯は docs/decisions/0007。
+> 試しの drop にするのは `npm run drop:build`(kit/build-drop.rb)。経緯は docs/decisions/0007。
 
 noraneko の機能を **xpi(入れ物)+ JSWindowActor(ページへの道)** の形で作る基盤。
 Firefox 自身の about:newtab(`newtab@mozilla.org`)と同じ形にしてある: xpi は
@@ -56,7 +56,7 @@ export const content = defineContent<typeof parent>((parent, ctx) => {
 
 ルール：**モジュール top-level は純粋に**保つ。`Services` / `ChromeUtils` /
 `window` などの Firefox グローバルはメソッド/フック本体の中だけで使う（`build.ts` が
-メタ情報を読むために Deno で import するため）。
+メタ情報を読むために Node で import するため）。
 
 ## 3 つの形、同じ宣言
 
@@ -85,9 +85,9 @@ page  ←exportFunction→  content.js  ←sendQuery→  parent.sys.mjs  →  ac
 
 ## ビルド
 
-`deno task build`（= `build.ts`）：
+`npm run build`（= `build.ts`）：
 
-1. 各 `actor.ts` を Deno で import し、`meta` と `parent` のメソッド名を読む。
+1. 各 `actor.ts` を Node で import し(型は剥がすだけ)、`meta` と `parent` のメソッド名を読む。
 2. `_dist/<name>/` に manifest.json / actor.json / parent.sys.mjs / child.sys.mjs を生成。
 3. tsdown を 2 パスで実行（アクター毎・1 エントリ）：
    - `actor.mjs`（ESM）… `parent` だけ（content/birpc は tree-shake）。

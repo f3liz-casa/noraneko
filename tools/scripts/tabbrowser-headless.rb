@@ -4,10 +4,10 @@
 # tabbrowser の headless 試験(features/tabbrowser/tests/headless)を、人の手なしで一周させる。
 # HANDOFF.md の「動かし方」を、そのまま一本の script にしたもの。
 #
-#   deno task feles-build prepare stage          # 先に、建てて omni を結ぶ
-#   deno task test:tabbrowser                    # = ruby tools/scripts/tabbrowser-headless.rb
-#   deno task test:tabbrowser --only listener.js
-#   deno task test:tabbrowser --record           # 出た値を tests/headless/expect/ に控える
+#   npm run feles-build -- prepare stage          # 先に、建てて omni を結ぶ
+#   npm run test:tabbrowser                    # = ruby tools/scripts/tabbrowser-headless.rb
+#   npm run test:tabbrowser -- --only listener.js
+#   npm run test:tabbrowser -- --record           # 出た値を tests/headless/expect/ に控える
 #
 # 一つの試験ごとに、まっさらな profile で起こし直す(前の試験のタブが残ると数が合わない)。
 #
@@ -46,7 +46,7 @@ settle = Integer(ENV.fetch("HEADLESS_SETTLE", "5"))
 tests = only ? [only] : TESTS
 exe = Defines::BIN_PATH_EXE
 
-abort "browser が無い: #{exe}\n先に `deno task feles-build prepare stage`" unless File.exist?(exe)
+abort "browser が無い: #{exe}\n先に `npm run feles-build -- prepare stage`" unless File.exist?(exe)
 FileUtils.mkdir_p(out_dir)
 
 def free_port

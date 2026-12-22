@@ -32,17 +32,21 @@ In `browser-features/chrome/vite.config.ts`:
 
 This allows Vite to resolve the `@nora/shared` imports during build and development.
 
-#### b. Deno Import Maps
-In both root `deno.json` and `browser-features/chrome/deno.json`:
+#### b. TypeScript paths
+In `browser-features/chrome/tsconfig.json`:
 ```json
 {
-  "imports": {
-    "@nora/shared/": "./browser-features/shared/"
+  "compilerOptions": {
+    "paths": {
+      "@nora/shared/*": ["../shared/*"]
+    }
   }
 }
 ```
 
-This enables Deno LSP to provide proper IDE support (autocomplete, go-to-definition, etc.).
+This lets `tsc` and editors (the TypeScript language server) resolve the same imports as Vite.
+(It used to be a Deno import map; the project moved to Node and npm workspaces, see
+`docs/decisions/0008-node-and-mise.md`.)
 
 ### 3. Code Modernization
 
@@ -99,7 +103,6 @@ browser-features/shared/
 │   ├── i18n.ts               # Internationalization support
 │   └── index.ts              # Public API exports
 ├── package.json              # Package metadata with dependencies
-├── deno.json                 # Deno configuration
 ├── tsconfig.json             # TypeScript configuration
 └── README.md                 # Usage documentation
 ```
@@ -122,7 +125,7 @@ import { CSKDataCodec } from "@nora/shared/custom-shortcut-key/defines";
 ## Testing
 
 The implementation has been verified by:
-1. ✅ Deno type checking resolves `@nora/shared` imports correctly
+1. ✅ Type checking (`tsc`) resolves `@nora/shared` imports correctly
 2. ✅ No import resolution errors in the affected files
 3. ✅ Shared package dependencies (fp-ts, io-ts) are properly configured
 4. ✅ Re-exports in index.ts provide convenient import paths
@@ -130,7 +133,7 @@ The implementation has been verified by:
 ## Future Considerations
 
 1. **Add More Shared Modules**: Follow the `custom-shortcut-key` pattern for new shared code
-2. **Consider TypeScript Path Mapping**: For editors that don't use Deno LSP
+2. **Keep the paths in step**: the Vite alias and the tsconfig `paths` say the same thing
 3. **Add Tests**: Consider adding unit tests for shared code modules
 4. **Document API**: Add JSDoc comments for better IntelliSense support
 
