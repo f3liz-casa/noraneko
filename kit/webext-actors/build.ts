@@ -21,6 +21,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { build as rolldown } from "rolldown";
 import { depAlias as specDepAlias } from "./_shared/spec.gen.ts";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -441,10 +442,26 @@ function discoverActorDirs(): string[] {
   return dirs.sort();
 }
 
+// actor.ts を、走らせて meta と parent を読む。Node は .ts の型を剥がせるが、JSX(.tsx)と、
+// dep の lib(名前で引く .ts)の中までは面倒を見ない。deno はそれを全部やってくれていた。
+// なので一度 rolldown で一枚の .mjs に束ねてから import する(tsconfig の jsx をそのまま使う)。
+// 走るのは module の top level だけ(top level は純粋に、という約束。README)。
+const META = path.join(ROOT, "_meta");
+async function importActor(dir: string): Promise<Record<string, unknown>> {
+  const file = path.join(META, dir, "actor.mjs");
+  await rolldown({
+    input: path.join(ROOT, dir, "actor.ts"),
+    platform: "node",
+    tsconfig: path.join(ROOT, "tsconfig.json"),
+    external: [/^resource:\/\//, /^chrome:\/\//],
+    logLevel: "silent",
+    output: { file, format: "esm" },
+  });
+  return await import(pathToFileURL(file).href);
+}
+
 async function loadActor(dir: string): Promise<Actor> {
-  const mod = await import(
-    pathToFileURL(path.join(ROOT, dir, "actor.ts")).href
-  );
+  const mod = await importActor(dir);
   const meta = mod.meta as ActorMeta;
   const parent = mod.parent as Record<string, (...a: unknown[]) => unknown>;
   const methods = Object.keys(parent).map((name) => ({
@@ -1031,6 +1048,7 @@ const actors = await Promise.all(actorDirs.map(loadActor));
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.rmSync(GEN, { recursive: true, force: true });
+fs.rmSync(META, { recursive: true, force: true });
 
 const builtins = [];
 for (const a of actors) {

@@ -33,6 +33,8 @@
 - 型検査は `tsc`。chrome の `npm run check` は、deno のときと同じく main.ts と features/tabbrowser/mod.ts から
   辿れる範囲だけを見る(tsconfig.check.json)。deno の型検査が足していた lib が無くなったぶん、
   @types/gecko に esnext.collection を足し、classList の null を一か所だけ見るようにした(動きは同じ)。
+- kit の build.ts は actor.ts を走らせて meta を読む。deno は JSX(.tsx)と dep の lib(名前で引く .ts)の中まで
+  面倒を見たが、Node は見ないので、一度 rolldown で一枚の .mjs に束ねてから import する(registry の newtab-hello がそれ)。
 - 小さな TypeScript の道具(upstream-diff、spec の試験、sigstore の試験、update.xml)は Node の API に書き換えた。
   試験は `node --test`。
 
