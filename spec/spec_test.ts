@@ -3,7 +3,6 @@
 // Ruby の側は tools/test/drops_spec_test.rb が同じ examples を読む。
 import spec from "./drops.json" with { type: "json" };
 import * as S from "../browser-features/modules/modules/drops/spec.sys.mts";
-import * as G from "../browser-features/webext-actors/_shared/spec.gen.ts";
 import * as K from "../kit/webext-actors/_shared/spec.gen.ts";
 
 const RE: Record<string, RegExp> = {
@@ -26,7 +25,7 @@ Deno.test("names", () => {
 
 Deno.test("aliases", () => {
   for (const a of spec.examples.alias) {
-    for (const m of [S, G, K]) {
+    for (const m of [S, K]) {
       const got = a.kind === "drop" ? m.dropAlias(a.uuid, a.version) : m.depAlias(a.uuid, a.version);
       assert(got === a.is, `${a.kind}: ${got} != ${a.is}`);
     }

@@ -2,6 +2,11 @@
 
 # webext-actors
 
+> **2026-12-21 から:** ここは内蔵の actor の source だけを持つ。組む道具は noraneko の
+> [kit/](../../kit/README.md)(drop と同じもの)で、`build.ts` は kit とここの `<name>/actor.ts` を
+> `_stage/` に並べて kit の build を走らせるだけ。`_shared/` と `tsconfig.json` は kit への symlink。
+> 試しの drop にするのは `deno task drop:build`(kit/build-drop.rb)。経緯は docs/decisions/0007。
+
 noraneko の機能を **xpi(入れ物)+ JSWindowActor(ページへの道)** の形で作る基盤。
 Firefox 自身の about:newtab(`newtab@mozilla.org`)と同じ形にしてある: xpi は
 manifest.json(id / version / hidden)だけの入れ物で、ページに届くのは JSWindowActor。

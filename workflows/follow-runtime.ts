@@ -98,6 +98,8 @@ new Workflow({
                 "tools/scripts/follow-runtime.rb",
                 "gecko.lock",
                 "browser-features/chrome/features/tabbrowser/**",
+                "browser-features/webext-actors/**", // 内蔵の actor は kit で組む(0007)。組めるかと、起きるかを見る
+                "kit/**",
             ],
         },
     },
