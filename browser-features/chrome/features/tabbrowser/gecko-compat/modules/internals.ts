@@ -154,6 +154,7 @@ export const methods = {
             currentTabState,
             isUserTriggered: metricsContext?.isUserTriggered ?? false,
             telemetrySource: metricsContext?.telemetrySource ?? this.TabMetrics.METRIC_SOURCE.UNKNOWN,
+            metricsContext: this._metricsContextOf({ metricsContext }),
           },
         }),
       );
