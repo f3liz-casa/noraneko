@@ -41,6 +41,7 @@ FEATURE_TESTS = {
   "tab-menu-labels.js" => File.join(HEADLESS, "tab-menu-labels.js"),
   "desk.js" => File.join(FEATURES, "desk/tests/headless/desk.js"),
   "web-apps.js" => File.join(FEATURES, "web-apps/tests/headless/web-apps.js"),
+  "trackpad.js" => File.join(FEATURES, "trackpad/tests/headless/trackpad.js"),
   "quiet.js" => Defines.in_root("browser-features/modules/test/headless/quiet.js"),
   "newtab.js" => Defines.in_root("browser-features/pages-newtab/test/headless/newtab.js")
 }.freeze

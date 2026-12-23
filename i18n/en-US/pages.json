@@ -14,6 +14,10 @@
         "label": "Desk and Later",
         "desc": "Tabs gather by what you are doing. On a new day, all but the one you were on wait under Later. Turning this off brings every tab back."
       },
+      "swipe": {
+        "label": "Swipe back to the opening tab",
+        "desc": "With nothing to go back to, a two-finger swipe takes you to the tab this one was opened from. Nothing is closed."
+      },
       "insertAfterCurrent": {
         "label": "Open new tabs next to the current one",
         "desc": "Tabs opened with + or Ctrl+T go next to this tab, not at the end."

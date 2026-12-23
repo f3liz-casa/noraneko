@@ -15,6 +15,7 @@ export type BoolPref = {
 /** タブ。Firefox の pref で、noraneko の tabbrowser も同じものを読む */
 export const TAB_PREFS: BoolPref[] = [
   { key: "noraneko.desk.enabled", fallback: true, text: "settings.tabs.desk" },
+  { key: "noraneko.trackpad.swipe-to-opener", fallback: true, text: "settings.tabs.swipe" },
   { key: "browser.tabs.insertAfterCurrent", fallback: false, text: "settings.tabs.insertAfterCurrent" },
   { key: "browser.tabs.insertRelatedAfterCurrent", fallback: true, text: "settings.tabs.insertRelatedAfterCurrent" },
   { key: "browser.tabs.selectOwnerOnClose", fallback: true, text: "settings.tabs.selectOwnerOnClose" },
