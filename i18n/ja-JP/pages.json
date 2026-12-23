@@ -99,7 +99,13 @@
       "hint": "どこから配ってもらうか。既定のほかに足せるし、外せる。信用の根は、その registry の main を誰がレビューするか。",
       "byUuid": "棚に無いものを uuid で",
       "uuidPlaceholder": "uuid(例: ec4dfa7c-9e5a-4c1d-8d0d-771e3ee81030)",
-      "look": "見る"
+      "look": "見る",
+      "summary": "レジストリ({n})。既定は {name}。自分のや友だちのを足せる(それぞれ別の URL と置き場。npm と jsr が別なのと同じ)",
+      "drop": "外す",
+      "name": "name(小文字と数字)",
+      "base": "base URL(https://…/drop)",
+      "identity": "identity(判を押す workflow の URL)",
+      "add": "レジストリを足す"
     },
     "startup": {
       "running": "起動時の入れ直し: いま入れている…",
@@ -154,6 +160,64 @@
       "reading": "読むところ",
       "readingText": "この drop 自身の字は {files} files · {lines} lines",
       "author": "作った人"
+    },
+    "sheet": {
+      "stampOk": "判あり",
+      "stampNg": "判なし / 合わない",
+      "matches": "動くページ",
+      "none": "(なし)",
+      "chrome": "ブラウザの窓そのものに効く(タブや画面を作り替えられる)",
+      "permissions": "権限",
+      "functions": "親プロセスで呼べる関数",
+      "own": "この drop 自身の字",
+      "ownNote": "ここだけが、この drop のために書かれたもの",
+      "shell": "どの drop も同じ殻",
+      "shellNote": "使う library の xpi にも同じ bytes が入っている。一度読めば、ぜんぶの drop に効く",
+      "run": "実際に実行される",
+      "runNote": "上の source から build が組んだもの。sha256 が、判の押された manifest と合っている",
+      "uses": "使う: {name}",
+      "lib": "lib.js を同じ scope に読む",
+      "wasm": "wasm(Tsubaki の runtime)を sandbox で起こす",
+      "depRunNote": "この library の中身。それ自身が registry の一枚で、判もそこで押されている",
+      "cautionHead": "入れるときは、特に注意して。",
+      "caution": "この registry の判が無いか、合っていない。中身が registry のレビューを通ったものかどうか、ここからは分からない。上の「この drop 自身の字」と「実際に実行される」を自分で読んで、それでも入れたいときだけ押して。",
+      "install": "入れる",
+      "installUnsigned": "判なしでも入れる",
+      "copy": "コピー(AI や人に見せる一枚)"
+    },
+    "sum": {
+      "where": "どこで動くか",
+      "chrome": "ブラウザの窓そのもの",
+      "chromeRest": "タブや画面を作り替えられる場所",
+      "page": "ページの中だけ",
+      "unwritten": "(書かれていない)",
+      "can": "できること",
+      "allHere": "この一覧が全部",
+      "allHereRest": "決めているのは sandbox(worker)の中で、窓に触るのは殻だけ。DOM も Services も、そこには届かない。",
+      "webFrameRest": "(この drop は、これも宣言している)",
+      "wiring": "この話が成り立つ配線は {path}({n} 行)。短いので、下でそのまま読める。",
+      "ownJs": "書いてある JS 次第",
+      "ownJsRest": "この drop は自分の JS を窓の中で動かす。何ができるかは、下の「実際に実行される」を読んで決めることになる。",
+      "rest": "これだけが、この drop のために書かれたもの。残りは畳んである ── どの drop も同じ殻 {shell} lines",
+      "copies": "(同じ bytes が {n} つの xpi に)",
+      "built": "build が組んだもの {n} lines",
+      "deps": "使う library {n} つ",
+      "depsHead": "使う library:",
+      "depsNote": "それぞれが registry の一枚で、判もそこで押されている"
+    },
+    "vocab": {
+      "elements": "決まった顔ぶれの要素を窓に置く(箱・ラベル・ボタン・メニューの行)",
+      "prefs": "about:config の pref を読む / 書く",
+      "openUrl": "web の URL をタブで開く",
+      "console": "console に書く",
+      "ask": "新しい uuid と、いま見ているタブの URL を訊く",
+      "measure": "自分が置いたものの大きさを測る",
+      "popup": "自分が置いた menupopup を開く"
+    },
+    "copy": {
+      "attest": "判",
+      "contact": "連絡先",
+      "written": "書いたもの"
     }
   },
   "newtab": {

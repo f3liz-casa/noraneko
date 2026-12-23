@@ -54,15 +54,8 @@ export interface Shape {
  * 何をするかではなく、**何ができないか**が言えるのが、読まずに済むということ。
  * (tooling/webext-actors/_shared/tsubakiActor.ts の perform と、vnode.ts の ELEMENTS)
  */
-export const VOCABULARY = [
-  "決まった顔ぶれの要素を窓に置く(箱・ラベル・ボタン・メニューの行)",
-  "about:config の pref を読む / 書く",
-  "web の URL をタブで開く",
-  "console に書く",
-  "新しい uuid と、いま見ているタブの URL を訊く",
-  "自分が置いたものの大きさを測る",
-  "自分が置いた menupopup を開く",
-];
+// 言葉は i18n の drops.vocab.<key>
+export const VOCABULARY = ["elements", "prefs", "openUrl", "console", "ask", "measure", "popup"] as const;
 
 const lines = (t: string) => (t ? t.split("\n").length : 0);
 

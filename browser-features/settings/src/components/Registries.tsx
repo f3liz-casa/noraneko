@@ -3,6 +3,7 @@
 
 import { useState } from "preact/hooks";
 import { dropsApi } from "../lib/privileged.ts";
+import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
 const DEFAULT_ISSUER = "https://token.actions.githubusercontent.com";
 const DEFAULT_NAME = "f3liz";
@@ -33,25 +34,25 @@ export function Registries({ onChange }: { onChange: () => void }) {
 
   return (
     <details class="fold" open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary>レジストリ({list.length})。既定は {DEFAULT_NAME}。自分のや友だちのを足せる(それぞれ別の URL と置き場。npm と jsr が別なのと同じ)</summary>
+      <summary>{t("drops.registries.summary", { n: list.length, name: DEFAULT_NAME })}</summary>
       {list.map((r) => (
         <div key={r.name} class="row">
           <span class="text">
             <span class="label">{r.name}</span>
             <code class="code">{r.base}</code>
-            <code class="code">判: {r.identity}</code>
+            <code class="code">{t("drops.copy.attest")}: {r.identity}</code>
           </span>
           {r.name !== DEFAULT_NAME && (
-            <button class="quiet" onClick={() => { dropsApi?.removeRegistry(r.name); onChange(); }}>外す</button>
+            <button class="quiet" onClick={() => { dropsApi?.removeRegistry(r.name); onChange(); }}>{t("drops.registries.drop")}</button>
           )}
         </div>
       ))}
       <div class="form">
-        <input placeholder="name(小文字と数字)" value={name} onInput={(e) => setName(value(e))} />
-        <input placeholder="base URL(https://…/drop)" value={base} onInput={(e) => setBase(value(e))} />
-        <input placeholder="identity(判を押す workflow の URL)" value={identity} onInput={(e) => setIdentity(value(e))} />
+        <input placeholder={t("drops.registries.name")} value={name} onInput={(e) => setName(value(e))} />
+        <input placeholder={t("drops.registries.base")} value={base} onInput={(e) => setBase(value(e))} />
+        <input placeholder={t("drops.registries.identity")} value={identity} onInput={(e) => setIdentity(value(e))} />
         <div class="actions">
-          <button disabled={!dropsApi || !name || !base || !identity} onClick={add}>レジストリを足す</button>
+          <button disabled={!dropsApi || !name || !base || !identity} onClick={add}>{t("drops.registries.add")}</button>
           {err && <span class="msg">{err}</span>}
         </div>
       </div>
