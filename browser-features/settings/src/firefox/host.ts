@@ -88,6 +88,8 @@ export interface FirefoxHost {
   /** <setting-group> に渡すもの */
   configOf(id: string): unknown;
   getSetting(id: string): unknown;
+  /** group の見出し(Firefox の訳)。見出しの無い group は null。レールの「いまどこ」に使う */
+  labelOf(id: string): Promise<string | null>;
   report: FirefoxReport;
 }
 
@@ -173,6 +175,15 @@ function shimGlobals(Preferences: any) {
   w.getShellService ??= () => w.ShellService;
   // home-startup の config は、窓の Preferences を受け取って使う
   w.Preferences ??= Preferences;
+
+  // <setting-group> は、自分より後に登録された group をこれで受け取る(main.js の initSettingGroup と同じことを短く)
+  w.initSettingGroup ??= (id: string) => {
+    for (const g of Array.from(document.querySelectorAll<any>(`setting-group[groupid="${id}"]`))) {
+      g.getSetting = Preferences.getSetting.bind(Preferences);
+      g.srdEnabled = false;
+      g.config = w.__noraSettingGroups?.get(id);
+    }
+  };
 
   // 別の頁へ: about:preferences の該当の頁を、新しいタブで開く
   w.gotoPref ??= (category?: string) => openPrefs(category);
@@ -300,6 +311,7 @@ async function load(): Promise<FirefoxHost | null> {
   const { Preferences } = importHere("chrome://global/content/preferences/Preferences.mjs");
   const { SettingGroupManager } = importHere("chrome://browser/content/preferences/config/SettingGroupManager.mjs");
   Preferences.forceEnableInstantApply();
+  (window as any).__noraSettingGroups = SettingGroupManager;
   shimGlobals(Preferences);
 
   const registered: string[] = [];
@@ -334,6 +346,16 @@ async function load(): Promise<FirefoxHost | null> {
     has: can,
     configOf: (id) => SettingGroupManager.get(id),
     getSetting: (id) => Preferences.getSetting(id),
+    labelOf: async (id) => {
+      const l10nId = (SettingGroupManager.get(id) as any)?.l10nId;
+      if (!l10nId) return null;
+      try {
+        const [m] = await (document as any).l10n.formatMessages([{ id: l10nId }]);
+        return m?.value ?? m?.attributes?.find((a: any) => a.name === "label")?.value ?? null;
+      } catch {
+        return null;
+      }
+    },
     report: {
       loaded,
       failed,
