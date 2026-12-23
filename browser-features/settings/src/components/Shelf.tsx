@@ -8,18 +8,10 @@
 // 並ぶ字(名前・一言)は registry から来たもの。**必ずテキストとして描く**。
 
 import type { CatalogItem, InstalledDrop } from "../lib/privileged.ts";
+import { Mark, Tile } from "@nora/shared/nora-ui/parts.tsx";
+import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
-// 絵が無い drop のタイル。サイト(noraneko.f3liz.casa)と同じ六色から、名前で決める
-const TINTS = ["sakura", "tamago", "sora", "wakaba", "fuji", "momo"];
-export function tintOf(name: string): string {
-  let n = 0;
-  for (let i = 0; i < name.length; i++) n = (n + name.charCodeAt(i)) % TINTS.length;
-  return TINTS[n];
-}
-export function Icon({ item }: { item: { icon?: string | null; name: string } }) {
-  if (item.icon) return <img class="icon" src={item.icon} alt="" />;
-  return <span class={`icon tile ${tintOf(item.name)}`}>{[...item.name][0] ?? "?"}</span>;
-}
+// 絵が無い drop の頭文字は nora-ui の Tile(六色から名前で決める。サイト noraneko.f3liz.casa と同じ六色)
 
 /** 1.3.0 と 1.10.0 を数で比べる(字で比べると 10 < 3 になる) */
 export function newer(a: string | null | undefined, b: string | null | undefined): boolean {
@@ -50,13 +42,14 @@ export function Shelf({ items, installed, onOpen }: {
             onClick={() => onOpen(i)}
             title={i.uuid}
           >
-            <Icon item={i} />
+            <Tile name={i.name} icon={i.icon} />
             <span class="name">{i.name}</span>
             <span class="desc">{i.note}</span>
             <span class="foot">
-              <code class="code">{i.version ?? "?"}</code>
-              <span class="mark">{i.rekor === null ? "判なし" : "判あり"}</span>
-              {have && <span class="pill">{update ? "新しい版" : "入っている"}</span>}
+              {have
+                ? (update ? <Mark kind="caution">{t("drops.mark.update")}</Mark> : <Mark kind="ok">{t("drops.mark.installed")}</Mark>)
+                : (i.rekor === null ? <Mark kind="caution">{t("drops.mark.unsigned")}</Mark> : <span class="nu-desc">{t("drops.mark.signed")}</span>)}
+              <code class="nu-key">{i.version ?? "?"} · {i.uuid}</code>
             </span>
           </button>
         );

@@ -1,21 +1,24 @@
 // SPDX-License-Identifier: MPL-2.0
 // 同じ束から二つの頁が出る。どちらかは URL が決める:
 //
-//   about:nora:settings   built-in の actor の on/off、特権の確認
+//   about:nora:settings   ねこにどう振る舞ってほしいか(Settings.tsx)
 //   about:nora:drops      棚、入っているもの、registry(Drops.tsx)
 //
-// 二つに分けたのは、drops が settings の一節に収まらなくなったから ── 棚があって、
-// 一枚があって、registry があって、それぞれが自分のパネルを欲しがる。
+// 二つは一つのレールでつながる(rail.ts)。色と形は nora-ui、ページの色は 設定 = 空、Drops = 若葉。
 import { render } from "preact";
+import { mountUi } from "@nora/shared/nora-ui/tokens.ts";
+import { applyLang } from "@nora/shared/nora-ui/i18n/mod.ts";
 import { Settings } from "./Settings.tsx";
 import { Drops } from "./Drops.tsx";
 import { mountStyles } from "./styles.ts";
 
 const root = document.getElementById("app");
 if (root) {
-  mountStyles();
   const drops = location.href.includes("nora:drops") ||
     // 古いリンク(about:nora:settings#drop=<uuid>)も drops の頁で受ける
     new URLSearchParams(location.hash.slice(1)).has("drop");
+  mountUi(drops ? "drops" : "settings");
+  applyLang();
+  mountStyles();
   render(drops ? <Drops /> : <Settings />, root);
 }

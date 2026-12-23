@@ -46,3 +46,27 @@ test("pages.json: en-US と ja-JP の key が揃っている", () => {
     for (const k of Object.keys(read(l))) assert.ok(k in en, `${l}: ${k} は en-US に無い`);
   }
 });
+
+// 頁の source に書いた key が、en-US の表に全部あること(抜けると key がそのまま画面に出る)
+test("source の t(\"…\") の key が en-US にある", () => {
+  const root = join(import.meta.dirname, "../../../..");
+  const en = flatten(JSON.parse(readFileSync(join(root, "i18n/en-US/pages.json"), "utf8")));
+  const dirs = ["browser-features/settings/src", "browser-features/pages-newtab/src", "browser-features/pages-aboutDialog/src", "browser-features/shared/nora-ui"];
+  const missing: string[] = [];
+  const walk = (d: string) => {
+    if (!existsSync(d)) return;
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) { if (e.name !== "test" && e.name !== "node_modules") walk(p); continue; }
+      if (!/\.tsx?$/.test(e.name)) continue;
+      const src = readFileSync(p, "utf8");
+      for (const m of src.matchAll(/\bt\("([a-zA-Z][\w.]*)"/g)) if (!(m[1] in en)) missing.push(`${m[1]} (${e.name})`);
+      // 一行の pref: text: "settings.x.y" → .label と .desc
+      for (const m of src.matchAll(/\btext: "([a-zA-Z][\w.]*)"/g)) {
+        for (const k of [`${m[1]}.label`, `${m[1]}.desc`]) if (!(k in en)) missing.push(`${k} (${e.name})`);
+      }
+    }
+  };
+  for (const d of dirs) walk(join(root, d));
+  assert.deepEqual(missing, []);
+});

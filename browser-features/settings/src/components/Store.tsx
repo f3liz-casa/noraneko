@@ -16,6 +16,8 @@ import type { DropInspection } from "../lib/privileged.ts";
 import { allAttested, dropsApi } from "../lib/privileged.ts";
 import { contactHref, contactList } from "../lib/contact.ts";
 import { VOCABULARY, shapeOf } from "../lib/shape.ts";
+import { Mark, Tile } from "@nora/shared/nora-ui/parts.tsx";
+import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
 export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemove }: {
   seen: DropInspection;
@@ -45,7 +47,7 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
     try {
       // 見たときから、profile の file が入れ替わっていないか。installDrop が
       // 最初にするのと同じ照合を、入れずに
-      const r = dropsApi ? await dropsApi.verifyDrop(seen) : { ok: false, checked: 0, bad: ["(特権が無い)"] };
+      const r = dropsApi ? await dropsApi.verifyDrop(seen) : { ok: false, checked: 0, bad: [t("drops.store.noPrivilege")] };
       setCheck(r);
     } catch (e) {
       setCheck({ ok: false, checked: 0, bad: [String((e as Error)?.message ?? e)] });
@@ -56,84 +58,77 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
   return (
     <div class="store">
       <div class="store-head">
-        {seen.icon
-          ? <img class="store-icon" src={seen.icon} alt="" />
-          : <span class="store-icon tile">{[...seen.name][0] ?? "?"}</span>}
+        <Tile name={seen.name} icon={seen.icon} size="4.5rem" />
         <div class="store-title">
           <h2>{seen.name}</h2>
           <p class="store-note">{seen.manifest.note}</p>
           <p class="store-meta">
-            <code class="code">{version}</code>
-            <span>· {seen.registry.name}</span>
-            <span class={`mark ${ok ? "ok" : "ng"}`}>{ok ? "registry の判あり" : "判なし / 合わない"}</span>
-            {have && <span class="pill">{update ? `入っているのは ${installedVersion}` : "入っている"}</span>}
+            {ok ? <Mark kind="ok">{t("drops.store.signed")}</Mark> : <Mark kind="caution">{t("drops.store.unsigned")}</Mark>}
+            {have && (update
+              ? <Mark kind="caution">{t("drops.store.haveOlder", { v: installedVersion ?? "" })}</Mark>
+              : <span class="nu-desc">{t("drops.mark.installed")}</span>)}
+            <code class="nu-key">{version} · {seen.registry.name} · {seen.uuid}</code>
           </p>
         </div>
       </div>
 
       <div class="store-actions">
         {step === null && (
-          <button class={ok ? "primary big" : "danger big"} disabled={busy} onClick={press}>
-            {have ? (update ? "新しいのを、ねこにいれる" : "入れ直す") : ok ? "ねこにいれる" : "判なしでも、ねこにいれる"}
+          <button class={`nu-btn big ${ok ? "primary" : "caution"}`} disabled={busy} onClick={press}>
+            {have ? (update ? t("drops.store.installNew") : t("drops.store.reinstall")) : ok ? t("drops.store.install") : t("drops.store.installUnsigned")}
           </button>
         )}
         {step === "checking" && (
-          <button class="primary big" disabled>
-            <span class="spin" /> 落としたものを照らしている…
+          <button class="nu-btn primary big" disabled>
+            <span class="spin" /> {t("drops.store.checking")}
           </button>
         )}
-        {step !== "checking" && <button class="quiet" disabled={busy} onClick={onRead}>中身を読む</button>}
-        {have && onRemove && step === null && <button class="quiet" disabled={busy} onClick={onRemove}>戻す</button>}
+        {step !== "checking" && <button class="nu-btn quiet" disabled={busy} onClick={onRead}>{t("drops.store.read")}</button>}
+        {have && onRemove && step === null && <button class="nu-btn quiet" disabled={busy} onClick={onRemove}>{t("drops.remove")}</button>}
       </div>
 
       {step === "ask" && (
         <div class={`grant ${check?.ok ? "" : "bad"}`}>
           <p class="grant-head">
-            <b>{seen.name}</b> に、これを許していい?
+            {t("drops.grant.ask", { name: seen.name })}
             <span class="grant-sub">
               {check?.ok
-                ? `落としてある ${check.checked} 個の file は、判の押された manifest の sha256 と全部合っている。`
-                : `合わない file がある: ${check?.bad.join(", ")} — 入れないほうがいい。`}
+                ? <Mark kind="ok">{t("drops.grant.match", { n: check.checked })}</Mark>
+                : <Mark kind="caution">{t("drops.grant.mismatch", { files: check?.bad.join(", ") ?? "" })}</Mark>}
             </span>
           </p>
           <dl class="grant-list">
-            <dt>動く場所</dt>
-            <dd>{s.chrome ? "ブラウザの窓そのもの(タブや画面を作り替えられる)" : "ページの中だけ"}</dd>
-            <dt>できること</dt>
+            <dt>{t("drops.facts.where")}</dt>
+            <dd>{s.chrome ? t("drops.facts.chrome") : t("drops.facts.page")}</dd>
+            <dt>{t("drops.facts.can")}</dt>
             <dd>
               {s.sandboxed
                 ? (
                   <ul class="sum-list">
                     {VOCABULARY.map((v) => <li key={v}>{v}</li>)}
-                    {s.webFrame && <li><b>ページを読み込む窓を置く</b></li>}
+                    {s.webFrame && <li><b>{t("drops.facts.webFrame")}</b></li>}
                   </ul>
                 )
-                : <><b>決まっていない</b> — 自分の JS を窓の中で動かすので、書いてあること全部ができる。<button class="link" onClick={onRead}>読んでから決めて</button></>}
+                : <><b>{t("drops.facts.undecided")}</b> — {t("drops.facts.ownJs")} <button class="nu-link" onClick={onRead}>{t("drops.facts.readFirst")}</button></>}
             </dd>
-            {s.functions.length > 0 && (<><dt>親プロセス</dt><dd>{s.functions.join(", ")}</dd></>)}
-            <dt>戻すとき</dt>
-            <dd>「戻す」で built-in に返る。置いたものは自分で片づく(窓に何も残らない)。再起動は要らない</dd>
+            {s.functions.length > 0 && (<><dt>{t("drops.facts.parent")}</dt><dd>{s.functions.join(", ")}</dd></>)}
+            <dt>{t("drops.facts.undo")}</dt>
+            <dd>{t("drops.facts.undoText")}</dd>
           </dl>
           <div class="store-actions">
             <button
-              class={check?.ok && ok ? "primary" : "danger"}
+              class={`nu-btn ${check?.ok && ok ? "primary" : "caution"}`}
               disabled={busy}
               onClick={async () => { await onInstall(); setStep(null); setCheck(null); }}
             >
-              許して、ねこにいれる
+              {t("drops.grant.yes")}
             </button>
-            <button class="quiet" disabled={busy} onClick={() => { setStep(null); setCheck(null); }}>やめる</button>
+            <button class="nu-btn quiet" disabled={busy} onClick={() => { setStep(null); setCheck(null); }}>{t("drops.grant.no")}</button>
           </div>
         </div>
       )}
 
-      {!ok && (
-        <p class="caution">
-          <strong>この registry の判が無いか、合っていない。</strong>
-          中身が registry のレビューを通ったものかどうか、ここからは分からない。
-          「中身を読む」で自分で読んで、それでも入れたいときだけ押して。
-        </p>
-      )}
+      {!ok && <p class="nu-caution">{t("drops.store.unsignedNote")}</p>}
 
       {seen.shots?.length ? (
         <div class="store-shots">
@@ -143,19 +138,19 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
       ) : null}
 
       <dl class="store-facts">
-        <dt>どこで動くか</dt>
-        <dd>{s.chrome ? "ブラウザの窓そのもの — タブや画面を作り替えられる場所" : "ページの中だけ"}</dd>
-        <dt>できること</dt>
+        <dt>{t("drops.facts.where")}</dt>
+        <dd>{s.chrome ? t("drops.facts.chrome") : t("drops.facts.page")}</dd>
+        <dt>{t("drops.facts.can")}</dt>
         <dd>
           {s.sandboxed
-            ? <>決めているのは sandbox の中で、窓に触るのは殻だけ。できることは決まった{s.webFrame ? 8 : 7} つ ── <button class="link" onClick={onRead}>一覧を読む</button></>
-            : <>自分の JS を窓の中で動かす。何ができるかは <button class="link" onClick={onRead}>中身を読む</button>まで分からない</>}
+            ? <>{t("drops.facts.sandboxed", { n: s.webFrame ? 8 : 7 })} <button class="nu-link" onClick={onRead}>{t("drops.facts.readList")}</button></>
+            : <>{t("drops.facts.ownJsShort")} <button class="nu-link" onClick={onRead}>{t("drops.store.read")}</button></>}
         </dd>
-        <dt>読むところ</dt>
-        <dd>この drop 自身の字は {s.own.files} files · {s.own.lines} lines(残りは殻と、build が組んだものと、library)</dd>
+        <dt>{t("drops.facts.reading")}</dt>
+        <dd>{t("drops.facts.readingText", { files: s.own.files, lines: s.own.lines })}</dd>
         {contacts.length > 0 && (
           <>
-            <dt>作った人</dt>
+            <dt>{t("drops.facts.author")}</dt>
             <dd>
               {contacts.map((c, i) => {
                 const href = contactHref(c);
@@ -176,10 +171,7 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
         )}
       </dl>
 
-      <p class="store-foot">
-        ここに出ているものは、落として sha256 を確かめた xpi の中から読んだもの。
-        外には何も取りに行っていないし、<b>まだ何も実行していない</b>。
-      </p>
+      <p class="store-foot">{t("drops.store.foot")}</p>
     </div>
   );
 }

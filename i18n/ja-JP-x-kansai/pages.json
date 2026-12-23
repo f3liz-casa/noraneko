@@ -1,5 +1,39 @@
 {
   "ura": {
     "toggle": "裏も見とく"
+  },
+  "settings": {
+    "question": "ねこにどないしてほしい?",
+    "drops": {
+      "none": "まだなんも入ってへん",
+      "fell": "起動のときに {n} 個 こけた"
+    }
+  },
+  "drops": {
+    "remove": "戻しとく",
+    "msg": {
+      "installed": "ねこに入ったで: {name}",
+      "removed": "戻しといた: {uuid}"
+    },
+    "shelf": {
+      "reading": "棚読んでるとこ…",
+      "notFound": "見つからへん"
+    },
+    "installed": {
+      "none": "まだなんも入ってへん"
+    },
+    "startup": {
+      "fell": "{n} 個 こけた",
+      "fellOne": "起動のときにこけた: {error}"
+    },
+    "store": {
+      "install": "ねこにいれたる",
+      "installNew": "新しいの、ねこにいれたる"
+    },
+    "grant": {
+      "ask": "{name} に、これ許してええ?",
+      "yes": "許して、ねこにいれたる",
+      "no": "やめとく"
+    }
   }
 }
