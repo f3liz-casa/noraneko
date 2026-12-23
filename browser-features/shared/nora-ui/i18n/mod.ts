@@ -35,10 +35,22 @@ function wanted(): string[] {
   return out;
 }
 
-export const chain = chainFor(wanted(), tables, fallbacks);
+export let chain = chainFor(wanted(), tables, fallbacks);
 /** いま使っている言葉(表にあるもののうち、いちばん望まれたもの) */
-export const lang = chain[0] ?? "en-US";
-export const t = makeT(chain, tables);
+export let lang = chain[0] ?? "en-US";
+let lookup = makeT(chain, tables);
+export const t = (key: string, vars?: Record<string, string | number>): string => lookup(key, vars);
+
+/**
+ * 望む言葉を外から渡す。特権の無い頁(新しいタブ)は Gecko の言葉を読めないので、
+ * actor が渡してきた requestedLocales でここを呼ぶ。次に描くときから効く
+ */
+export function setWanted(list: readonly string[]): void {
+  chain = chainFor([...list, ...wanted()], tables, fallbacks);
+  lang = chain[0] ?? "en-US";
+  lookup = makeT(chain, tables);
+  applyLang();
+}
 
 /** <html lang> を合わせる(字間などの :lang() が効くように) */
 export function applyLang(): void {

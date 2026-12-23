@@ -47,6 +47,18 @@
       "privileged": "特権で読めている",
       "readOnly": "特権が無い",
       "desc": "Firefox 本体の pref を一つ読んで見せる。"
+    },
+    "newtab": {
+      "title": "新しいタブ",
+      "hint": "見せるまとまりと壁紙は、新しいタブの歯車から変える。",
+      "light": {
+        "label": "縁側の光",
+        "desc": "時刻で、地の色温度が少しだけ変わる。壁紙を置いたときは止まる。"
+      },
+      "cat": {
+        "label": "昼寝するねこ",
+        "desc": "いちばん最近開いた行き先の札の上で、ねこが寝ている。"
+      }
     }
   },
   "drops": {
@@ -143,5 +155,65 @@
       "readingText": "この drop 自身の字は {files} files · {lines} lines",
       "author": "作った人"
     }
+  },
+  "newtab": {
+    "greet": {
+      "late": "おやすみ前",
+      "morning": "おはよう",
+      "day": "おかえり",
+      "evening": "おつかれさま",
+      "night": "こんばんは"
+    },
+    "search": {
+      "plain": "さがす、または URL",
+      "withEngine": "{engine} でさがす、または URL",
+      "go": "開く"
+    },
+    "sites": {
+      "title": "行き先",
+      "add": "足す",
+      "name": "名前",
+      "pin": "ピン",
+      "unpin": "外す",
+      "pinned": "ピン",
+      "empty": "まだ行き先が無い。どこかを見てまわると、ここに並ぶ。"
+    },
+    "recent": {
+      "title": "さっきの続き",
+      "reading": "読んでいる…",
+      "empty": "最近見たページと栞が、ここに並ぶ。",
+      "bookmark": "栞"
+    },
+    "note": {
+      "title": "メモ",
+      "placeholder": "短いメモ(この端末にだけ残る)"
+    },
+    "time": {
+      "now": "いま",
+      "minutes": "{n} 分前",
+      "hours": "{n} 時間前",
+      "days": "{n} 日前"
+    },
+    "panel": {
+      "open": "整える",
+      "title": "新しいタブを整える",
+      "close": "閉じる",
+      "sections": "見せるもの",
+      "wallpaper": "壁紙",
+      "catAndLight": "縁側の光と昼寝するねこは、設定で。",
+      "toSettings": "設定を開く"
+    },
+    "wallpaper": {
+      "upload": "絵を選ぶ",
+      "urls": "絵の URL(一行に一つ)",
+      "random": "開くたびに違う絵",
+      "clear": "壁紙をやめる",
+      "remove": "外す",
+      "nth": "壁紙 {n}"
+    },
+    "save": "覚える",
+    "cancel": "やめる",
+    "cat": "寝ているねこ",
+    "local": "このページは、この端末の中だけで動く。"
   }
 }

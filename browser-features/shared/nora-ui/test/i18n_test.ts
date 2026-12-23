@@ -62,7 +62,7 @@ test("source の t(\"…\") の key が en-US にある", () => {
       const src = readFileSync(p, "utf8");
       for (const m of src.matchAll(/\bt\("([a-zA-Z][\w.]*)"/g)) if (!(m[1] in en)) missing.push(`${m[1]} (${e.name})`);
       // 一行の pref: text: "settings.x.y" → .label と .desc
-      for (const m of src.matchAll(/\btext: "([a-zA-Z][\w.]*)"/g)) {
+      for (const m of src.matchAll(/\btext: "(settings\.[\w.]*)"/g)) {
         for (const k of [`${m[1]}.label`, `${m[1]}.desc`]) if (!(k in en)) missing.push(`${k} (${e.name})`);
       }
     }
