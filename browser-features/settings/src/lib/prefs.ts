@@ -24,6 +24,12 @@ export const DOWNLOAD_PREFS: BoolPref[] = [
   { key: "noraneko.downloadbar.enable", fallback: false, text: "settings.downloads.bar" },
 ];
 
+/** 新しいタブの縁側。new tab の actor が読んで、ページに渡す */
+export const NEWTAB_PREFS: BoolPref[] = [
+  { key: "noraneko.newtab.light", fallback: true, text: "settings.newtab.light" },
+  { key: "noraneko.newtab.cat", fallback: true, text: "settings.newtab.cat" },
+];
+
 /** 一つの bool pref を読んで書く。書いたあとは pref から読み直す(本当に入った値を見せる) */
 export function useBoolPref(p: BoolPref): [boolean, (v: boolean) => void] {
   const [value, setValue] = useState(() => readBool(p.key, p.fallback));

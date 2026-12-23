@@ -17,6 +17,7 @@ export function railFor(page: "settings" | "drops", dropsSub: RailItem[] = []): 
         ? [
           { id: "tabs", label: t("settings.tabs.title"), onClick: jump("tabs") },
           { id: "downloads", label: t("settings.downloads.title"), onClick: jump("downloads") },
+          { id: "newtab", label: t("settings.newtab.title"), onClick: jump("newtab") },
           { id: "drops-sum", label: t("settings.drops.title"), onClick: jump("drops") },
         ]
         : [],
