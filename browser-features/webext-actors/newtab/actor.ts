@@ -11,6 +11,9 @@
 //   topSites / highlights  よく見るサイトと、さっきの続き
 //   engine                 既定の検索エンジンの名前(さがすは search() で既定のエンジンに任せる)
 //   prefs                  縁側の光(noraneko.newtab.light)と、昼寝するねこ(noraneko.newtab.cat)
+//   closed                 閉じたタブ。restore() で、戻る履歴も読んでいた所もそのまま開き直す(docs/decisions/0012)
+//   own                    ページが覚えておくもの(ピン・メモ・壁紙・見せるまとまり)。about:newtab は
+//                          system principal で localStorage が使えないので、profile の file に置く
 //   locales                Gecko の requestedLocales(ページの言葉を合わせる)
 
 import {
@@ -44,6 +47,60 @@ function searchService(): any {
     ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService;
 }
 
+/** ページが覚えてよい鍵。前の localStorage の鍵と同じ名前 */
+const OWN_KEYS = ["np_links_v1", "np_note_v1", "np_bg_v1", "np_bg_random_v1", "np_sections_v1"];
+type Own = Record<string, unknown>;
+
+const ownPath = () => PathUtils.join(PathUtils.profileDir, "noraneko-newtab.json");
+
+async function readOwn(): Promise<Own> {
+  if (!(await IOUtils.exists(ownPath()))) return {};
+  return (await IOUtils.readJSON(ownPath())) as Own;
+}
+
+// 窓が二つあっても、読んで足して書くのは一つずつ
+const queue: { last: Promise<unknown> } = { last: Promise.resolve() };
+
+export interface ClosedTab {
+  id: number;
+  /** 閉じた窓の中のタブなら、その窓の番号 */
+  from: number | null;
+  url: string;
+  title: string;
+  favicon?: string;
+  /** 閉じた時刻(ms) */
+  date: number;
+}
+
+const CLOSED_MAX = 8;
+
+/** SessionStore は窓が持っているものを借りる(file の置き場は Firefox の版で動く) */
+const browserWindow = () => Services.wm.getMostRecentWindow("navigator:browser") as any;
+
+function closedTabs(): ClosedTab[] {
+  const { SessionStore } = browserWindow();
+  const all = [
+    ...SessionStore.getClosedTabData({ private: false, closedTabsFromAllWindows: true }),
+    ...SessionStore.getClosedTabDataFromClosedWindows(),
+  ];
+  return all
+    .map((tab: any): ClosedTab => {
+      const { entries = [], index = entries.length } = tab.state ?? {};
+      const entry = entries[Math.min(Math.max(index - 1, 0), entries.length - 1)];
+      return {
+        id: tab.closedId,
+        from: tab.sourceClosedId ?? null,
+        url: entry?.url ?? "",
+        title: tab.title || entry?.title || "",
+        favicon: /^data:image\//.test(tab.image ?? "") ? tab.image : undefined,
+        date: tab.closedAt ?? 0,
+      };
+    })
+    .filter((tab) => /^https?:/.test(tab.url))
+    .sort((a, b) => b.date - a.date)
+    .slice(0, CLOSED_MAX);
+}
+
 async function engineName(): Promise<string | null> {
   try {
     return (await searchService().getDefault())?.name ?? null;
@@ -59,8 +116,21 @@ export const parent = defineParent({
     engine: string | null;
     prefs: Prefs;
     locales: string[];
+    closed: ClosedTab[];
+    own: Own | null;
   }> {
+    const safely = async <T>(what: string, f: () => T | Promise<T>, otherwise: T): Promise<T> => {
+      try {
+        return await f();
+      } catch (e) {
+        console.error(`[noraneko] newtab: ${what}:`, e);
+        return otherwise;
+      }
+    };
     const rest = {
+      closed: await safely("closed tabs", closedTabs, []),
+      // null = 読めなかった。ページは覚えたことにせず、上書きもしない
+      own: await safely<Own | null>("own", () => queue.last.then(readOwn), null),
       engine: await engineName(),
       prefs: readPrefs(),
       locales: [...(Services.locale.requestedLocales ?? [])] as string[],
@@ -83,6 +153,30 @@ export const parent = defineParent({
     } catch (e) {
       console.error("[noraneko] newtab: failed to load data:", e);
       return { topSites: [], highlights: [], ...rest };
+    }
+  },
+
+  /** ページのものを一つ覚える */
+  async remember(key: string, value: unknown): Promise<void> {
+    if (!OWN_KEYS.includes(key)) throw new Error(`newtab: unknown key ${key}`);
+    const write = queue.last.then(async () => {
+      const own = await readOwn();
+      await IOUtils.writeJSON(ownPath(), { ...own, [key]: value }, { tmpPath: `${ownPath()}.tmp` });
+    });
+    queue.last = write.catch(() => {});
+    return write;
+  },
+
+  /** 閉じたタブを、いまの新しいタブと入れ替わりに開き直す */
+  restore(id: number, from: number | null): void {
+    const win = browserWindow();
+    const { SessionStore } = win;
+    const here = win.gBrowser.selectedTab;
+    if (from === null) SessionStore.undoCloseById(Number(id), false, win);
+    else SessionStore.undoClosedTabFromClosedWindow({ sourceClosedId: Number(from) }, Number(id), win);
+    const isNewTab = /^about:(newtab|home)/.test(here.linkedBrowser.currentURI.spec);
+    if (isNewTab && !here.pinned && !here.linkedBrowser.canGoBack && win.gBrowser.selectedTab !== here) {
+      win.gBrowser.removeTab(here);
     }
   },
 
@@ -135,6 +229,18 @@ export const content = defineContent<typeof parent>((parent) => {
     parent.searchUrl(q).then((url) => {
       if (url) window.location.href = url;
     });
+  });
+  // 先読みされた頁は、見えたときにはもう古い。見えたら読み直す
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) load();
+  });
+  window.addEventListener("noranekoNewtabRemember", (e: Event) => {
+    const { key, value } = (e as CustomEvent).detail ?? {};
+    parent.remember(key, value).catch((err) => console.error("[noraneko] newtab: could not save:", err));
+  });
+  window.addEventListener("noranekoNewtabRestore", (e: Event) => {
+    const { id, from } = (e as CustomEvent).detail ?? {};
+    if (typeof id === "number") parent.restore(id, typeof from === "number" ? from : null);
   });
   window.addEventListener("noranekoNewtabOpenSettings", () => parent.openSettings());
 });

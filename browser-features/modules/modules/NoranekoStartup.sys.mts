@@ -36,6 +36,13 @@ export function executeOnce(id: string, callback: () => void): boolean {
 export const NoranekoStartup = {
   init(): void {
     executeOnce("NoranekoStartup.init", () => {
+      // ブラウザのほうから声をかけない(Quiet.sys.mts)。最初の窓より先に
+      try {
+        const gone = ChromeUtils.importESModule("resource://noraneko/modules/Quiet.sys.mjs").applyQuiet();
+        if (gone.length) console.warn(`[noraneko-quiet] この Firefox に無い pref: ${gone.join(", ")}`);
+      } catch (error) {
+        console.error("[noraneko-quiet] failed:", error);
+      }
       setupNoranekoNewTab().catch(console.error);
       registerCustomAboutPages().catch(console.error);
       if (!isMainBrowser) return;

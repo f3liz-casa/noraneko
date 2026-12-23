@@ -10,13 +10,15 @@
 // 並ぶもの:
 //   さがす         既定の検索エンジンで(actor の searchUrl。Google に決め打ちしない)
 //   行き先         ピンを打ったものが先、残りはよく見る順。一つの格子(前は「よく見る」と「クイックリンク」の二つ)
-//   さっきの続き   最近見たものと栞
+//   さっきの続き   閉じたタブ(戻る履歴も読んでいた所もそのまま)と、最近見たものと栞。閉じても、なくならない
 //   メモ
 //
-// localStorage の鍵は前のまま読む(np_links_v1 がピン、np_sections_v1 の topSites が行き先)。
+// 覚えるものは actor が profile の noraneko-newtab.json に置く(about:newtab では localStorage が使えない)。
+// 鍵は前のまま(np_links_v1 がピン、np_sections_v1 の topSites が行き先)。localStorage は dev の頁の控え。
 
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Tile } from "@nora/shared/nora-ui/parts.tsx";
+import { continuing, ms } from "./recent.ts";
 import { setWanted, t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
 // ─── 型(NewTabUtils の Activity Stream の形) ───────────────────────────────
@@ -36,7 +38,18 @@ export interface Highlight {
   type?: "bookmark" | "history" | string;
 }
 
+export interface ClosedTab {
+  id: number;
+  from: number | null;
+  url: string;
+  title: string;
+  favicon?: string;
+  date: number;
+}
+
 interface BrowserData {
+  closed?: ClosedTab[];
+  own?: Record<string, unknown> | null;
   topSites: TopSite[];
   highlights: Highlight[];
   /** 既定の検索エンジンの名前(読めなければ null) */
@@ -78,6 +91,7 @@ function ls<T>(key: string, fallback: T): T {
   }
 }
 function lsSet(key: string, value: unknown) {
+  window.dispatchEvent(new CustomEvent("noranekoNewtabRemember", { detail: { key, value } }));
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -103,8 +117,6 @@ function isProbablyUrl(s: string) {
 
 const sameSite = (a: string, b: string) => hostname(a) === hostname(b);
 
-/** Places の時刻は microseconds のことがある */
-const ms = (ts?: number) => (!ts ? 0 : ts > 1e12 ? ts / 1000 : ts);
 
 function relativeTime(ts?: number): string {
   if (!ts) return "";
@@ -218,7 +230,10 @@ export function NewTab() {
   function handleNote(v: string) {
     setNote(v);
     if (noteTimer.current) clearTimeout(noteTimer.current);
-    noteTimer.current = window.setTimeout(() => lsSet(LS_NOTE_KEY, v.trim()), 500);
+    noteTimer.current = window.setTimeout(() => {
+      noteTimer.current = undefined;
+      lsSet(LS_NOTE_KEY, v.trim());
+    }, 500);
   }
 
   // 壁紙(置いたら、縁側の光は止める。二つ重ねると読めなくなる)
@@ -287,6 +302,17 @@ export function NewTab() {
     });
   }
 
+  // 覚えていたものが届いたら、頁に映す。書いている途中のメモには触らない
+  useEffect(() => {
+    const own = data?.own;
+    if (!own) return;
+    if (LS_LINKS_KEY in own) setPins(own[LS_LINKS_KEY] as LinkItem[]);
+    if (LS_BG_KEY in own) setBackgrounds(own[LS_BG_KEY] as string[]);
+    if (LS_BG_RANDOM_KEY in own) setBgRandom(own[LS_BG_RANDOM_KEY] as boolean);
+    if (LS_SECTIONS_KEY in own) setSections({ ...DEFAULT_SECTIONS, ...(own[LS_SECTIONS_KEY] as SectionPrefs) });
+    if (LS_NOTE_KEY in own && !noteTimer.current) setNote(own[LS_NOTE_KEY] as string);
+  }, [data]);
+
   // 歯車の板
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelTab, setPanelTab] = useState<"sections" | "wallpaper">("sections");
@@ -325,6 +351,14 @@ export function NewTab() {
   const recent = data?.highlights?.[0]?.url
     ?? [...tops].sort((a, b) => ms(b.lastVisitDate) - ms(a.lastVisitDate))[0]?.url;
   const napAt = cat && recent ? sites.findIndex((s) => sameSite(s.url, recent)) : -1;
+
+  const going = continuing(data?.closed ?? [], data?.highlights ?? []);
+  // ふつうに押したら途中から。Ctrl や中ボタンなら、いつものリンクとして新しいタブに
+  function restore(e: MouseEvent, tab: { id: number; from: number | null }) {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent("noranekoNewtabRestore", { detail: tab }));
+  }
 
   const dateText = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   const timeText = now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
@@ -401,15 +435,16 @@ export function NewTab() {
             <div class="nt-sec-head"><h2>{t("newtab.recent.title")}</h2></div>
             {!data ? (
               <p class="nu-msg">{t("newtab.recent.reading")}</p>
-            ) : data.highlights.length === 0 ? (
+            ) : going.length === 0 ? (
               <p class="nu-msg">{t("newtab.recent.empty")}</p>
             ) : (
               <div class="nt-recent">
-                {data.highlights.slice(0, 8).map((h) => (
-                  <a key={h.url} href={h.url} class="nt-recent-row">
+                {going.map((h) => (
+                  <a key={h.url} href={h.url} class="nt-recent-row" onClick={(e) => h.closed && restore(e, h.closed)}>
                     <Tile name={hostname(h.url)} icon={h.favicon} size="1.3rem" />
                     <span class="nt-recent-title">{h.title || hostname(h.url)}</span>
                     <span class="nt-recent-when">
+                      {h.closed ? `${t("newtab.recent.closed")} · ` : ""}
                       {h.type === "bookmark" ? `${t("newtab.recent.bookmark")} · ` : ""}{relativeTime(h.date)}
                     </span>
                   </a>

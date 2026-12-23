@@ -38,7 +38,9 @@ TESTS = %w[listener.js marionette-select.py lazy-remoteness.js insert-move-pin-h
 FEATURES = Defines.in_root("browser-features/chrome/features")
 FEATURE_TESTS = {
   "site-accounts.js" => File.join(FEATURES, "site-accounts/tests/headless/site-accounts.js"),
-  "tab-menu-labels.js" => File.join(HEADLESS, "tab-menu-labels.js")
+  "tab-menu-labels.js" => File.join(HEADLESS, "tab-menu-labels.js"),
+  "quiet.js" => Defines.in_root("browser-features/modules/test/headless/quiet.js"),
+  "newtab.js" => Defines.in_root("browser-features/pages-newtab/test/headless/newtab.js")
 }.freeze
 # 写し(gecko-compat)の中身を見る試験。--port のときだけ回す
 PORT_ONLY = %w[listener.js].freeze

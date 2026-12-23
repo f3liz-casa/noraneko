@@ -287,7 +287,8 @@
     "recent": {
       "title": "Pick up where you left off",
       "reading": "Reading…",
-      "empty": "Pages you saw recently and bookmarks will show up here.",
+      "empty": "Closed tabs, pages you saw recently and bookmarks show up here. Closing a tab does not lose your place.",
+      "closed": "Closed",
       "bookmark": "Bookmark"
     },
     "note": {

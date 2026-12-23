@@ -25,5 +25,6 @@
 | [0009](0009-pages-one-look.md) | 内蔵ページを一つの見た目と言葉にそろえる | 提案 |
 | [0011](0011-firefox-settings-read-in-place.md) | Firefox の設定は写さずに、その場で読んで noraneko の設定に載せる | 提案 |
 | [0010](0010-site-accounts-in-the-host.md) | 同じサイトのアカウントの切り替えを、本体の機能としてアドレスバーに置く | 提案 |
+| [0012](0012-solve-the-trouble-not-add-the-feature.md) | 機能を足す前に困りごとへ戻る。ブラウザのほうから声をかけない | 提案 |
 | [0013](0013-tabs-stay-firefoxs.md) | タブは Firefox のものを使い、noraneko は鏡だけを持つ | 決定 |
 | [0015](0015-one-way-in.md) | chrome の機能の入口は一つ。使われない土台は置かない | 提案 |

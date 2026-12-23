@@ -27,7 +27,8 @@
     "gha:build": "gaji build",
     "check:tabbrowser": "ruby tools/scripts/check-tabbrowser-methods.rb",
     "check:gecko": "ruby tools/scripts/check-gecko-lock.rb",
-    "test:tabbrowser": "ruby tools/scripts/tabbrowser-headless.rb"
+    "test:tabbrowser": "ruby tools/scripts/tabbrowser-headless.rb",
+    "test:newtab": "node --test browser-features/pages-newtab/test/recent_test.ts"
   },
   "dependencies": {
     "@freedomofpress/sigstore-browser": "^0.1.13",
