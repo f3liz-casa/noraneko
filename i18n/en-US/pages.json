@@ -271,6 +271,7 @@
     }
   },
   "newtab": {
+    "name": "New Tab",
     "greet": {
       "late": "Nearly bedtime",
       "morning": "Good morning",
