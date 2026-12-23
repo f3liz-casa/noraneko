@@ -43,3 +43,5 @@
 - 2026-12-23: 本人が 162.0.1 で三つの画面を確かめた(noraneko #223)。古い JSActor を一つずつ消す。
   まず NRAboutNewTab(新しいタブのデータ)。newtab の pref は残るが、off にしたときに戻る先はもう無い
   (新しいタブのデータが止まるだけ)。三つ目を消すときに、pref の仕組みごと外す。
+- 次に NRAboutPreferences と、それが読み込んでいた bridge/startup の about-preferences.js
+  (「Nora Settings Link」の仮の行を足していたもの)。
