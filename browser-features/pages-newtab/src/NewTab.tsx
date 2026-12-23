@@ -526,13 +526,18 @@ export function NewTab() {
   );
 }
 
-/** 寝ているねこ。札の上に丸くなる */
+/** 寝ているねこ。札のふちに顔をのせて、しっぽは垂れている(ふちは viewBox の y=26) */
 function Cat() {
   return (
-    <svg class="nt-cat" viewBox="0 0 44 24" role="img" aria-label={t("newtab.cat")}>
-      <path d="M4 22c0-8 7-13 17-13 3 0 5 .4 7 1l3-5 2 6c4 2 6 6 6 11z" fill="currentColor" />
-      <path d="M38 22c2 0 4-1 4-3" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" />
-      <path d="M27 15q1.5 1 3 0" stroke="var(--paper)" stroke-width="1.2" fill="none" />
+    <svg class="nt-cat" viewBox="0 0 64 36" role="img" aria-label={t("newtab.cat")}>
+      <path d="M9 23C3 25 3 33 9 34" stroke="currentColor" stroke-width="3.6" fill="none" stroke-linecap="round" />
+      <path d="M5 26C5 14 14 8 26 8s21 7 22 18z" fill="currentColor" />
+      <g stroke="var(--paper)" stroke-linecap="round" stroke-linejoin="round">
+        <path class="nt-cat-face" stroke-width="2" fill="currentColor"
+          d="M34.5 19C34.5 13 35 7 36.6 3.4 37 2.6 37.8 2.6 38.4 3.2L43 7.6Q46 7 49 7.6L53.6 3.2C54.2 2.6 55 2.6 55.4 3.4 57 7 57.5 13 57.5 19 57.5 23.5 53 26 46 26S34.5 23.5 34.5 19Z" />
+        <path stroke-width="1.5" fill="none" d="M39.6 17.4q2.1 2 4.2 0M48.2 17.4q2.1 2 4.2 0" />
+        <path stroke-width="0.6" fill="var(--paper)" d="M45 20.4h2l-1 1.2z" />
+      </g>
     </svg>
   );
 }

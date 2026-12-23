@@ -43,7 +43,9 @@ body { background: transparent; }
   background: var(--paper); color: var(--muted); padding: 0.1rem 0.45rem; cursor: pointer; opacity: 0; }
 .nt-site:hover .nt-pin, .nt-pin:focus-visible { opacity: 1; }
 .nt-skel { display: block; }
-.nt-cat { position: absolute; width: 2.6rem; top: -0.95rem; left: 50%; margin-left: -1.3rem; color: var(--ink); pointer-events: none; }
+/* 見出しの字にかからないように、札の右寄りに */
+.nt-cat { position: absolute; width: 3.4rem; top: -1.38rem; inset-inline-end: 0.55rem; color: var(--ink); pointer-events: none; }
+.nt-cat-face { paint-order: stroke; }
 
 .nt-add { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
 .nt-add input, .nt-panel input[type=file], .nt-panel textarea, .nt-note { font: inherit; font-size: 0.95rem; border: 0; border-radius: var(--r-in);
