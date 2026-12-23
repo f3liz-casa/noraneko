@@ -1074,7 +1074,6 @@ for (const a of actors) {
   builtins.push({
     id: a.meta.id,
     version: a.meta.version,
-    pref: `noraneko.webext-actors.${a.dir}.enabled`,
     res_url: `resource://noraneko-builtin/${a.dir}/`,
     actor: JSON.parse(genActorJson(a)),
   });

@@ -133,9 +133,8 @@ It keeps a copy of the Drops types in `src/lib/privileged.ts`.
 
 ### browser-features/webext-actors
 Built-in features in the same xpi + JSWindowActor shape as drops. One file per
-actor (`<name>/actor.ts`); `build.ts` generates the rest. Prefs
-(`noraneko.webext-actors.<name>.enabled`) choose between these and the older
-BrowserGlue JSActors. See its README.
+actor (`<name>/actor.ts`); `build.ts` generates the rest. They replaced the older
+BrowserGlue JSActors, which are gone (docs/decisions/0007). See its README.
 
 ### bridge/
 `startup/` runs first at browser startup; `loader-features/` loads chrome

@@ -45,3 +45,6 @@
   (新しいタブのデータが止まるだけ)。三つ目を消すときに、pref の仕組みごと外す。
 - 次に NRAboutPreferences と、それが読み込んでいた bridge/startup の about-preferences.js
   (「Nora Settings Link」の仮の行を足していたもの)。
+- 最後に NRSettings と、BrowserGlue.sys.mts(古い JSActor を登録するだけの file)と、二者択一の pref の仕組み:
+  kit の builtins.json の `pref`、NoranekoStartup の読み分け、設定ページの Actors の欄。
+  built-in は builtins.json にあるものが全部入る。drop が同じ名前を先に登録していたら、drop が優先(前と同じ)。
