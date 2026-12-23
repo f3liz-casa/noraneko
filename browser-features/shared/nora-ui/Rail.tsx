@@ -24,9 +24,14 @@ export type RailItem = {
   sub?: RailItem[];
 };
 
-export function Rail({ items }: { items: RailItem[] }) {
+export function Rail({ items, head }: {
+  items: RailItem[];
+  /** 一覧の上に置くもの(さがす所) */
+  head?: ComponentChildren;
+}) {
   return (
     <nav class="nu-rail">
+      {head}
       <RailList items={items} depth={0} />
     </nav>
   );

@@ -173,6 +173,27 @@ details.fold { margin-bottom: 0.8rem; }
 .nf-wait { color: var(--muted); font-size: 0.88rem; margin: 0 0 1rem; }
 .nf-list { margin: 0.2rem 0 0.6rem; padding-inline-start: 1.2rem; font-size: 0.86rem; }
 .nf-list code { font-size: 0.82rem; }
+
+/* 機能をさがす: 一覧の上の一行。一覧が長くて巻いても、上に残る */
+.nf-find { position: sticky; top: 0; z-index: 1; background: var(--paper); padding-bottom: 0.6rem; flex: none; }
+.nf-find input { box-sizing: border-box; width: 100%; font-size: 0.93rem; padding: 0.5rem 0.7rem; letter-spacing: inherit; }
+.nf-find input:focus-visible { outline-offset: -2px; }
+@media (max-width: 46rem) { .nf-find { position: static; width: 100%; } }
+/* 合うもの: 一枚の紙に行が並ぶ。上の段に名前とキー、下の段に置いてある場所 */
+.nf-hits { list-style: none; margin: 0 0 1.6rem; padding: 0.5rem; }
+.nf-hit { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.05rem 1rem; align-items: baseline; width: 100%;
+  text-align: start; background: none; padding: 0.55rem 0.8rem; font-size: 0.95rem; }
+.nf-hit:hover, .nf-hit:focus-visible { background: var(--page); outline: none; }
+.nf-hit-title mark { background: none; color: var(--page-ink); font-weight: var(--bold); }
+.nf-hit-where { grid-column: 1 / -1; color: var(--muted); font-size: 0.82rem; }
+.nf-hit kbd { color: var(--muted); font-size: 0.8rem; }
+/* 連れていった行。少しのあいだ塗って、消える(ふちの広がりは余白の代わりで、影ではない) */
+setting-control { border-radius: 2px; transition: background-color 0.6s, box-shadow 0.6s; }
+.nu-row { border-radius: 2px; transition: background-color 0.6s, box-shadow 0.6s; }
+setting-control[data-found], .nu-row[data-found] { display: block; background: var(--page); box-shadow: 0 0 0 0.5rem var(--page); }
+.nu-row[data-found] { display: flex; }
+.nu-group { transition: background-color 0.6s; }
+.nu-group[data-found] { background: color-mix(in srgb, var(--page) 55%, var(--card)); }
 `;
 
 /** 一度だけ <style> を head に置く(nora-ui の後ろに) */

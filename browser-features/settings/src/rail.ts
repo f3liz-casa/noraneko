@@ -14,7 +14,8 @@ export interface Spot {
   label: string;
 }
 
-const go = (id: string) => () => {
+const go = (id: string, then?: () => void) => () => {
+  then?.();
   if (location.protocol === "about:" && !location.href.includes("nora:settings")) location.href = `about:nora:settings#${id}`;
   else location.hash = id;
 };
@@ -24,7 +25,8 @@ const jump = (id: string) => () =>
 export function railFor(
   page: "settings" | "drops",
   dropsSub: RailItem[] = [],
-  at?: { page: string; ura: boolean; spots: Spot[]; seen: string[] },
+  /** page が空なら、どの節でもない(機能をさがしているとき)。onGo は節を押したとき、# が同じでも呼ぶ */
+  at?: { page: string; ura: boolean; spots: Spot[]; seen: string[]; onGo?: () => void },
 ): RailItem[] {
   const ids = [...SECTIONS.map((s) => s.id), "more", ...(at?.ura ? ["dev"] : [])];
   const label = (id: string) => (id === "dev" ? t("ura.label") : t(`settings.${id}.title`));
@@ -39,7 +41,7 @@ export function railFor(
           id,
           label: label(id),
           current: at.page === id,
-          onClick: go(id),
+          onClick: go(id, at.onGo),
           // まとまりが二つ以上あるときだけ、三段目を出す
           sub: at.page === id && at.spots.length > 1
             ? at.spots.map((s) => ({ id: s.id, label: s.label, current: at.seen[0] === s.id, seen: at.seen.includes(s.id), onClick: jump(s.id) }))

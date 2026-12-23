@@ -82,6 +82,16 @@ export interface FirefoxReport {
   inProgress: string[];
 }
 
+/** group の中の一行(Firefox の訳で) */
+export interface FirefoxItem {
+  /** Setting の名前。画面では #setting-control-<id> */
+  id: string;
+  label: string;
+  desc: string;
+  /** 選べるもの(「ダーク」「コンパクト」など) */
+  options: string[];
+}
+
 export interface FirefoxHost {
   /** その group を描けるか(登録されていて、作り直し中でない) */
   has(id: string): boolean;
@@ -90,7 +100,36 @@ export interface FirefoxHost {
   getSetting(id: string): unknown;
   /** group の見出し(Firefox の訳)。見出しの無い group は null。レールの「いまどこ」に使う */
   labelOf(id: string): Promise<string | null>;
+  /** group の説明と選べるもの、中の行。いま隠れている行は出さない。さがすときに使う(find/features.ts) */
+  itemsOf(id: string): Promise<{ desc: string; options: string[]; items: FirefoxItem[] }>;
   report: FirefoxReport;
+}
+
+type Text = { label: string; desc: string };
+
+/** Fluent の一つを、見出しと説明に。<a> などの印と、埋められなかった {$名前} は除く */
+export function textOf(m: { value?: string | null; attributes?: { name: string; value: string }[] | null } | null): Text {
+  const attr = (name: string) => m?.attributes?.find((a) => a.name === name)?.value;
+  const plain = (s?: string | null) => (s ?? "").replace(/<[^>]*>|\{[^}]*\}/g, "").replace(/\s+/g, " ").trim();
+  return { label: plain(m?.value ?? attr("label")), desc: plain(attr("description")) };
+}
+
+/** config の木を、行と選べるものに分ける。親が隠れていれば、中も隠れている */
+export function rowsOf(config: any, visible: (id: string) => boolean): { rows: any[]; options: any[] } {
+  const rows: any[] = [];
+  const options: any[] = [];
+  const walk = (parent: any, own: any[]) => {
+    for (const c of [...(parent.items ?? []), ...(parent.options ?? [])]) {
+      if (c.hidden || (c.id && !visible(c.id))) continue;
+      const mine: any[] = [];
+      if (c.id) rows.push({ config: c, options: mine });
+      else own.push(c);
+      // 名前の無い行(選べるものだけの行)の中身は、まとまりのもの
+      walk(c, c.id && c.l10nId ? mine : own);
+    }
+  };
+  walk(config, options);
+  return { rows, options };
 }
 
 const short = (uri: string) => uri.slice(uri.lastIndexOf("/") + 1);
@@ -347,14 +386,41 @@ async function load(): Promise<FirefoxHost | null> {
     configOf: (id) => SettingGroupManager.get(id),
     getSetting: (id) => Preferences.getSetting(id),
     labelOf: async (id) => {
-      const l10nId = (SettingGroupManager.get(id) as any)?.l10nId;
+      const config = SettingGroupManager.get(id) as any;
+      const first = config?.items?.[0];
+      // 見出しを自分では持たずに、中の一行目に置いている group がある(アドレスバーなど)
+      const l10nId = config?.l10nId ?? (first?.headingLevel ? first.l10nId : null);
       if (!l10nId) return null;
       try {
         const [m] = await (document as any).l10n.formatMessages([{ id: l10nId }]);
-        return m?.value ?? m?.attributes?.find((a: any) => a.name === "label")?.value ?? null;
+        return textOf(m).label || null;
       } catch {
         return null;
       }
+    },
+    itemsOf: async (id) => {
+      const config = SettingGroupManager.get(id) as any;
+      const visible = (sid: string) => {
+        try {
+          return Preferences.getSetting(sid)?.visible !== false;
+        } catch {
+          return false; // 見えるかどうかを決められないものは、連れていけない
+        }
+      };
+      const { rows, options } = rowsOf(config, visible);
+      const read = async (configs: any[]): Promise<Text[]> => {
+        const ids = configs.map((c) => (c.l10nId ? { id: c.l10nId, args: c.l10nArgs } : null));
+        const found = await (document as any).l10n.formatMessages(ids.filter(Boolean));
+        return ids.map((i) => (i ? textOf(found.shift()) : { label: "", desc: "" }));
+      };
+      const labels = (texts: Text[]) => texts.map((x) => x.label).filter(Boolean);
+      const [self] = await read([config]);
+      const texts = await read(rows.map((r) => r.config));
+      return {
+        desc: self.desc,
+        options: labels(await read(options)),
+        items: await Promise.all(rows.map(async (r, i) => ({ id: r.config.id, ...texts[i], options: labels(await read(r.options)) }))),
+      };
     },
     report: {
       loaded,

@@ -11,10 +11,11 @@
 // 節の中は、まとまりごとに一枚ずつ。頭に noraneko 自身の pref、後ろに Firefox の設定。
 // 左のレールは「いまの節」を塗り、その下に節の中のまとまりを並べて、読んでいる所に点を打つ。
 // Firefox の設定は写さずに、Firefox 自身の定義と部品をその場で読んで出す(firefox/host.ts)。
+// 一覧の上で、機能をさがせる(find/)。書いているあいだだけ、右が「合うもの」に替わる。
 //
 // 形と色は nora-ui(docs/decisions/0009)。Firefox の部品の色も nora-ui の値に置き換える(styles.ts の .nf)。
 
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Group, Mark, Page, Row, Switch } from "@nora/shared/nora-ui/parts.tsx";
 import { Rail } from "@nora/shared/nora-ui/Rail.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
@@ -26,6 +27,10 @@ import { railFor, type Spot } from "./rail.ts";
 import { SECTIONS, type SectionId } from "./firefox/groups.ts";
 import { type FirefoxHost, loadFirefoxSettings, openPrefs } from "./firefox/host.ts";
 import { FirefoxGroup } from "./firefox/FirefoxGroup.tsx";
+import { FindBox, Found } from "./find/Find.tsx";
+import { type Feature, gather, type Place } from "./find/features.ts";
+import { type Index, indexOf, search, settled } from "./find/match.ts";
+import readings from "./find/readings.ja.json";
 
 /** 節の頭に置く、noraneko 自身の pref */
 const NORA_PREFS: Partial<Record<SectionId, BoolPref[]>> = {
@@ -40,10 +45,9 @@ const HINTS: Partial<Record<SectionId, string>> = { newtab: "settings.newtab.hin
 export type PageId = SectionId | "more" | "dev";
 const OWN = "g-own";
 
-/** 見出しを持たない Firefox の group の名前(こちらの言葉)。無ければ group の名前のまま */
-const UNTITLED: Record<string, string> = { dataCollection: "settings.group.dataCollection" };
-const groupName = (g: string, label: string | null | undefined) =>
-  label ?? (UNTITLED[g] ? t(UNTITLED[g]) : g);
+/** Firefox の見出しが長すぎる group の、一覧での短い名前(こちらの言葉) */
+const SHORT: Record<string, string> = { dataCollection: "settings.group.dataCollection" };
+const groupName = (g: string, label: string | null | undefined) => (SHORT[g] ? t(SHORT[g]) : label ?? g);
 
 // 裏を見ているかは、その時の pref を読む(画面の状態より先に # が変わることがある)
 function readHash(ura = readUra()): PageId {
@@ -57,7 +61,7 @@ function PrefRow({ p }: { p: BoolPref }) {
   const [value, set] = useBoolPref(p);
   const label = t(`${p.text}.label`);
   return (
-    <Row label={label} desc={t(`${p.text}.desc`)} prefKey={p.key} value={value}>
+    <Row id={p.key} label={label} desc={t(`${p.text}.desc`)} prefKey={p.key} value={value}>
       <Switch checked={value} onChange={set} disabled={!prefsApi} label={label} />
     </Row>
   );
@@ -136,11 +140,33 @@ function SectionView({ id, ff, labels }: {
   );
 }
 
+/** 連れていった所を、少しのあいだだけ塗る */
+async function show({ ids }: Place) {
+  // 節が描かれて、Firefox の部品が高さを持つまで待つ
+  for (let i = 0; i < 40; i++) {
+    const found = ids.map((id) => document.getElementById(id)).filter((el) => el?.getBoundingClientRect().height);
+    // 行が先。二秒待っても無ければ、その一枚へ
+    const el = found[0]?.id === ids[0] || i === 39 ? found[0] : null;
+    if (el) {
+      el.scrollIntoView({ block: el.classList.contains("nu-group") ? "start" : "center" });
+      el.toggleAttribute("data-found", true);
+      setTimeout(() => el.removeAttribute("data-found"), 2400);
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
+
 export function Settings() {
   const [ura] = useUra();
   const [page, setPage] = useState<PageId>(() => readHash());
+  // 機能をさがす。q が書いた言葉、finding が「合うもの」を見せているか
+  const box = useRef<HTMLInputElement>(null);
+  const [q, setQ] = useState("");
+  const [finding, setFinding] = useState(false);
+  const leave = useCallback(() => { setFinding(false); setQ(""); box.current?.blur(); }, []);
   useEffect(() => {
-    const go = () => { setPage(readHash()); window.scrollTo(0, 0); };
+    const go = () => { setPage(readHash()); setFinding(false); window.scrollTo(0, 0); };
     window.addEventListener("hashchange", go);
     return () => window.removeEventListener("hashchange", go);
   }, []);
@@ -172,6 +198,23 @@ export function Settings() {
     return () => { alive = false; };
   }, [ff, groups]);
 
+  // 探せるものは、欄に来るたびに集め直す(見える条件やメニューは、使ううちに変わる)
+  const [index, setIndex] = useState<Index<Feature> | null>(null);
+  const collect = useCallback(async () => {
+    setIndex(indexOf(await gather(ff, NORA_PREFS, groupName), readings));
+  }, [ff]);
+  useEffect(() => { if (index || finding) void collect(); }, [collect]);
+  const ask = settled(q);
+  const asked = finding && ask !== "";
+  const hits = useMemo(() => (asked && index && ff !== undefined ? search(index, ask) : null), [asked, index, ask, ff]);
+  const pick = ({ place, run }: Feature) => {
+    if (!place) return run?.();
+    setFinding(false);
+    if (location.hash.slice(1) !== place.section) location.hash = place.section;
+    // # が変わった知らせで頁の頭に戻ったあとに
+    setTimeout(() => void show(place), 50);
+  };
+
   const hasOwn = !!section && (NORA_PREFS[section.id]?.length ?? 0) > 0;
   const spotIds = [...(hasOwn ? [OWN] : []), ...groups.map((g) => `g-${g}`)];
   const seen = useInView(spotIds);
@@ -184,30 +227,52 @@ export function Settings() {
   const hint = section && HINTS[section.id] ? t(HINTS[section.id]!) : undefined;
 
   return (
-    <Page title={t("settings.title")} sub={t("settings.question")} rail={<Rail items={railFor("settings", [], { page, ura, spots, seen })} />}>
+    <Page
+      title={t("settings.title")}
+      sub={t("settings.question")}
+      rail={
+        <Rail
+          items={railFor("settings", [], { page: asked ? "" : page, ura, spots, seen, onGo: () => setFinding(false) })}
+          head={
+            <FindBox
+              box={box}
+              value={q}
+              onInput={(v) => { setQ(v); setFinding(true); }}
+              onFocus={() => { setFinding(true); void collect(); }}
+              onOpenFirst={() => { if (hits?.[0]) pick(hits[0].doc); }}
+              onLeave={leave}
+            />
+          }
+        />
+      }
+    >
       {!prefsApi && <p class="nu-caution">{t("settings.readOnly")}</p>}
-      <h2 class="nf-title">{title}</h2>
-      {hint && <p class="nf-hint">{hint}</p>}
-      {section && <SectionView key={section.id} id={section.id} ff={ff} labels={labels} />}
-      {page === "more" && (
-        <Group id="more" title={t("settings.more.title")}>
-          <Row label={t("settings.more.label")} desc={t("settings.more.desc")}>
-            <a class="nu-btn" href="about:preferences" onClick={(e) => { e.preventDefault(); openPrefs(); }}>
-              {t("settings.more.open")}
-            </a>
-          </Row>
-        </Group>
-      )}
-      {page === "dev" && (
-        <>
-          <Group id="drift" title={t("settings.drift.title")}>
-            <Drift ff={ff} />
+      {asked && <Found query={ask} hits={hits} onPick={pick} onLeave={() => box.current?.focus()} />}
+      {/* 探しているあいだも、開いていた節はそのまま裏に置いておく(Firefox の部品を作り直さない) */}
+      <div hidden={asked}>
+        <h2 class="nf-title">{title}</h2>
+        {hint && <p class="nf-hint">{hint}</p>}
+        {section && <SectionView key={section.id} id={section.id} ff={ff} labels={labels} />}
+        {page === "more" && (
+          <Group id="more" title={t("settings.more.title")}>
+            <Row label={t("settings.more.label")} desc={t("settings.more.desc")}>
+              <a class="nu-btn" href="about:preferences" onClick={(e) => { e.preventDefault(); openPrefs(); }}>
+                {t("settings.more.open")}
+              </a>
+            </Row>
           </Group>
-          <Group id="check" title={t("settings.check.title")}>
-            <ReadCheck />
-          </Group>
-        </>
-      )}
+        )}
+        {page === "dev" && (
+          <>
+            <Group id="drift" title={t("settings.drift.title")}>
+              <Drift ff={ff} />
+            </Group>
+            <Group id="check" title={t("settings.check.title")}>
+              <ReadCheck />
+            </Group>
+          </>
+        )}
+      </div>
     </Page>
   );
 }
