@@ -33,3 +33,14 @@ export function muteBrowser(browser: any, transientState?: boolean): void {
   if (typeof browser.mute === "function") browser.mute(transientState);
   else browser.browsingContext?.mediaController?.mute();
 }
+
+/**
+ * カメラ・マイク・画面共有などの状態を置く。
+ *
+ * 162 の Firefox(権限パネル・webrtcUI・browser.js)は `<browser>` から読み、それより前はタブから読む。
+ * 同じ物を両方に置けば、どちらの版でも一つの状態になる。
+ */
+export function setSharingState(tab: any, browser: any, state: any): void {
+  tab._sharingState = state;
+  browser._sharingState = state;
+}

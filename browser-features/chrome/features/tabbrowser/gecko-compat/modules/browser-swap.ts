@@ -3,7 +3,7 @@
 
 import type { TabbrowserCompat } from "../TabbrowserCompat.ts";
 import { TabProgressListener, updateUserContextUIIndicator } from "../tabbrowser-scope.ts";
-import { muteBrowser, setTabPermanentKey } from "../compat-helpers.ts";
+import { muteBrowser, setSharingState, setTabPermanentKey } from "../compat-helpers.ts";
 
 /** @augments TabbrowserCompat */
 declare module "../TabbrowserCompat.ts" {
@@ -153,7 +153,7 @@ export const swapBrowserMethods = {
     if ((otherTab as any).hasAttribute("sharing")) {
       (ourTab as any).setAttribute("sharing", (otherTab as any).getAttribute("sharing"));
       modifiedAttrs.push("sharing");
-      (ourTab as any)._sharingState = (otherTab as any)._sharingState;
+      setSharingState(ourTab, ourBrowser, (otherTab as any)._sharingState);
       webrtcUI.swapBrowserForNotification(otherBrowser, ourBrowser);
     }
     if ((otherTab as any).hasAttribute("pictureinpicture")) {
