@@ -42,6 +42,7 @@ return (async () => {
   const url = (path) => `http://read.localhost:${server.port}/${path}`;
   const at = (tab, path) => () => tab.linkedBrowser.currentURI.spec === url(path) && tab.label === `page /${path}` && !tab.hasAttribute("busy");
 
+  const at0 = (path) => (tab) => tab.linkedBrowser.currentURI.spec === url(path);
   const openNewTab = async () => {
     const tab = gb.addTab("about:newtab", { triggeringPrincipal: sys });
     gb.selectedTab = tab;
@@ -58,9 +59,12 @@ return (async () => {
   const flusher = "browser/components/sessionstore/TabStateFlusher.sys.mjs";
   const { TabStateFlusher } = ChromeUtils.importESModule(`moz-src:///${flusher}`);
   await TabStateFlusher.flush(reading.linkedBrowser);
+  // 右に二枚ある所で閉じる。戻すときは、閉じた所ではなく、押した所に出てほしい
+  for (const path of ["three", "four"]) await until(path, at(gb.addTab(url(path), { triggeringPrincipal: sys }), path));
   gb.removeTab(reading);
 
   const first = await openNewTab();
+  const place = gb.tabs.indexOf(first.tab);
   const row = await until("閉じたタブが「さっきの続き」に出る", () =>
     [...first.doc.querySelectorAll(".nt-recent-row")].find((a) => a.href === url("two")));
   check("閉じた、と書いてある", /閉じた|Closed/.test(row.textContent), row.textContent);
@@ -69,7 +73,20 @@ return (async () => {
   const back = await until("途中から戻る", () => gb.selectedTab !== first.tab && gb.selectedTab);
   await until("同じ頁", at(back, "two"));
   await until("新しいタブと入れ替わる", () => gb.tabs.length === count);
+  check("押した所に出る(帯の左へ飛ばない)", gb.tabs.indexOf(back) === place, [gb.tabs.indexOf(back), place]);
   check("戻る履歴も残っている", back.linkedBrowser.canGoBack, back.linkedBrowser.canGoBack);
+
+  // 人が作ったグループのタブは、そのグループへ戻る
+  const kept = gb.tabs.find(at0("three"));
+  const pair = gb.addTab(url("five"), { triggeringPrincipal: sys });
+  await until("五つ目", at(pair, "five"));
+  const group = gb.addTabGroup([kept, pair], { label: "組" });
+  await TabStateFlusher.flush(pair.linkedBrowser);
+  gb.removeTab(pair);
+  const again = await openNewTab();
+  (await until("グループのタブも出る", () => [...again.doc.querySelectorAll(".nt-recent-row")].find((a) => a.href === url("five")))).click();
+  const member = await until("グループのタブが戻る", () => gb.selectedTab !== again.tab && gb.selectedTab);
+  check("グループの中に戻る", member.group === group, member.group?.id);
 
   // メモ
   const second = await openNewTab();

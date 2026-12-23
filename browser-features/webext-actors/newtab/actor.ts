@@ -167,17 +167,22 @@ export const parent = defineParent({
     return write;
   },
 
-  /** 閉じたタブを、いまの新しいタブと入れ替わりに開き直す */
+  /**
+   * 閉じたタブを、いまの新しいタブと入れ替わりに開き直す。押した場所に出る。
+   * (Firefox は閉じたときの番号の所へ戻すので、そのままだと帯の遠くに出る)
+   * 固定してあったタブと、人が作ったグループのタブは、もとの居場所へ。
+   */
   restore(id: number, from: number | null): void {
     const win = browserWindow();
-    const { SessionStore } = win;
-    const here = win.gBrowser.selectedTab;
-    if (from === null) SessionStore.undoCloseById(Number(id), false, win);
-    else SessionStore.undoClosedTabFromClosedWindow({ sourceClosedId: Number(from) }, Number(id), win);
+    const { gBrowser, SessionStore } = win;
+    const here = gBrowser.selectedTab;
+    const tab = from === null
+      ? SessionStore.undoCloseById(Number(id), false, win)
+      : SessionStore.undoClosedTabFromClosedWindow({ sourceClosedId: Number(from) }, Number(id), win);
+    if (!tab || tab === here) return;
+    if (!tab.pinned && !tab.group) gBrowser.moveTabAfter(tab, here);
     const isNewTab = /^about:(newtab|home)/.test(here.linkedBrowser.currentURI.spec);
-    if (isNewTab && !here.pinned && !here.linkedBrowser.canGoBack && win.gBrowser.selectedTab !== here) {
-      win.gBrowser.removeTab(here);
-    }
+    if (isNewTab && !here.pinned && !here.linkedBrowser.canGoBack) gBrowser.removeTab(here);
   },
 
   /** 既定の検索エンジンで、さがす URL を作る(Google に決め打ちしない) */
