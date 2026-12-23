@@ -21,7 +21,7 @@
     "test:tools": "ruby tools/test/dev_browser_test.rb && ruby tools/test/gecko_lock_test.rb && ruby tools/test/drops_spec_test.rb && ruby tools/test/injector_test.rb",
     "spec:gen": "ruby tools/scripts/gen-spec.rb",
     "test:spec": "node --test spec/spec_test.ts",
-    "test:ui": "node --test browser-features/shared/nora-ui/test/i18n_test.ts",
+    "test:ui": "node --test browser-features/shared/nora-ui/test/i18n_test.ts browser-features/settings/test/firefox_test.ts",
     "test:chrome": "node --test browser-features/chrome/features/site-accounts/tests/accounts_test.ts",
     "drop:build": "ruby tools/scripts/build-drop.rb",
     "gha:dev": "gaji dev",

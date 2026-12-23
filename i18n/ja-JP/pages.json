@@ -9,7 +9,7 @@
     "question": "ねこにどう振る舞ってほしい?",
     "readOnly": "特権が無いので、見るだけ(変えられない)",
     "tabs": {
-      "title": "タブ",
+      "title": "タブとページ",
       "insertAfterCurrent": {
         "label": "新しいタブを、いまのタブの隣に開く",
         "desc": "+ や Ctrl+T で開くタブを、列の端ではなく隣に置く。"
@@ -49,7 +49,7 @@
       "desc": "Firefox 本体の pref を一つ読んで見せる。"
     },
     "newtab": {
-      "title": "新しいタブ",
+      "title": "新しいタブと起動",
       "hint": "見せるまとまりと壁紙は、新しいタブの歯車から変える。",
       "light": {
         "label": "縁側の光",
@@ -59,6 +59,50 @@
         "label": "昼寝するねこ",
         "desc": "いちばん最近開いた行き先の札の上で、ねこが寝ている。"
       }
+    },
+    "look": {
+      "title": "見た目と読みやすさ"
+    },
+    "search": {
+      "title": "さがす"
+    },
+    "lang": {
+      "title": "ことば"
+    },
+    "privacy": {
+      "title": "プライバシーと安全"
+    },
+    "containers": {
+      "title": "コンテナ"
+    },
+    "more": {
+      "title": "ほかの Firefox の設定",
+      "label": "ここに無い設定は、Firefox の設定画面に全部ある",
+      "desc": "パスワード、同期、更新など。新しいタブで開く。",
+      "open": "Firefox の設定を開く",
+      "inFirefox": "Firefox の設定画面で、この続きを見る"
+    },
+    "ff": {
+      "loading": "Firefox の設定を読んでいる…"
+    },
+    "drift": {
+      "title": "Firefox の設定との差",
+      "followed": "about:preferences から、読むものの名前を取れた",
+      "fallback": "about:preferences から名前を取れず、控えの一覧で読んだ",
+      "followedDesc": "取れていれば、Firefox の版が上がっても読むものが自動で付いてくる。",
+      "loaded": "読めた Firefox の設定: {n} 個",
+      "loadedDesc": "config/*.mjs のうち、読み込めたもの。",
+      "failed": "読めなかったもの: {n} 個",
+      "failedDesc": "中の group は出ない。理由は Console にも出ている。",
+      "unplaced": "置き場の無い Firefox の設定: {n} 個",
+      "unplacedDesc": "Firefox で増えた group。firefox/groups.ts で、節に足すか HIDDEN に足す。",
+      "missing": "見つからない group: {n} 個",
+      "missingDesc": "名前が変わったか消えた。firefox/groups.ts を直す。",
+      "inProgress": "作り直し中で出していない group: {n} 個",
+      "inProgressDesc": "Firefox 側で作り直し中(inProgress)。出来たら自動で出る。"
+    },
+    "autofill": {
+      "title": "パスワードと自動入力"
     }
   },
   "drops": {
