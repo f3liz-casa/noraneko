@@ -1,60 +1,35 @@
-# Browser Features
+# Browser features
 
-Browser features for Noraneko, organised in a Data-Oriented Programming (DOP)
-style: each feature keeps its data, pure logic, side effects, state, and UI in
-separate, predictable places.
-
-## Layout
+One directory per feature. The loader (`bridge/loader-features`) finds every
+`./*/mod.ts` and runs it once per browser window.
 
 ```
 features/
-├── mod.ts         # Feature loader entry point
-├── events.ts      # Cross-feature event wiring
-├── site-accounts/ # Switch between containers for the current site
-└── tabbrowser/    # Core tab system (a DOP re-implementation of gBrowser)
+├── site-accounts/  # switch between containers for the current site (ADR 0010)
+└── tabbrowser/     # state/: a read-only mirror of Firefox's tabs (ADR 0013)
 ```
-
-## Feature structure
-
-A feature is a directory with a `mod.ts` entry point. As it grows, split it
-into DOP layers — but only the layers it actually needs:
-
-```
-my-feature/
-├── mod.ts          # entry point (registerModule)
-├── types/          # type definitions & valibot schemas
-├── data/           # constants, defaults, pref names
-├── ops/            # pure functions (no side effects)
-├── io/             # side effects (DOM, prefs, network)
-├── state/          # @preact/signals reactive state
-└── ui/             # Preact components
-```
-
-**Progressive disclosure — start small.** A trivial feature is a single
-`mod.ts`. Add `types/`, `ops/`, `io/`, … only once the feature is large enough
-that the separation earns its keep. Do not split a 30-line feature into six
-directories — the structure is a tool, not a tax.
 
 ## Entry point
 
-`mod.ts` registers the feature with `registerModule` from `@lib/core`:
-
 ```typescript
-import { registerModule } from "@lib/core";
-
-export default registerModule({
-  name: "my-feature",
-  init(ctx) { /* setup */ },
-  cleanup(ctx) { /* teardown — required for hotswap */ },
-}, import.meta);
+export function init(): void { /* after SessionStore is ready */ }
+export function initBeforeSessionStoreInit(): void { /* optional, earlier */ }
+export function _metadata() {
+  return { moduleName: "my-feature", dependencies: ["tabbrowser"], softDependencies: [] };
+}
 ```
 
-## Conventions
+There is no registration call and no event bus. A changed feature needs a restart.
 
-- **types/ first** — data shapes drive the design.
-- **ops/ is pure; io/ holds every side effect.** Keep that line sharp — it is
-  what makes the feature easy to reason about and test.
-- Reactive state uses `@preact/signals`.
-- UI renders through `#libs/preact-xul` (Preact retargeted to XUL elements).
+## Layers
 
-Happy coding :3
+Start with `mod.ts` alone. Split only when it helps:
+
+- `ops/` — pure decisions. Never touches Gecko, so `node --test` can run it.
+- `io/` — everything that reads or changes the browser.
+- `ui/` — what is drawn, with its CSS.
+- `state/` — signals, when something must be watched.
+- `tests/` — `*_test.ts` for node, `headless/*.js` for the real browser.
+
+A feature may import another only through `tabbrowser/state`. `../tests/shape_test.ts`
+checks these rules (`npm run test:chrome`).

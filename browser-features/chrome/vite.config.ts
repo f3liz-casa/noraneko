@@ -76,9 +76,6 @@ export default defineConfig({
       { find: "#i18n", replacement: r("../../i18n") },
       { find: "#features-chrome", replacement: r(".") },
       { find: "#libs", replacement: r("../../libs") },
-      // chrome の中の近道(deno の import map にあったもの。tsconfig の paths と揃える)
-      { find: /^@lib\/(std|core|ui)$/, replacement: r("lib/$1/mod.ts") },
-      { find: /^@lib$/, replacement: r("lib/mod.ts") },
     ],
   },
 });

@@ -69,11 +69,6 @@ Thank you [@CutterKnife](https://github.com/CutterKnife) for the logo!
   [Homepage: pulsebrowser.app](https://pulsebrowser.app/)\
   [GitHub: pulse-browser/browser](https://github.com/pulse-browser/browser)
 
-- Lepton Designs (Firefox-UI-Fix)
-
-  License: Mozilla Public License 2.0\
-  [GitHub: black7375/Firefox-UI-Fix](https://github.com/black7375/Firefox-UI-Fix)
-
 Thank you!
 
 ## Documentation
@@ -87,7 +82,7 @@ For developers and contributors, see the following documentation:
 | [Architecture](docs/ARCHITECTURE.md) | High-level architecture overview |
 | [Build System](docs/BUILD_SYSTEM.md) | Build system and tooling documentation |
 | [Actors](browser-features/webext-actors/README.md) | How a feature reaches a page: xpi + JSWindowActor, one file per actor |
-| [Shared Code](docs/SHARED_CODE_STRUCTURE.md) | Shared code organization |
+| [Shared Code](browser-features/shared/README.md) | Shared code organization |
 | [Questions](docs/QUESTIONS.md) | Open questions for contributors |
 | [Decisions](docs/decisions/) | Why things are the way they are (ADRs) |
 

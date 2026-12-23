@@ -4,10 +4,5 @@
   "type": "module",
   "scripts": {
     "check-types": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@mobily/ts-belt": "^3.13.1",
-    "io-ts": "^2.2.22",
-    "valibot": "^1.2.0"
   }
 }

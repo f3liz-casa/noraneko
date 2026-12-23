@@ -31,18 +31,6 @@
       "#i18n/*": [
         "../../i18n/*"
       ],
-      "@lib": [
-        "./lib/mod.ts"
-      ],
-      "@lib/std": [
-        "./lib/std/mod.ts"
-      ],
-      "@lib/core": [
-        "./lib/core/mod.ts"
-      ],
-      "@lib/ui": [
-        "./lib/ui/mod.ts"
-      ],
       "@nora/preact-xul": [
         "../../libs/preact-xul/index.ts"
       ],

@@ -54,18 +54,6 @@ if (import.meta.hot) {
 
 /**
  * @param observer
- * @description For HMR, please run this function in `createRootHMR`
- * @example
- * ```ts
- * import { createRootHMR } from "@nora/solid-xul";
- *
- * createRootHMR(
- *   () => {
- *     addI18nObserver(observer);
- *   },
- *   import.meta.hot
- * );
- * ```
  */
 export function addI18nObserver(observer: (locale: string) => void) {
   effect(() => {
