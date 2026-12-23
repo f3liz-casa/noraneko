@@ -1,6 +1,6 @@
 # Noraneko Architecture
 
-A high-level map of the Noraneko browser, as the tree stands (checked 2026-12-19).
+A high-level map of the Noraneko browser, as the tree stands (checked 2026-12-23).
 
 ## What is Noraneko?
 
@@ -11,6 +11,13 @@ Firefox with a few overlays, and adds its own code on top of the prebuilt binary
 [noraneko-registry](https://github.com/f3liz-casa/noraneko-registry); this repo is
 the host that receives them, plus the parts that still live in the browser itself.
 
+## What we add, and what we don't
+
+Start from the trouble someone had, not from a feature. If something Firefox
+already has can solve it, use that and add nothing. The browser does not speak
+first: `modules/Quiet.sys.mts` is the one table of prompts we silence. The map of
+troubles is in [ADR 0012](./decisions/0012-solve-the-trouble-not-add-the-feature.md).
+
 ## Three repositories
 
 ```
@@ -18,7 +25,7 @@ noraneko-registry   drops, std (the shell drops run in), abi/v1.json, the ledger
         │  (built with a copy of noraneko's drop tooling, see "Known drift")
         ▼
 noraneko            the host: installs drops, the settings page, built-in actors,
-        │           the tabbrowser port, the build tools
+        │           a mirror of Firefox's tabs, the build tools
         ▼
 noraneko-runtime    Firefox + overlays + branding, built by bsys6 / Woodpecker,
                     served from dl.f3liz.casa
@@ -38,8 +45,8 @@ runtime's `UpdateService.sys.mjs` overlay imports
 │  ┌──────────────┐ ┌──────────────────┐ ┌──────────────┐ ┌─────────────┐ │
 │  │ chrome/      │ │ modules/         │ │ settings/    │ │ webext-     │ │
 │  │ tabbrowser   │ │ Drops host,      │ │ about:nora:  │ │ actors/     │ │
-│  │ (gBrowser    │ │ NoraActors,      │ │ settings     │ │ built-in    │ │
-│  │  port)       │ │ DropBus, sigstore│ │ (drops shelf)│ │ actors      │ │
+│  │ (a mirror),  │ │ NoraActors,      │ │ settings     │ │ built-in    │ │
+│  │ desk         │ │ DropBus, sigstore│ │ (drops shelf)│ │ actors      │ │
 │  └──────┬───────┘ └────────┬─────────┘ └──────────────┘ └─────────────┘ │
 │         │                  │        pages-newtab/, pages-aboutDialog/,  │
 │         │                  │        skin/, shared/                      │
@@ -60,12 +67,12 @@ runtime's `UpdateService.sys.mjs` overlay imports
 ```
 noraneko/
 ├── browser-features/
-│   ├── chrome/                # chrome:// code: features/tabbrowser (gBrowser port), site-accounts
+│   ├── chrome/                # chrome:// code: features/: tabbrowser (mirror), desk, web-apps, trackpad, site-accounts
 │   ├── modules/               # resource://noraneko/ system modules
 │   │   ├── actors/            # JSActors (NR*Parent/Child) used by BrowserGlue
 │   │   ├── modules/           # Drops host (Drops.sys.mts + drops/), NoraActors,
 │   │   │                      # DropBus, DropLinks, BrowserGlue, NoranekoStartup,
-│   │   │                      # NoranekoConstants, pwa/, sigstore/
+│   │   │                      # NoranekoConstants, Quiet, DeskKeeper, sigstore/
 │   │   └── test/              # sigstore fixtures
 │   ├── settings/              # about:nora:settings (shelf, inspect, install)
 │   ├── webext-actors/         # built-in actors (newtab, settings-bridge,
@@ -73,13 +80,13 @@ noraneko/
 │   ├── pages-newtab/          # new tab page
 │   ├── pages-aboutDialog/     # replaces aboutDialog.xhtml
 │   ├── shared/                # code shared between chrome and modules
-│   └── skin/                  # fluerial / lepton / noraneko themes
+│   └── skin/                  # fluerial / noraneko
 ├── bridge/
 │   ├── startup/               # earliest code at browser startup
-│   ├── loader-features/       # feature loader (ModuleEventBus)
+│   ├── loader-features/       # feature loader (init once per window)
 │   └── loader-modules/        # builds browser-features/modules (via link-modules/)
 ├── native/macos-app-menu/     # Swift dylib, loaded through ctypes
-├── libs/                      # @types/gecko, preact-xul, solid-xul (legacy), vite plugins
+├── libs/                      # @types/gecko, preact-xul, vite plugins
 ├── tools/                     # build system (Ruby)
 │   ├── feles-build.rb         # entry: dev / stage / build
 │   ├── launcher.rb            # the two-button launcher page
@@ -117,11 +124,16 @@ What a drop may do is the table in the registry's `abi/v1.json`.
 ## Component Responsibilities
 
 ### browser-features/chrome
-chrome:// code, bundled by Vite. Today it is mainly `features/tabbrowser`, a
-re-implementation of Firefox's gBrowser (`TabbrowserCompat`). It is reconciled
-member by member against upstream tags with `npm run upstream-diff`; see
-`features/tabbrowser/HANDOFF.md`. `features/site-accounts` adds account switching
-between containers to the urlbar (docs/decisions/0010).
+chrome:// code, bundled by Vite. Tabs are Firefox's own; the rest sits on top:
+
+- `tabbrowser` — `state/` mirrors the tabs as data, read-only (0013). An older
+  re-implementation of gBrowser still lives in `gecko-compat/`, off by default
+  (`noraneko.tabbrowser.port`); see `HANDOFF.md` there.
+- `desk` — gathers tabs by errand and sets the others aside (0014).
+- `web-apps` — opens a page as an app, on Firefox's own taskbar tabs (0016).
+- `trackpad` — inertia for the tab strip, swipe back to the opening tab (0017).
+- `site-accounts` — switches accounts between containers from the urlbar (0010).
+
 Output: `chrome://noraneko/content/`.
 
 ### browser-features/modules
@@ -139,23 +151,25 @@ actor (`<name>/actor.ts`); `build.ts` generates the rest. They replaced the olde
 BrowserGlue JSActors, which are gone (docs/decisions/0007). See its README.
 
 ### bridge/
-`startup/` runs first at browser startup; `loader-features/` loads chrome
-features through the ModuleEventBus; `loader-modules/` builds the system modules.
+`startup/` runs first at browser startup; `loader-features/` starts the
+chrome features; `loader-modules/` builds the system modules.
 
 ### tools/
 The Ruby build. It unpacks the runtime's omni.ja, mounts the built features,
 patches `chrome.manifest`, and starts the browser. See [BUILD_SYSTEM.md](./BUILD_SYSTEM.md)
 and [DEV.md](./DEV.md).
 
-## Module Communication
+## How a chrome feature runs
 
-Chrome features are defined with `registerModule()` / `module()`
-(`browser-features/chrome/lib/core/module_factory.ts`). A module declares `name`,
-`deps` / `softDeps`, `events`, and `init(ctx)` / `cleanup(ctx)`. Cross-module
-calls go through the ModuleEventBus (`lib/core/module-event-bus.ts`): a module
-reaches another's events only after declaring it as a (soft) dependency, so
-modules never import one another directly. Passing `import.meta` to
-`registerModule()` enables Vite HMR.
+`NoranekoWindow.sys.mjs` loads `core.js` into each browser window. The loader finds
+every `features/*/mod.ts`, orders them by `_metadata().dependencies`, waits for
+SessionStore, and calls `init()` once. There is no registration call and no event bus.
+
+- `ops/` is pure, `io/` touches Gecko, `ui/` draws.
+- A feature may import another only through `tabbrowser/state`, the mirror of Firefox's tabs.
+
+`browser-features/chrome/tests/shape_test.ts` checks this. Why:
+[ADR 0015](./decisions/0015-one-way-in.md), which also lists the code nothing uses today.
 
 ## Chrome URLs
 
@@ -199,6 +213,7 @@ remove them is [ADR 0002](./decisions/0002-drops-as-the-contract.md).
 
 - [DEV.md](./DEV.md) — getting a dev browser running
 - [BUILD_SYSTEM.md](./BUILD_SYSTEM.md) — build system details
-- [SHARED_CODE_STRUCTURE.md](./SHARED_CODE_STRUCTURE.md) — shared code organization
+- [shared/README.md](../browser-features/shared/README.md) — shared code
+- [sidebar.md](./sidebar.md) — what the sidebar is for (a draft, nothing decided)
 - [decisions/](./decisions/) — architecture decision records
 - [webext-actors/README.md](../browser-features/webext-actors/README.md) — actors
