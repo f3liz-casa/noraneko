@@ -3,5 +3,161 @@
     "toggle": "裏を見る",
     "hint": "どの Noraneko の頁でも、pref の名前と開発者向けのまとまりを出す",
     "label": "裏"
+  },
+  "settings": {
+    "title": "設定",
+    "question": "ねこにどう振る舞ってほしい?",
+    "readOnly": "特権が無いので、見るだけ(変えられない)",
+    "tabs": {
+      "title": "タブ",
+      "insertAfterCurrent": {
+        "label": "新しいタブを、いまのタブの隣に開く",
+        "desc": "+ や Ctrl+T で開くタブを、列の端ではなく隣に置く。"
+      },
+      "insertRelatedAfterCurrent": {
+        "label": "リンクから開いたタブを、元のタブの隣に置く",
+        "desc": "開いた元のタブのすぐ右に並ぶ。"
+      },
+      "selectOwnerOnClose": {
+        "label": "閉じたら、開いた元のタブに戻る",
+        "desc": "リンクから開いたタブをすぐ閉じたとき、元のタブを選ぶ。"
+      },
+      "closeWindowWithLastTab": {
+        "label": "最後のタブを閉じたら、窓も閉じる",
+        "desc": "切ると、空の新しいタブが残る。"
+      }
+    },
+    "downloads": {
+      "title": "ダウンロード",
+      "bar": {
+        "label": "ダウンロードバー",
+        "desc": "窓の下に、落としているものを並べる。"
+      }
+    },
+    "drops": {
+      "title": "Drops",
+      "none": "まだ何も入っていない",
+      "count": "{n} 個 入っている",
+      "desc": "棚から機能を足したり、戻したりする。",
+      "open": "Drops を開く",
+      "fell": "起動時に {n} 個 転んだ"
+    },
+    "actors": {
+      "title": "内蔵の actor",
+      "hint": "それぞれ古い JSActor と入れ替わる。再起動で効く。",
+      "settingsBridge": {
+        "label": "Settings bridge",
+        "desc": "設定の頁が pref を読み書きする橋。"
+      },
+      "aboutPreferences": {
+        "label": "about:preferences の項目",
+        "desc": "about:preferences の一覧に Noraneko を足す。"
+      },
+      "newtab": {
+        "label": "新しいタブのデータ",
+        "desc": "よく見るサイトなどを新しいタブに渡す。"
+      }
+    },
+    "check": {
+      "title": "特権の確認",
+      "privileged": "特権で読めている",
+      "readOnly": "特権が無い",
+      "desc": "Firefox 本体の pref を一つ読んで見せる。"
+    }
+  },
+  "drops": {
+    "title": "Drops",
+    "question": "何を足した? 何を足せる?",
+    "rail": {
+      "shelf": "棚",
+      "installed": "入っている",
+      "registries": "registry"
+    },
+    "back": {
+      "shelf": "棚へ",
+      "front": "表へ"
+    },
+    "remove": "戻す",
+    "seconds": "{s} 秒",
+    "msg": {
+      "seen": "見た: {uuid}(まだ入れていない)",
+      "installed": "ねこに入った: {name}",
+      "removed": "戻した: {uuid}"
+    },
+    "shelf": {
+      "hint": "押すと、まず中身を見る(何も実行しない)。入れると built-in と入れ替わり、戻すと元に返る。",
+      "search": "棚をさがす(名前・一言)",
+      "reading": "棚を読んでいる…",
+      "failed": "{registry} の棚が読めない: {reason}",
+      "notFound": "見つからない",
+      "empty": "棚は空(registry が何も返さない)",
+      "libs": "ほかに library が {n} 件(使う drop が連れてくるので、棚には並べない)"
+    },
+    "installed": {
+      "hint": "この profile に入っているもの。戻すと built-in に返る。再起動は要らない。",
+      "none": "まだ何も入っていない",
+      "orphans": "棚に無いのに入っているもの",
+      "removeTitle": "戻す"
+    },
+    "registries": {
+      "hint": "どこから配ってもらうか。既定のほかに足せるし、外せる。信用の根は、その registry の main を誰がレビューするか。",
+      "byUuid": "棚に無いものを uuid で",
+      "uuidPlaceholder": "uuid(例: ec4dfa7c-9e5a-4c1d-8d0d-771e3ee81030)",
+      "look": "見る"
+    },
+    "startup": {
+      "running": "起動時の入れ直し: いま入れている…",
+      "woke": "{n} 個 起きた",
+      "fell": "{n} 個 転んだ",
+      "thisRun": "この回に入れた",
+      "wokeOne": "起動時に起きた({s})",
+      "fellOne": "起動時に転んだ: {error}"
+    },
+    "mark": {
+      "installed": "入っている",
+      "update": "新しい版",
+      "signed": "判あり",
+      "unsigned": "判なし"
+    },
+    "store": {
+      "signed": "registry の判あり",
+      "unsigned": "判なし / 合わない",
+      "haveOlder": "入っているのは {v}",
+      "install": "ねこにいれる",
+      "installNew": "新しいのを、ねこにいれる",
+      "reinstall": "入れ直す",
+      "installUnsigned": "判なしでも、ねこにいれる",
+      "checking": "落としたものを照らしている…",
+      "read": "中身を読む",
+      "noPrivilege": "(特権が無い)",
+      "unsignedNote": "この registry の判が無いか、合っていない。中身がレビューを通ったものか、ここからは分からない。「中身を読む」で読んで、それでも入れたいときだけ押して。",
+      "foot": "ここに出ているものは、落として sha256 を確かめた xpi の中から読んだもの。外には何も取りに行っていないし、まだ何も実行していない。"
+    },
+    "grant": {
+      "ask": "{name} に、これを許していい?",
+      "match": "落としてある {n} 個の file は、判の押された manifest の sha256 と全部合っている",
+      "mismatch": "合わない file がある: {files} — 入れないほうがいい",
+      "yes": "許して、ねこにいれる",
+      "no": "やめる"
+    },
+    "facts": {
+      "where": "動く場所",
+      "chrome": "ブラウザの窓そのもの(タブや画面を作り替えられる)",
+      "page": "ページの中だけ",
+      "can": "できること",
+      "webFrame": "ページを読み込む窓を置く",
+      "undecided": "決まっていない",
+      "ownJs": "自分の JS を窓の中で動かすので、書いてあること全部ができる。",
+      "readFirst": "読んでから決めて",
+      "parent": "親プロセス",
+      "undo": "戻すとき",
+      "undoText": "「戻す」で built-in に返る。置いたものは自分で片づく。再起動は要らない。",
+      "sandboxed": "決めているのは sandbox の中で、窓に触るのは殻だけ。できることは決まった {n} つ。",
+      "readList": "一覧を読む",
+      "ownJsShort": "自分の JS を窓の中で動かす。何ができるかは中身を読むまで分からない。",
+      "reading": "読むところ",
+      "readingText": "この drop 自身の字は {files} files · {lines} lines",
+      "author": "作った人"
+    }
   }
 }

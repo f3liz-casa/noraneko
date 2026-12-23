@@ -3,5 +3,161 @@
     "toggle": "Show the back",
     "hint": "Show pref names and the parts for developers on every Noraneko page",
     "label": "Back"
+  },
+  "settings": {
+    "title": "Settings",
+    "question": "How should the cat behave?",
+    "readOnly": "No privileges here, so you can only look",
+    "tabs": {
+      "title": "Tabs",
+      "insertAfterCurrent": {
+        "label": "Open new tabs next to the current one",
+        "desc": "Tabs opened with + or Ctrl+T go next to this tab, not at the end."
+      },
+      "insertRelatedAfterCurrent": {
+        "label": "Open tabs from links next to their tab",
+        "desc": "They line up just right of the tab you opened them from."
+      },
+      "selectOwnerOnClose": {
+        "label": "Go back to the tab you came from when closing",
+        "desc": "Closing a tab you just opened from a link selects its original tab."
+      },
+      "closeWindowWithLastTab": {
+        "label": "Close the window with its last tab",
+        "desc": "Turn off to keep an empty new tab instead."
+      }
+    },
+    "downloads": {
+      "title": "Downloads",
+      "bar": {
+        "label": "Download bar",
+        "desc": "Lists what is downloading at the bottom of the window."
+      }
+    },
+    "drops": {
+      "title": "Drops",
+      "none": "Nothing added yet",
+      "count": "{n} added",
+      "desc": "Add features from the shelf, or put them back.",
+      "open": "Open Drops",
+      "fell": "{n} tripped at startup"
+    },
+    "actors": {
+      "title": "Built-in actors",
+      "hint": "Each replaces an old JSActor. Takes effect after a restart.",
+      "settingsBridge": {
+        "label": "Settings bridge",
+        "desc": "Lets the settings page read and write prefs."
+      },
+      "aboutPreferences": {
+        "label": "about:preferences entry",
+        "desc": "Adds Noraneko to the list in about:preferences."
+      },
+      "newtab": {
+        "label": "New tab data",
+        "desc": "Passes top sites and recent pages to the new tab."
+      }
+    },
+    "check": {
+      "title": "Privilege check",
+      "privileged": "Reading with privileges",
+      "readOnly": "No privileges",
+      "desc": "Reads one Firefox pref to show it works."
+    }
+  },
+  "drops": {
+    "title": "Drops",
+    "question": "What did you add? What could you add?",
+    "rail": {
+      "shelf": "Shelf",
+      "installed": "Added",
+      "registries": "Registries"
+    },
+    "back": {
+      "shelf": "Back to the shelf",
+      "front": "Front"
+    },
+    "remove": "Put it back",
+    "seconds": "{s} s",
+    "msg": {
+      "seen": "Looked at {uuid} (not added yet)",
+      "installed": "The cat has it: {name}",
+      "removed": "Put back: {uuid}"
+    },
+    "shelf": {
+      "hint": "Pressing one first shows what is inside, without running anything. Adding it replaces the built-in; putting it back restores it.",
+      "search": "Search the shelf (name or note)",
+      "reading": "Reading the shelf…",
+      "failed": "Can't read the shelf of {registry}: {reason}",
+      "notFound": "Nothing found",
+      "empty": "The shelf is empty (the registry returned nothing)",
+      "libs": "{n} more libraries (they come with the drops that use them, so they are not on the shelf)"
+    },
+    "installed": {
+      "hint": "What this profile has. Putting one back returns to the built-in. No restart needed.",
+      "none": "Nothing here yet",
+      "orphans": "Added, but no longer on the shelf",
+      "removeTitle": "Put back"
+    },
+    "registries": {
+      "hint": "Where drops come from. Add more besides the default, or remove them. Trust rests on who reviews that registry's main branch.",
+      "byUuid": "Something not on the shelf, by uuid",
+      "uuidPlaceholder": "uuid (e.g. ec4dfa7c-9e5a-4c1d-8d0d-771e3ee81030)",
+      "look": "Look"
+    },
+    "startup": {
+      "running": "Reinstalling at startup…",
+      "woke": "{n} woke up",
+      "fell": "{n} tripped",
+      "thisRun": "Added this session",
+      "wokeOne": "Woke up at startup ({s})",
+      "fellOne": "Tripped at startup: {error}"
+    },
+    "mark": {
+      "installed": "Added",
+      "update": "New version",
+      "signed": "Signed",
+      "unsigned": "Not signed"
+    },
+    "store": {
+      "signed": "Signed by the registry",
+      "unsigned": "Not signed / doesn't match",
+      "haveOlder": "You have {v}",
+      "install": "Let the cat have it",
+      "installNew": "Let the cat have the new one",
+      "reinstall": "Add again",
+      "installUnsigned": "Let the cat have it anyway",
+      "checking": "Checking what was downloaded…",
+      "read": "Read what's inside",
+      "noPrivilege": "(no privileges)",
+      "unsignedNote": "This registry's signature is missing or doesn't match, so there's no telling whether it passed review. Read what's inside, and add it only if you still want to.",
+      "foot": "Everything here was read from the xpi after checking its sha256. Nothing was fetched from elsewhere, and nothing has run yet."
+    },
+    "grant": {
+      "ask": "Allow {name} to do this?",
+      "match": "All {n} downloaded files match the sha256 in the signed manifest",
+      "mismatch": "Some files don't match: {files} — better not to add it",
+      "yes": "Allow, and let the cat have it",
+      "no": "Cancel"
+    },
+    "facts": {
+      "where": "Runs in",
+      "chrome": "The browser window itself (can reshape tabs and the screen)",
+      "page": "Only inside pages",
+      "can": "Can do",
+      "webFrame": "Place a frame that loads pages",
+      "undecided": "Not decided",
+      "ownJs": "It runs its own JS in the window, so it can do whatever it says.",
+      "readFirst": "Read before deciding",
+      "parent": "Parent process",
+      "undo": "To undo",
+      "undoText": "\"Put it back\" returns to the built-in. It cleans up after itself. No restart needed.",
+      "sandboxed": "It decides inside a sandbox, and only the shell touches the window. It can do {n} set things.",
+      "readList": "Read the list",
+      "ownJsShort": "It runs its own JS in the window. What it can do is clear only after reading it.",
+      "reading": "To read",
+      "readingText": "This drop's own code: {files} files · {lines} lines",
+      "author": "Made by"
+    }
   }
 }
