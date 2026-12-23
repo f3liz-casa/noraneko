@@ -166,6 +166,11 @@ and [DEV.md](./DEV.md).
 every `features/*/mod.ts`, orders them by `_metadata().dependencies`, waits for
 SessionStore, and calls `init()` once. There is no registration call and no event bus.
 
+When a feature is missing, the browser still works. Tabs the desk set aside come back
+to the strip in any window where the desk is not up (`DeskKeeper.sys.mts`), and in
+Firefox's Troubleshoot Mode no feature and no drop is started
+([ADR 0021](./decisions/0021-the-cat-may-sleep.md)).
+
 - `ops/` is pure, `io/` touches Gecko, `ui/` draws.
 - A feature may import another only through `tabbrowser/state`, the mirror of Firefox's tabs.
 

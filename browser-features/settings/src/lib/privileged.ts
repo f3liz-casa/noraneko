@@ -16,6 +16,9 @@ export const prefsApi: PrefsApi | null =
 export const readBool = (key: string, fallback = false): boolean =>
   prefsApi ? prefsApi.getBoolPref(key, fallback) : fallback;
 
+/** トラブルシューティングモードか。猫の機能と drops は休んでいる(docs/decisions/0021) */
+export const resting: boolean = typeof Services !== "undefined" && !!Services?.appinfo?.inSafeMode;
+
 // ---- Drops の約束の型は spec/types.ts に一つだけある。入れる側(modules/drops)と同じものを読む ----
 import type {
   AttestationCheck,

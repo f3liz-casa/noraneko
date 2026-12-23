@@ -22,6 +22,7 @@ import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 import { readUra, useUra } from "@nora/shared/nora-ui/ura.ts";
 import { useInView } from "@nora/shared/nora-ui/spy.ts";
 import { prefsApi } from "./lib/privileged.ts";
+import { Resting } from "./Resting.tsx";
 import { DOWNLOAD_PREFS, NEWTAB_PREFS, TAB_PREFS, type BoolPref, useBoolPref } from "./lib/prefs.ts";
 import { railFor, type Spot } from "./rail.ts";
 import { SECTIONS, type SectionId } from "./firefox/groups.ts";
@@ -247,6 +248,7 @@ export function Settings() {
       }
     >
       {!prefsApi && <p class="nu-caution">{t("settings.readOnly")}</p>}
+      <Resting />
       {asked && <Found query={ask} hits={hits} onPick={pick} onLeave={() => box.current?.focus()} />}
       {/* 探しているあいだも、開いていた節はそのまま裏に置いておく(Firefox の部品を作り直さない) */}
       <div hidden={asked}>

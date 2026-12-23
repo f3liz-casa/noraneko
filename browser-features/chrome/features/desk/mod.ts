@@ -19,6 +19,8 @@ import { easyEdge } from "./ui/edge.ts";
 const PREF = "noraneko.desk.enabled";
 const win = window as any;
 
+const keeper = () => ChromeUtils.importESModule("resource://noraneko/modules/DeskKeeper.sys.mjs" as any) as any;
+
 function start(): () => void {
   const gb = win.gBrowser;
   const look = () => errandsOf(tabs.read());
@@ -33,6 +35,13 @@ function start(): () => void {
   });
   const dropGuard = tabs.keepWindow();
   const dropEdge = easyEdge();
+  // 描けることを先に確かめる。ここで転んだら、下の「しまう」は一つも動きださない
+  for (const tab of gb.tabs) tabs.settle(tab);
+  const stopDrawing = effect(() => {
+    void appState.value;
+    shelf.draw();
+    tabs.markSheets(sheets(tabs.read()));
+  });
 
   // 日が変わって開いたら、見ていた用事のほかは「続き」へ。使い続けているあいだは、夜をまたいでも動かさない
   let restoring = false, over = false;
@@ -81,14 +90,8 @@ function start(): () => void {
   strip.addEventListener("TabOpen", onOpen);
   strip.addEventListener("TabSelect", onSelect);
   gb.addTabsProgressListener(progress);
-  for (const tab of gb.tabs) tabs.settle(tab);
   // 二枚目からの窓は、この時点ではまだ SessionStore に数えられていない(窓の覚書を読むと投げる)。用意ができてから
   win.delayedStartupPromise.then(() => { if (!restoring && !over) morning(); });
-  const stopDrawing = effect(() => {
-    void appState.value;
-    shelf.draw();
-    tabs.markSheets(sheets(tabs.read()));
-  });
 
   return () => {
     over = true;
@@ -107,7 +110,7 @@ function start(): () => void {
 
 export function init(): void {
   // どの窓へ移るときも見張る。帯の無い窓でも
-  ChromeUtils.importESModule("resource://noraneko/modules/DeskKeeper.sys.mjs" as any).keepDesks(win.gBrowser);
+  keeper().keepDesks(win.gBrowser);
   // 小さな窓と、一つのアプリの窓(features/web-apps)に帯は無い
   if (!win.toolbar.visible || document.documentElement.hasAttribute("taskbartab")) return;
   Services.prefs.getDefaultBranch("").setBoolPref(PREF, true);
@@ -115,13 +118,17 @@ export function init(): void {
   Services.prefs.getDefaultBranch("").setIntPref("browser.tabs.tabMinWidth", 120);
 
   let stop: (() => void) | null = null;
+  let leave = () => {};
   const follow = () => {
     const on = Services.prefs.getBoolPref(PREF);
-    if (on && !stop) stop = start();
-    if (!on) {
-      stop?.();
+    if (on && !stop) {
+      stop = start();
+      leave = keeper().sit(window); // 起ききってから。転んだら、番が帯に戻す
+    }
+    if (!on && stop) {
+      stop();
       stop = null;
-      tabs.showAll(); // 切ったら、しまったものは全部机に戻る
+      leave(); // 切ったら、しまったものは全部帯に戻る
     }
   };
   Services.prefs.addObserver(PREF, follow);

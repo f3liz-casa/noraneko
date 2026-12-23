@@ -47,6 +47,8 @@ FEATURE_TESTS = {
   "demo-sample.js" => File.join(FEATURES, "demo/tests/headless/demo-sample.js"),
   "demo-desk.js" => File.join(FEATURES, "demo/tests/headless/demo-desk.js"),
   "second-window.js" => Defines.in_root("browser-features/chrome/tests/headless/second-window.js"),
+  "one-away.js" => Defines.in_root("browser-features/chrome/tests/headless/one-away.js"),
+  "resting.js" => Defines.in_root("browser-features/modules/test/headless/resting.js"),
   "vertical-strip.js" => File.join(FEATURES, "desk/tests/headless/vertical-strip.js"),
   "sidebar.js" => Defines.in_root("browser-features/modules/test/headless/sidebar.js"),
   "sidebar-old-profile.js" => Defines.in_root("browser-features/modules/test/headless/sidebar-old-profile.js"),
@@ -143,14 +145,17 @@ results = tests.map do |name|
     user_pref("noraneko.tabbrowser.port", #{!native});
   JS
   # 試験の頭に `// pref <名前> <JSON の値>` とあれば、その値のある profile で起こす
-  own = File.readlines(src, encoding: "UTF-8").filter_map { |l| l[%r{\A// pref (\S+ .+)}, 1]&.split(" ", 2) }
+  # `// env <名前> <値>` なら、その環境変数で(困ったときの起動は、環境変数で頼む)
+  head = File.readlines(src, encoding: "UTF-8")
+  own = head.filter_map { |l| l[%r{\A// pref (\S+ .+)}, 1]&.split(" ", 2) }
+  own_env = head.filter_map { |l| l[%r{\A// env (\S+ \S+)}, 1]&.split(" ", 2) }.to_h
   File.write(File.join(profile, "user.js"), own.map { |k, v| "user_pref(#{k.to_json}, #{v.strip});\n" }.join, mode: "a")
 
   log = File.join(out_dir, "#{base}.browser.log")
   # 162 から --remote-allow-system-access は command line では効かず、env で渡す。古い版のために旗も残す
   # XDG_DATA_HOME: アプリの登録(web-apps.js)が、試す人の本物のアプリ一覧に書かれないように、profile の中へ
   env = { "MOZ_HEADLESS" => "1", "MOZ_MARIONETTE" => "1", "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS" => "1",
-          "XDG_DATA_HOME" => File.join(File.expand_path(profile), "xdg-data") }
+          "XDG_DATA_HOME" => File.join(File.expand_path(profile), "xdg-data"), **own_env }
   pid = Process.spawn(env, exe, "--profile", profile, "--remote-allow-system-access",
                       out: log, err: [:child, :out], pgroup: true)
   puts "== #{name} (pid #{pid}, marionette #{port})"

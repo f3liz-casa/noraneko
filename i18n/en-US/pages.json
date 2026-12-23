@@ -4,6 +4,7 @@
     "hint": "Show pref names and the parts for developers on every Noraneko page",
     "label": "Back"
   },
+  "resting": "Started in Troubleshoot Mode, so the cat's features and drops are resting. Restart normally to wake them.",
   "settings": {
     "title": "Settings",
     "question": "How should the cat behave?",

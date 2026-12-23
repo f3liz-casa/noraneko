@@ -10,7 +10,7 @@ import type { DeskTab, Errand, Sheet } from "../ops/errands.ts";
 const win = window as any;
 const { SessionStore } = win;
 
-const HIDER = "noraneko-desk";
+const HIDER = "noraneko-desk"; // modules/DeskKeeper.sys.mts と同じ名前
 const TAB_KEY = "noraneko-errand";
 const DAY_KEY = "noraneko-desk-day";
 
@@ -118,11 +118,6 @@ export function markSheets(sheets: ReadonlyMap<string, Sheet>): void {
     if (sheet) tab?.setAttribute("nora-desk-sheet", sheet);
     else tab?.removeAttribute("nora-desk-sheet");
   }
-}
-
-/** 隠したものを全部出す(この機能を切ったとき) */
-export function showAll(): void {
-  for (const tab of win.gBrowser.tabs) if (restingTab(tab)) win.gBrowser.showTab(tab);
 }
 
 export const lastDay = (): string => SessionStore.getCustomWindowValue(window, DAY_KEY);

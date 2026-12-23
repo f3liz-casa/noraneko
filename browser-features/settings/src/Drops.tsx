@@ -14,7 +14,7 @@
 // 読む。JS は動かさない)。それから本人が「入れる」。
 
 import { useEffect, useState } from "preact/hooks";
-import { dropsApi } from "./lib/privileged.ts";
+import { dropsApi, resting } from "./lib/privileged.ts";
 import type { CatalogItem, DropInspection, DropStartupReport, InstalledDrop } from "./lib/privileged.ts";
 import { useTask } from "./lib/useTask.ts";
 import { Registries } from "./components/Registries.tsx";
@@ -25,6 +25,7 @@ import { Group, Mark, Page, Tile } from "@nora/shared/nora-ui/parts.tsx";
 import { Rail, type RailItem } from "@nora/shared/nora-ui/Rail.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 import { railFor } from "./rail.ts";
+import { Resting } from "./Resting.tsx";
 
 type Panel = "shelf" | "installed" | "registries";
 
@@ -217,7 +218,7 @@ function Startup({ report }: { report: DropStartupReport | null }) {
 
 /** その drop が、この起動でちゃんと起きたか */
 function Woke({ report, uuid }: { report: DropStartupReport | null; uuid: string }) {
-  if (!report) return null;
+  if (!report || resting) return null;
   const e = report.entries[uuid];
   if (!e) return <span class="nu-desc">{report.running ? t("drops.startup.running") : t("drops.startup.thisRun")}</span>;
   if (e.ok) return <Mark kind="ok">{t("drops.startup.wokeOne", { s: secs(e.ms) })}</Mark>;
@@ -240,6 +241,7 @@ function Frame({ panel, setPanel, counts, children }: {
   ];
   return (
     <Page title={t("drops.title")} sub={t("drops.question")} rail={<Rail items={railFor("drops", sub)} />}>
+      <Resting />
       <section class="panel">{children}</section>
     </Page>
   );
