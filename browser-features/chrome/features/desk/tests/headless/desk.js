@@ -64,6 +64,24 @@ return (async () => {
   await sleep(200);
   check("しまったタブを選ぶと、用事ごと戻る", seen(), ["旅", "宿", "ゆず茶"]);
 
+  // 閉じたタブを一枚だけ戻したとき、「続き」に居る仲間は連れてこない
+  const map = await open("地図", trip);
+  const { TabStateFlusher } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/TabStateFlusher.sys.mjs");
+  await TabStateFlusher.flush(map.linkedBrowser);
+  gb.removeTab(map);
+  gb.selectedTab = recipe;
+  await later();
+  await press(".nora-desk-tidy");
+  const alone = SessionStore.undoCloseTab(window, 0, window);
+  await until("一枚だけ戻る", () => alone.label === "地図" && !alone.hasAttribute("busy"));
+  gb.selectedTab = recipe;
+  gb.selectedTab = alone;
+  await sleep(200);
+  check("しまった仲間は、しまったまま", seen().sort(), ["地図", "ゆず茶"].sort());
+  gb.removeTab(alone);
+  gb.selectedTab = trip;
+  await sleep(200);
+
   // 机の最後の一枚を閉じても、続きがあれば窓は残る
   gb.selectedTab = recipe;
   await later();
@@ -87,10 +105,11 @@ return (async () => {
   await sleep(200);
   await later();
   await press(".nora-desk-tidy");
-  check("グループの札も一緒にしまわれる", [c.hidden, d.hidden, group.getBoundingClientRect().width], [true, true, 0]);
+  const tag = () => group.querySelector(".tab-group-label").checkVisibility();
+  check("グループの札も一緒にしまわれる", [c.hidden, d.hidden, tag()], [true, true, false]);
   check("グループの名前で出る", (await later()).includes("読書"), true);
   await press(".nora-desk-open", "読書");
-  check("グループのまま戻る", [c.hidden, d.group === group], [false, true]);
+  check("グループのまま、札も戻る", [c.hidden, d.group === group, tag()], [false, true, true]);
 
   // 次の日。覚書の日付を昨日にして、窓の復元を知らせる
   SessionStore.setCustomWindowValue(window, "noraneko-desk-day", "2000-1-1");

@@ -43,7 +43,12 @@ function start(): () => void {
   };
   const onRestoring = () => { restoring = true; };
 
-  const onOpen = (e: Event) => { if (!restoring) tabs.settle(e.target); };
+  const onOpen = (e: Event) => {
+    if (restoring) return;
+    tabs.settle(e.target);
+    // 閉じたタブが戻ってきたのなら、このあとすぐ、覚書が元のものに書き換わる
+    Promise.resolve().then(() => tabs.returned(e.target));
+  };
   const onSelect = () => {
     if (restoring) return;
     tabs.setDay(dayOf(Date.now()));

@@ -14,6 +14,9 @@
   &:hover, &[open] { background-color: color-mix(in srgb, currentColor 12%, transparent); }
 }
 
+/* 中のタブがみんな「続き」に居るグループは、札も出さない(Firefox は札だけ残す) */
+:root[nora-desk] tab-group:not(:has(.tabbrowser-tab:not([hidden]))) { display: none; }
+
 /* 開いているタブの一覧は「続き」が受け持つ */
 :root[nora-desk] #alltabs-button { display: none; }
 

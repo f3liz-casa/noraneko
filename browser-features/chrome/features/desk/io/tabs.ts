@@ -35,6 +35,16 @@ export function settle(tab: any): Memo {
   return memo;
 }
 
+/**
+ * 閉じたタブが一枚だけ戻ってきた。仲間がみんな「続き」に居るなら、人が戻したのは用事ではなくこの一枚なので、
+ * 別の用事にする(同じままだと、次に選んだときに、しまった仲間まで帯に出てくる)
+ */
+export function returned(tab: any): void {
+  const { id, words } = settle(tab);
+  const friends = win.gBrowser.tabs.filter((t: any) => t !== tab && memoOf(t)?.id === id);
+  if (friends.length && friends.every(restingTab)) remember(tab, { id: crypto.randomUUID(), words });
+}
+
 const restingTab = (tab: any): boolean => tab.hidden && SessionStore.getCustomTabValue(tab, "hiddenBy") === HIDER;
 
 export function siteOf(uri: nsIURI | undefined): string | null {
