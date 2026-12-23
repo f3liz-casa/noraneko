@@ -1,0 +1,346 @@
+// SPDX-License-Identifier: MPL-2.0
+// Firefox の設定を、about:nora:settings の中に Firefox 自身の部品で出す。
+//
+// about:preferences は設定を宣言で持っている(162):
+//   config/*.mjs           Preferences.addSetting で一つずつ、SettingGroupManager.registerGroups でまとまりに
+//   <setting-group>        まとまりを一つ描く部品。config と getSetting を渡せば動く
+//   preferences.ftl など   文言は Fluent
+//
+// ここではそれを写さずに、その場で読む。読むものの名前も about:preferences 自身から取る:
+//   preferences.xhtml      どの ftl と、どの部品(widgets/*)と、その css を読んでいるか
+//   preferences.js/main.js どの config/*.mjs を読んでいるか
+// 取れなかったときだけ、下の FALLBACK_* を使う(162 で確かめた名前)。
+//
+// config は about:preferences の窓の global を少し当てにしている。ここで穴を埋める(shimGlobals)。
+// 埋めるのは「押したときに呼ばれるもの」がほとんどで、凝ったものは about:preferences の該当の頁を開いて渡す。
+//
+// system principal の親 process で開く頁なので(NoranekoStartup の CustomAboutPage)、
+// ChromeUtils / Services / topChromeWindow に触れる。無い環境(vite で単体表示)では何もしない。
+
+import { HIDDEN, PLACED, SKIP_MODULES } from "./groups.ts";
+
+declare const ChromeUtils: any;
+declare const Services: any;
+declare const Ci: any;
+declare const Cc: any;
+
+const PREFS_XHTML = "chrome://browser/content/preferences/preferences.xhtml";
+const PREFS_SCRIPTS = [
+  "chrome://browser/content/preferences/preferences.js",
+  "chrome://browser/content/preferences/main.js",
+];
+const CONFIG_RE = /chrome:\/\/browser\/content\/preferences\/config\/[\w.-]+\.mjs/g;
+const NOT_A_PANE = ["SettingGroupManager.mjs", "SettingPaneManager.mjs", "LegacyPaneMappings.mjs", "default-browser.mjs"];
+
+const FALLBACK_FTL = [
+  "branding/brand.ftl",
+  "browser/browser.ftl",
+  "browser/preferences/preferences.ftl",
+  "browser/preferences/fonts.ftl",
+  "browser/preferences/languages.ftl",
+  "browser/preferences/permissions.ftl",
+  "browser/search.ftl",
+  "browser/translations.ftl",
+  "toolkit/global/mozPageHeader.ftl",
+];
+const FALLBACK_WIDGETS = [
+  "chrome://browser/content/preferences/widgets/setting-group.mjs",
+  "chrome://browser/content/preferences/widgets/setting-control.mjs",
+];
+const FALLBACK_CSS = [
+  "chrome://browser/content/preferences/widgets/setting-group.css",
+  "chrome://browser/content/preferences/widgets/setting-control.css",
+];
+const FALLBACK_MODULES = [
+  "appearance",
+  "accessibility",
+  "tabs-browsing",
+  "home-startup",
+  "search",
+  "downloads",
+  "languages",
+  "translations",
+  "privacy",
+  "permissions-data",
+  "notifications",
+  "containers",
+].map((m) => `chrome://browser/content/preferences/config/${m}.mjs`);
+
+/** 裏に出す、読み込みの結果 */
+export interface FirefoxReport {
+  /** 読めた config */
+  loaded: string[];
+  /** 読めなかった config と、その理由 */
+  failed: { module: string; reason: string }[];
+  /** about:preferences 自身から名前を取れたか(false なら FALLBACK_* を使った) */
+  followed: boolean;
+  /** 読み込んで、置き場の決まっていない group(上流で増えたもの) */
+  unplaced: string[];
+  /** 置き場はあるのに、見つからない group(上流で名前が変わった・消えたもの) */
+  missing: string[];
+  /** 作り直し中(inProgress)で、今の Firefox では出さない group */
+  inProgress: string[];
+}
+
+export interface FirefoxHost {
+  /** その group を描けるか(登録されていて、作り直し中でない) */
+  has(id: string): boolean;
+  /** <setting-group> に渡すもの */
+  configOf(id: string): unknown;
+  getSetting(id: string): unknown;
+  report: FirefoxReport;
+}
+
+const short = (uri: string) => uri.slice(uri.lastIndexOf("/") + 1);
+
+/** preferences.js / main.js の本文から、読んでいる config/*.mjs を(読む順に、重ねずに) */
+export function configModulesFrom(scripts: string[]): string[] {
+  return [...new Set(scripts.flatMap((s) => s.match(CONFIG_RE) ?? []))].filter((u) => !NOT_A_PANE.includes(short(u)));
+}
+
+function importHere(uri: string): any {
+  return ChromeUtils.importESModule(uri, { global: "current" });
+}
+
+async function readText(uri: string): Promise<string | null> {
+  try {
+    const r = await fetch(uri);
+    return r.ok ? await r.text() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** preferences.xhtml の <link> と <script type="module"> から、読むものの名前を取る */
+export function readHead(xhtml: string) {
+  const ftl: string[] = [];
+  const css: string[] = [];
+  const widgets: string[] = [];
+  for (const m of xhtml.matchAll(/<(link|script)\b([^>]*)>/g)) {
+    const attrs = Object.fromEntries([...m[2].matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)].map((a) => [a[1], a[2]]));
+    if (m[1] === "link" && attrs.rel === "localization" && attrs.href) ftl.push(attrs.href);
+    // 部品の css だけ。common.css などは頁全体の見た目を変えるので読まない(色は nora-ui が持つ)
+    if (m[1] === "link" && attrs.rel === "stylesheet" && attrs.href?.includes("/preferences/widgets/")) css.push(attrs.href);
+    if (m[1] === "script" && attrs.type === "module" && attrs.src?.includes("/preferences/widgets/setting-")) widgets.push(attrs.src);
+  }
+  return { ftl, css, widgets };
+}
+
+export function openPrefs(category?: string) {
+  const win = (window as any).browsingContext?.topChromeWindow;
+  const url = "about:preferences" + (category ? "#" + category : "");
+  if (win?.openTrustedLinkIn) win.openTrustedLinkIn(url, "tab");
+  else location.href = url;
+}
+
+/** about:preferences の窓にある global のうち、config が当てにするもの */
+function shimGlobals(Preferences: any) {
+  const w = window as any;
+  const lazy = (name: string, get: () => unknown) => {
+    if (name in w) return;
+    Object.defineProperty(w, name, { configurable: true, get() {
+      const v = get();
+      Object.defineProperty(w, name, { configurable: true, value: v });
+      return v;
+    } });
+  };
+
+  // preferences.js と utilityOverlay.js が窓の global に並べている module。
+  // 足りないと、当てにしている config(privacy、home-startup、languages など)が読み込みの途中で落ちる
+  const modules: Record<string, string> = {
+    ContextualIdentityService: "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs",
+    DownloadUtils: "resource://gre/modules/DownloadUtils.sys.mjs",
+    ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
+    ExtensionPreferencesManager: "resource://gre/modules/ExtensionPreferencesManager.sys.mjs",
+    ExtensionSettingsStore: "resource://gre/modules/ExtensionSettingsStore.sys.mjs",
+    FileUtils: "resource://gre/modules/FileUtils.sys.mjs",
+    FirefoxRelay: "resource://gre/modules/FirefoxRelay.sys.mjs",
+    HomePage: "resource:///modules/HomePage.sys.mjs",
+    LangPackMatcher: "moz-src:///intl/locale/LangPackMatcher.sys.mjs",
+    LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
+    OSKeyStore: "resource://gre/modules/OSKeyStore.sys.mjs",
+    SelectionChangedMenulist: "resource:///modules/SelectionChangedMenulist.sys.mjs",
+    ShellService: "moz-src:///browser/components/shell/ShellService.sys.mjs",
+    ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
+    SiteDataManager: "resource:///modules/SiteDataManager.sys.mjs",
+    TransientPrefs: "resource:///modules/TransientPrefs.sys.mjs",
+    UIState: "resource://services-sync/UIState.sys.mjs",
+    UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
+  };
+  for (const [name, url] of Object.entries(modules)) {
+    lazy(name, () => ChromeUtils.importESModule(url)[name]);
+  }
+  w.getShellService ??= () => w.ShellService;
+  // home-startup の config は、窓の Preferences を受け取って使う
+  w.Preferences ??= Preferences;
+
+  // 別の頁へ: about:preferences の該当の頁を、新しいタブで開く
+  w.gotoPref ??= (category?: string) => openPrefs(category);
+
+  // 小窓: このタブの上に、Firefox と同じ小窓の仕組みで開く。無ければ about:preferences へ
+  lazy("gSubDialog", () => ({
+    open(url: string, opts: any = {}, ...args: unknown[]) {
+      try {
+        const win = w.browsingContext.topChromeWindow;
+        const box = win.gBrowser.getTabDialogBox(w.browsingContext.embedderElement);
+        return box.getTabDialogManager().open(url, opts, ...args);
+      } catch (e) {
+        console.error("[noraneko settings] 小窓を開けなかったので about:preferences へ", url, e);
+        openPrefs();
+      }
+    },
+  }));
+
+  // about:preferences の頁ごとの object(gMainPane など)。呼ばれたら about:preferences に任せる
+  for (const pane of ["gMainPane", "gPrivacyPane", "gSearchPane", "gHomePane", "gContainersPane"]) {
+    w[pane] ??= new Proxy({}, { get: () => () => openPrefs() });
+  }
+
+  lazy("NimbusFeatures", () => ChromeUtils.importESModule("resource://nimbus/ExperimentAPI.sys.mjs").NimbusFeatures);
+
+  // main.js と同じ判定(AI の機能を見せるか)
+  w.canShowAiFeature ??= (feature: any, fallback: any) =>
+    feature?.value != "blocked" && !(feature?.value == "default" && fallback?.value == "blocked");
+
+  // preferences.js の再起動の確認を、短く
+  w.CONFIRM_RESTART_PROMPT_RESTART_NOW ??= 0;
+  w.CONFIRM_RESTART_PROMPT_CANCEL ??= 1;
+  w.CONFIRM_RESTART_PROMPT_RESTART_LATER ??= 2;
+  w.confirmRestartPrompt ??= async (enable: boolean, defaultIndex: number, revertAsCancel: boolean, later: boolean) => {
+    const [msg, title, ok, revert, laterText] = await (document as any).l10n.formatValues([
+      { id: enable ? "feature-enable-requires-restart" : "feature-disable-requires-restart" },
+      { id: "should-restart-title" },
+      { id: "should-restart-ok" },
+      { id: "cancel-no-restart-button" },
+      { id: "restart-later" },
+    ]);
+    const p = Services.prompt;
+    let flags = p.BUTTON_POS_0 * p.BUTTON_TITLE_IS_STRING +
+      p.BUTTON_POS_1 * (revertAsCancel ? p.BUTTON_TITLE_IS_STRING : p.BUTTON_TITLE_CANCEL);
+    if (later) flags += p.BUTTON_POS_2 * p.BUTTON_TITLE_IS_STRING;
+    flags += [p.BUTTON_POS_0_DEFAULT, p.BUTTON_POS_1_DEFAULT, p.BUTTON_POS_2_DEFAULT][defaultIndex] ?? 0;
+    const res = await p.asyncConfirmEx(w.browsingContext, Ci.nsIPrompt.MODAL_TYPE_CONTENT, title, msg, flags,
+      ok, revertAsCancel ? revert : null, later ? laterText : null, null, {});
+    let i = res.get("buttonNumClicked");
+    if (i == 0) {
+      const cancel = Cc["@mozilla.org/supports-PRBool;1"].createInstance(Ci.nsISupportsPRBool);
+      Services.obs.notifyObservers(cancel, "quit-application-requested", "restart");
+      if (cancel.data) i = 1;
+    }
+    return i;
+  };
+
+  // config は pref を Preferences.add してから Setting に使う決まり。
+  // about:preferences では main.js が先に足しているものがある。足し忘れは、今の型で足す
+  const addSetting = Preferences.addSetting.bind(Preferences);
+  Preferences.addSetting = (config: any) => {
+    if (config?.pref && !Preferences.get(config.pref)) {
+      const t = Services.prefs.getPrefType(config.pref);
+      const type = t === Services.prefs.PREF_INT ? "int" : t === Services.prefs.PREF_STRING ? "string" : "bool";
+      Preferences.add({ id: config.pref, type });
+    }
+    return addSetting(config);
+  };
+
+  // main.js が持つ、ほかの config が deps に使う Setting(AI の機能の on/off)
+  const base: [string, string][] = [
+    ["aiControlDefault", "browser.ai.control.default"],
+    ["aiControlTranslations", "browser.ai.control.translations"],
+    ["aiControlPdfjsAltText", "browser.ai.control.pdfjsAltText"],
+    ["aiControlSmartTabGroups", "browser.ai.control.smartTabGroups"],
+    ["aiControlLinkPreviews", "browser.ai.control.linkPreviewKeyPoints"],
+    ["aiControlSidebarChatbot", "browser.ai.control.sidebarChatbot"],
+    ["aiControlSmartWindow", "browser.ai.control.smartWindow"],
+    ["chatbotProvider", "browser.ml.chat.provider"],
+    ["privateBrowsingAutoStart", "browser.privatebrowsing.autostart"],
+  ];
+  for (const [id, pref] of base) {
+    if (!Preferences.getSetting(id)) Preferences.addSetting({ id, pref });
+  }
+  // これも main.js が持つ。押したら about:preferences に任せる
+  if (!Preferences.getSetting("connectionSettings")) {
+    Preferences.addSetting({ id: "connectionSettings", onUserClick: () => openPrefs("privacy") });
+  }
+}
+
+let started: Promise<FirefoxHost | null> | null = null;
+
+/** 一度だけ読む。無い環境では null */
+export function loadFirefoxSettings(): Promise<FirefoxHost | null> {
+  started ??= load();
+  return started;
+}
+
+async function load(): Promise<FirefoxHost | null> {
+  if (typeof ChromeUtils === "undefined") return null;
+
+  // 1. about:preferences が何を読んでいるか
+  const xhtml = await readText(PREFS_XHTML);
+  const head = xhtml ? readHead(xhtml) : null;
+  const scripts = (await Promise.all(PREFS_SCRIPTS.map(readText))).filter((s): s is string => !!s);
+  const fromScripts = configModulesFrom(scripts);
+  const followed = !!head?.ftl.length && !!head.widgets.length && fromScripts.length > 0;
+
+  const ftl = head?.ftl.length ? head.ftl : FALLBACK_FTL;
+  const css = head?.css.length ? head.css : FALLBACK_CSS;
+  const widgets = head?.widgets.length ? head.widgets : FALLBACK_WIDGETS;
+  const modules = (fromScripts.length ? fromScripts : FALLBACK_MODULES).filter((u) => !SKIP_MODULES.includes(short(u)));
+
+  // 2. 文言と部品の見た目
+  (document as any).l10n?.addResourceIds(ftl);
+  for (const href of css) {
+    if (document.querySelector(`link[href="${href}"]`)) continue;
+    const l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = href;
+    document.head.append(l);
+  }
+
+  // 3. 部品と、設定の置き場(config と同じ module を共有するため、同じ global に読む)
+  const { Preferences } = importHere("chrome://global/content/preferences/Preferences.mjs");
+  const { SettingGroupManager } = importHere("chrome://browser/content/preferences/config/SettingGroupManager.mjs");
+  Preferences.forceEnableInstantApply();
+  shimGlobals(Preferences);
+
+  const registered: string[] = [];
+  const stop = SettingGroupManager.onRegister((id: string) => registered.push(id));
+
+  const failed: FirefoxReport["failed"] = [];
+  for (const w of widgets) {
+    try {
+      importHere(w);
+    } catch (e) {
+      failed.push({ module: short(w), reason: String(e) });
+    }
+  }
+  const loaded: string[] = [];
+  for (const m of modules) {
+    try {
+      importHere(m);
+      loaded.push(short(m));
+    } catch (e) {
+      console.error("[noraneko settings] Firefox の設定を読めなかった", m, e);
+      failed.push({ module: short(m), reason: String(e) });
+    }
+  }
+  stop();
+
+  // 4. 何が出せて、何がずれているか
+  const redesign = Services.prefs.getBoolPref("browser.settings-redesign.enabled", false);
+  const inProgress = registered.filter((id) => (SettingGroupManager.get(id) as any)?.inProgress && !redesign);
+  const can = (id: string) => SettingGroupManager.has(id) && !inProgress.includes(id);
+
+  return {
+    has: can,
+    configOf: (id) => SettingGroupManager.get(id),
+    getSetting: (id) => Preferences.getSetting(id),
+    report: {
+      loaded,
+      failed,
+      followed,
+      unplaced: registered.filter((id) => !PLACED.includes(id) && !HIDDEN.includes(id)),
+      missing: PLACED.filter((id) => !SettingGroupManager.has(id)),
+      inProgress,
+    },
+  };
+}

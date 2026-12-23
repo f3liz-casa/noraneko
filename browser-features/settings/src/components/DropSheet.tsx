@@ -10,11 +10,12 @@ import { sheetText } from "../lib/sheet.ts";
 import { Files } from "./Files.tsx";
 import { Summary } from "./Summary.tsx";
 import { duplicated } from "../lib/shape.ts";
+import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
 function Stamp({ a, registry }: { a: AttestationCheck; registry: string }) {
   return (
     <div class={`stamp ${a.ok ? "ok" : "ng"}`}>
-      <span class="who">{a.ok ? "判あり" : "判なし / 合わない"} · {a.who}({registry})</span>
+      <span class="who">{a.ok ? t("drops.sheet.stampOk") : t("drops.sheet.stampNg")} · {a.who}({registry})</span>
       <span class="id">{a.identity}</span>
       {a.rekorUrl && <a href={a.rekorUrl} target="_blank">Rekor</a>}
       {!a.ok && a.reason && <span class="id">{a.reason}</span>}
@@ -28,15 +29,15 @@ function Entry({ e, shell }: { e: InspectedEntry; shell: Set<string> }) {
   return (
     <div class="entry">
       <span class="name">{e.name} <code class="code">{e.id} @ {e.version}</code></span>
-      <span class="fact">動くページ: {e.matches.join(", ") || "(なし)"}</span>
-      {e.chrome && <span class="fact">ブラウザの窓そのものに効く(タブや画面を作り替えられる)</span>}
-      <span class="fact">権限: {e.permissions.join(", ") || "(なし)"}</span>
-      <span class="fact">親プロセスで呼べる関数: {e.functions.join(", ") || "(なし)"}</span>
-      <Files title="この drop 自身の字" note="ここだけが、この drop のために書かれたもの"
+      <span class="fact">{t("drops.sheet.matches")}: {e.matches.join(", ") || t("drops.sheet.none")}</span>
+      {e.chrome && <span class="fact">{t("drops.sheet.chrome")}</span>}
+      <span class="fact">{t("drops.sheet.permissions")}: {e.permissions.join(", ") || t("drops.sheet.none")}</span>
+      <span class="fact">{t("drops.sheet.functions")}: {e.functions.join(", ") || t("drops.sheet.none")}</span>
+      <Files title={t("drops.sheet.own")} note={t("drops.sheet.ownNote")}
         files={own.map((s) => ({ path: s.path, text: s.text }))} />
-      <Files fold title="どの drop も同じ殻" note="使う library の xpi にも同じ bytes が入っている。一度読めば、ぜんぶの drop に効く"
+      <Files fold title={t("drops.sheet.shell")} note={t("drops.sheet.shellNote")}
         files={same.map((s) => ({ path: s.path, text: s.text }))} />
-      <Files fold title="実際に実行される" note="上の source から build が組んだもの。sha256 が、判の押された manifest と合っている"
+      <Files fold title={t("drops.sheet.run")} note={t("drops.sheet.runNote")}
         files={e.files.map((f) => ({ path: f.path, text: f.text }))} />
     </div>
   );
@@ -50,18 +51,18 @@ function Dep({ d, registry }: { d: InspectedDep; registry: string }) {
       {/* 版は、開かなくても見えるところに。正体は sha256 と判のほうだけれど、
           「入っているものと較べる」「壊れたときに言う」には、まずこれが要る */}
       <summary>
-        <span class="name">使う: {d.name}</span>
+        <span class="name">{t("drops.sheet.uses", { name: d.name })}</span>
         <code class="code">{d.version}</code>
-        <span class={`mark ${ok ? "ok" : "ng"}`}>{ok ? "判あり" : "判なし"}</span>
+        <span class={`mark ${ok ? "ok" : "ng"}`}>{ok ? t("drops.mark.signed") : t("drops.mark.unsigned")}</span>
         <span class="n">{d.manifest.note ?? ""}</span>
       </summary>
       <span class="fact">
-        {d.lib && "lib.js を同じ scope に読む"}
+        {d.lib && t("drops.sheet.lib")}
         {d.lib && d.wasm && " · "}
-        {d.wasm && "wasm(Tsubaki の runtime)を sandbox で起こす"}
+        {d.wasm && t("drops.sheet.wasm")}
       </span>
       {d.attestations.map((a, i) => <Stamp key={i} a={a} registry={registry} />)}
-      <Files fold title="実際に実行される" note="この library の中身。それ自身が registry の一枚で、判もそこで押されている"
+      <Files fold title={t("drops.sheet.run")} note={t("drops.sheet.depRunNote")}
         files={d.entries.flatMap((e) => e.files.map((f) => ({ path: `${e.file}/${f.path}`, text: f.text })))} />
     </details>
   );
@@ -70,10 +71,9 @@ function Dep({ d, registry }: { d: InspectedDep; registry: string }) {
 function Caution() {
   return (
     <div class="caution">
-      <strong>入れるときは、特に注意して。</strong>
+      <strong>{t("drops.sheet.cautionHead")}</strong>
       <br />
-      この registry の判が無いか、合っていない。中身が registry のレビューを通ったものかどうか、ここからは分からない。
-      上の「書いたもの」と「実際に実行される」を自分で読んで、それでも入れたいときだけ押して。
+      {t("drops.sheet.caution")}
     </div>
   );
 }
@@ -95,10 +95,10 @@ export function DropSheet({ seen, busy, onInstall }: { seen: DropInspection; bus
       {!ok && <Caution />}
       <div class="actions">
         <button class={ok ? "primary" : "danger"} disabled={busy} onClick={onInstall}>
-          {ok ? "入れる" : "判なしでも入れる"}
+          {ok ? t("drops.sheet.install") : t("drops.sheet.installUnsigned")}
         </button>
         <button class="quiet" disabled={busy} onClick={() => navigator.clipboard.writeText(sheetText(seen))}>
-          コピー(AI や人に見せる一枚)
+          {t("drops.sheet.copy")}
         </button>
       </div>
     </div>

@@ -9,7 +9,7 @@
     "question": "How should the cat behave?",
     "readOnly": "No privileges here, so you can only look",
     "tabs": {
-      "title": "Tabs",
+      "title": "Tabs and pages",
       "insertAfterCurrent": {
         "label": "Open new tabs next to the current one",
         "desc": "Tabs opened with + or Ctrl+T go next to this tab, not at the end."
@@ -49,7 +49,7 @@
       "desc": "Reads one Firefox pref to show it works."
     },
     "newtab": {
-      "title": "New tab",
+      "title": "New tab and startup",
       "hint": "What to show and the wallpaper are set from the new tab's own button.",
       "light": {
         "label": "Veranda light",
@@ -59,6 +59,50 @@
         "label": "Napping cat",
         "desc": "A cat sleeps on the place you opened most recently."
       }
+    },
+    "look": {
+      "title": "Look and readability"
+    },
+    "search": {
+      "title": "Search"
+    },
+    "lang": {
+      "title": "Language"
+    },
+    "privacy": {
+      "title": "Privacy and safety"
+    },
+    "containers": {
+      "title": "Containers"
+    },
+    "more": {
+      "title": "Other Firefox settings",
+      "label": "Everything not here is in Firefox's own settings",
+      "desc": "Passwords, sync, updates and more. Opens in a new tab.",
+      "open": "Open Firefox settings",
+      "inFirefox": "See more of this in Firefox's settings"
+    },
+    "ff": {
+      "loading": "Reading Firefox's settings…"
+    },
+    "drift": {
+      "title": "Difference from Firefox's settings",
+      "followed": "Took the names to read from about:preferences",
+      "fallback": "Couldn't take the names from about:preferences; used the built-in list",
+      "followedDesc": "When this works, a new Firefox version brings its settings along by itself.",
+      "loaded": "Firefox settings read: {n}",
+      "loadedDesc": "The config/*.mjs modules that loaded.",
+      "failed": "Couldn't read: {n}",
+      "failedDesc": "Their groups don't show. The reason is in the Console too.",
+      "unplaced": "Firefox settings with no place: {n}",
+      "unplacedDesc": "Groups Firefox added. Add each to a section or to HIDDEN in firefox/groups.ts.",
+      "missing": "Groups not found: {n}",
+      "missingDesc": "Renamed or removed upstream. Fix firefox/groups.ts.",
+      "inProgress": "Groups held back while being redone: {n}",
+      "inProgressDesc": "Firefox marks them inProgress. They show by themselves once done."
+    },
+    "autofill": {
+      "title": "Passwords and autofill"
     }
   },
   "drops": {
@@ -99,7 +143,13 @@
       "hint": "Where drops come from. Add more besides the default, or remove them. Trust rests on who reviews that registry's main branch.",
       "byUuid": "Something not on the shelf, by uuid",
       "uuidPlaceholder": "uuid (e.g. ec4dfa7c-9e5a-4c1d-8d0d-771e3ee81030)",
-      "look": "Look"
+      "look": "Look",
+      "summary": "Registries ({n}). The default is {name}. You can add your own or a friend's (each has its own URL and storage, like npm and jsr)",
+      "drop": "Remove",
+      "name": "name (lowercase letters and digits)",
+      "base": "base URL (https://…/drop)",
+      "identity": "identity (URL of the workflow that signs)",
+      "add": "Add registry"
     },
     "startup": {
       "running": "Reinstalling at startup…",
@@ -154,6 +204,64 @@
       "reading": "To read",
       "readingText": "This drop's own code: {files} files · {lines} lines",
       "author": "Made by"
+    },
+    "sheet": {
+      "stampOk": "Signed",
+      "stampNg": "Not signed / doesn't match",
+      "matches": "Pages it runs on",
+      "none": "(none)",
+      "chrome": "Acts on the browser window itself (can rework tabs and the screen)",
+      "permissions": "Permissions",
+      "functions": "Functions it can call in the parent process",
+      "own": "This drop's own code",
+      "ownNote": "Only this part was written for this drop",
+      "shell": "The shell every drop shares",
+      "shellNote": "The same bytes are in the library's xpi too. Read it once and it covers every drop",
+      "run": "What actually runs",
+      "runNote": "Built from the source above. Its sha256 matches the signed manifest",
+      "uses": "Uses: {name}",
+      "lib": "Loads lib.js into the same scope",
+      "wasm": "Starts wasm (the Tsubaki runtime) in a sandbox",
+      "depRunNote": "This library's contents. It is a card of its own on the registry, signed there",
+      "cautionHead": "Take extra care before adding this.",
+      "caution": "This registry's signature is missing or doesn't match. From here there's no way to tell whether the contents passed the registry's review. Read \"This drop's own code\" and \"What actually runs\" above yourself, and press only if you still want it.",
+      "install": "Add",
+      "installUnsigned": "Add without a signature",
+      "copy": "Copy (one sheet to show an AI or a person)"
+    },
+    "sum": {
+      "where": "Where it runs",
+      "chrome": "The browser window itself",
+      "chromeRest": "where tabs and the screen can be reworked",
+      "page": "Inside pages only",
+      "unwritten": "(not stated)",
+      "can": "What it can do",
+      "allHere": "This list is everything",
+      "allHereRest": "The decisions happen inside a sandbox (a worker), and only the shell touches the window. Neither the DOM nor Services reach in there.",
+      "webFrameRest": " (this drop declares this too)",
+      "wiring": "The wiring that makes this true is {path} ({n} lines). It's short, so you can read it below as is.",
+      "ownJs": "Depends on its JS",
+      "ownJsRest": "This drop runs its own JS in the window. What it can do is decided by reading \"What actually runs\" below.",
+      "rest": "Only this was written for this drop. The rest is folded: the shell every drop shares, {shell} lines",
+      "copies": " (the same bytes are in {n} xpis)",
+      "built": "built output, {n} lines",
+      "deps": "{n} libraries used",
+      "depsHead": "Libraries used:",
+      "depsNote": "each is a card of its own on the registry, signed there"
+    },
+    "vocab": {
+      "elements": "Place a fixed set of elements in the window (boxes, labels, buttons, menu items)",
+      "prefs": "Read and write about:config prefs",
+      "openUrl": "Open a web URL in a tab",
+      "console": "Write to the console",
+      "ask": "Ask for a new uuid and the current tab's URL",
+      "measure": "Measure the size of what it placed",
+      "popup": "Open a menupopup it placed"
+    },
+    "copy": {
+      "attest": "Signature",
+      "contact": "Contact",
+      "written": "as written"
     }
   },
   "newtab": {

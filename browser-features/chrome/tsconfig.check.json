@@ -1,7 +1,7 @@
 {
-  // `npm run check` が見る範囲。deno のときの `deno check main.ts features/tabbrowser/mod.ts` と同じ
+  // `npm run check` が見る範囲。deno のときの `deno check main.ts features/tabbrowser/mod.ts` に、あとから足した機能を並べたもの
   // (この二つから辿れるものだけ。static/ の古い下書きなどは入れない)
   "extends": "./tsconfig.json",
-  "files": ["main.ts", "features/tabbrowser/mod.ts"],
+  "files": ["main.ts", "features/tabbrowser/mod.ts", "features/site-accounts/mod.ts"],
   "include": []
 }

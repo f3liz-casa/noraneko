@@ -33,6 +33,10 @@ EXPECT = File.join(HEADLESS, "expect")
 # HANDOFF.md の表の順(上ほど土台)
 TESTS = %w[listener.js marionette-select.py lazy-remoteness.js insert-move-pin-hide.js groups-multiselect.js mirror.js restore-and-first-tab.js].freeze
 
+# tabbrowser の上に乗る機能の試験。自分の中で値を確かめて、合わなければ投げる
+FEATURES = Defines.in_root("browser-features/chrome/features")
+FEATURE_TESTS = { "site-accounts.js" => File.join(FEATURES, "site-accounts/tests/headless/site-accounts.js") }.freeze
+
 def flag(name) = ARGV.include?(name)
 def opt(name, default = nil)
   i = ARGV.index(name)
@@ -43,7 +47,7 @@ out_dir = File.expand_path(opt("--out", Defines.in_root("_dist", "headless")))
 only = opt("--only")
 record = flag("--record")
 settle = Integer(ENV.fetch("HEADLESS_SETTLE", "5"))
-tests = only ? [only] : TESTS
+tests = only ? [only] : TESTS + FEATURE_TESTS.keys
 exe = Defines::BIN_PATH_EXE
 
 abort "browser が無い: #{exe}\n先に `npm run feles-build -- prepare stage`" unless File.exist?(exe)
@@ -101,7 +105,7 @@ def diff(expected, actual, path = "")
 end
 
 results = tests.map do |name|
-  src = File.join(HEADLESS, name)
+  src = FEATURE_TESTS.fetch(name) { File.join(HEADLESS, name) }
   abort "試験が無い: #{src}" unless File.exist?(src)
   base = File.basename(name, ".*")
   profile = File.join(out_dir, "profiles", base)

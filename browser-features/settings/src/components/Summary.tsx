@@ -11,67 +11,64 @@
 
 import type { DropInspection } from "../lib/privileged.ts";
 import { VOCABULARY, shapeOf } from "../lib/shape.ts";
+import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
 export function Summary({ seen }: { seen: DropInspection }) {
   const s = shapeOf(seen);
   return (
     <div class="summary">
       <div class="sum-row">
-        <span class="sum-k">どこで動くか</span>
+        <span class="sum-k">{t("drops.sum.where")}</span>
         <span class="sum-v">
           {s.chrome
-            ? <><b>ブラウザの窓そのもの</b> — タブや画面を作り替えられる場所</>
-            : <>ページの中だけ</>}
-          <span class="sum-sub">{s.where.join(" · ") || "(書かれていない)"}</span>
+            ? <><b>{t("drops.sum.chrome")}</b> — {t("drops.sum.chromeRest")}</>
+            : <>{t("drops.sum.page")}</>}
+          <span class="sum-sub">{s.where.join(" · ") || t("drops.sum.unwritten")}</span>
         </span>
       </div>
 
       <div class="sum-row">
-        <span class="sum-k">できること</span>
+        <span class="sum-k">{t("drops.sum.can")}</span>
         <span class="sum-v">
           {s.sandboxed
             ? (
               <>
-                <b>この一覧が全部</b> — 決めているのは sandbox(worker)の中で、窓に触るのは殻だけ。
-                DOM も Services も、そこには届かない。
+                <b>{t("drops.sum.allHere")}</b> — {t("drops.sum.allHereRest")}
                 <ul class="sum-list">
-                  {VOCABULARY.map((v) => <li key={v}>{v}</li>)}
-                  {s.webFrame && <li><b>ページを読み込む窓を置く</b>(この drop は、これも宣言している)</li>}
+                  {VOCABULARY.map((v) => <li key={v}>{t(`drops.vocab.${v}`)}</li>)}
+                  {s.webFrame && <li><b>{t("drops.facts.webFrame")}</b>{t("drops.sum.webFrameRest")}</li>}
                 </ul>
                 <span class="sum-sub">
-                  この話が成り立つ配線は {s.wiring?.path}({s.wiring ? s.wiring.text.split("\n").length : 0} 行)。
-                  短いので、下でそのまま読める。
+                  {t("drops.sum.wiring", { path: s.wiring?.path ?? "", n: s.wiring ? s.wiring.text.split("\n").length : 0 })}
                 </span>
               </>
             )
             : (
               <>
-                <b>書いてある JS 次第</b> — この drop は自分の JS を窓の中で動かす。
-                何ができるかは、下の「実際に実行される」を読んで決めることになる。
-                {s.functions.length > 0 && <span class="sum-sub">親プロセスで呼べる関数: {s.functions.join(", ")}</span>}
+                <b>{t("drops.sum.ownJs")}</b> — {t("drops.sum.ownJsRest")}
+                {s.functions.length > 0 && <span class="sum-sub">{t("drops.sheet.functions")}: {s.functions.join(", ")}</span>}
               </>
             )}
         </span>
       </div>
 
       <div class="sum-row">
-        <span class="sum-k">読むところ</span>
+        <span class="sum-k">{t("drops.facts.reading")}</span>
         <span class="sum-v">
-          <b>この drop 自身の字 {s.own.files} files · {s.own.lines} lines</b>
+          <b>{t("drops.facts.readingText", { files: s.own.files, lines: s.own.lines })}</b>
           <span class="sum-sub">
-            これだけが、この drop のために書かれたもの。残りは畳んである ──
-            どの drop も同じ殻 {s.shell.lines} lines
-            {s.shell.copies > 1 && `(同じ bytes が ${s.shell.copies} つの xpi に)`}
-            {" / "}build が組んだもの {s.built.lines} lines
-            {s.deps > 0 && ` / 使う library ${s.deps} つ`}
+            {t("drops.sum.rest", { shell: s.shell.lines })}
+            {s.shell.copies > 1 && t("drops.sum.copies", { n: s.shell.copies })}
+            {" / "}{t("drops.sum.built", { n: s.built.lines })}
+            {s.deps > 0 && ` / ${t("drops.sum.deps", { n: s.deps })}`}
           </span>
           {(seen.deps ?? []).length > 0 && (
             <span class="sum-sub">
-              使う library:{" "}
+              {t("drops.sum.depsHead")}{" "}
               {(seen.deps ?? []).map((d, i) => (
                 <span key={d.uuid}>{i > 0 && " · "}{d.name} <code class="code">{d.version}</code></span>
               ))}
-              {" "}— それぞれが registry の一枚で、判もそこで押されている
+              {" "}— {t("drops.sum.depsNote")}
             </span>
           )}
         </span>

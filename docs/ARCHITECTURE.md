@@ -60,7 +60,7 @@ runtime's `UpdateService.sys.mjs` overlay imports
 ```
 noraneko/
 ├── browser-features/
-│   ├── chrome/                # chrome:// code. Today: features/tabbrowser (gBrowser port)
+│   ├── chrome/                # chrome:// code: features/tabbrowser (gBrowser port), site-accounts
 │   ├── modules/               # resource://noraneko/ system modules
 │   │   ├── actors/            # JSActors (NR*Parent/Child) used by BrowserGlue
 │   │   ├── modules/           # Drops host (Drops.sys.mts + drops/), NoraActors,
@@ -120,7 +120,9 @@ What a drop may do is the table in the registry's `abi/v1.json`.
 chrome:// code, bundled by Vite. Today it is mainly `features/tabbrowser`, a
 re-implementation of Firefox's gBrowser (`TabbrowserCompat`). It is reconciled
 member by member against upstream tags with `npm run upstream-diff`; see
-`features/tabbrowser/HANDOFF.md`. Output: `chrome://noraneko/content/`.
+`features/tabbrowser/HANDOFF.md`. `features/site-accounts` adds account switching
+between containers to the urlbar (docs/decisions/0010).
+Output: `chrome://noraneko/content/`.
 
 ### browser-features/modules
 System modules and JSActors, compiled by `bridge/loader-modules` (which links

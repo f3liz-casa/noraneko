@@ -57,6 +57,7 @@ module FelesBuild
       ["aboutdialog", "browser-features/pages-aboutDialog/_dist"],
       ["newtab", "browser-features/pages-newtab/_dist"],
       ["settings", "browser-features/settings/_dist"],
+      ["fonts", "browser-features/shared/nora-ui/fonts"],
     ].freeze
 
     # darwin では .app はいつも bin_root/<base_name>/ の下(dmg をそこへ写す)。

@@ -9,6 +9,8 @@
 //   文字組み 日本語は行間 1.75・字間 0.04em。英語と pref の名前は字間 0。左揃え。語の途中で切らない。
 //   形      まとまりは薄い塗りと余白で。枠線・罫線・影は使わない。角丸は外 12px・内 8px の二つ。
 //
+// 書体は BIZ UDPゴシック を同梱する(fonts/、OFL。mountUi が読み込む)。
+//
 // 六色(サイト noraneko.f3liz.casa と同じ)は、ページの色と、見分けるため(Drops の札の頭文字など)にだけ使う。
 
 export type PageName = "settings" | "drops" | "newtab" | "about";
@@ -74,6 +76,7 @@ export const css = `
   --r-out: 12px;
   --r-in: 8px;
   --bold: 700;
+  /* 同梱の BIZ UDPゴシック を和文に。英字は Segoe UI があればそれ(無い OS では BIZ UDPゴシック の英字) */
   --font: "Segoe UI", "BIZ UDPGothic", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -176,11 +179,22 @@ code, kbd, pre, .nu-latin { font-family: var(--mono); letter-spacing: 0; }
 ${tintClasses}
 `;
 
-/** 一度だけ <style> を置き、ページの色を決める */
+/**
+ * 同梱の書体(BIZ UDPゴシック)。fonts/ が chrome://noraneko-fonts/content/ に張られる(tools/lib/defines.rb)。
+ * 字の範囲ごとに分かれた woff2 なので、頁が使う字の file だけが読まれる
+ */
+export const FONT_CSS = "chrome://noraneko-fonts/content/biz-udpgothic.css";
+
+/** 一度だけ <style> と書体を置き、ページの色を決める */
 export function mountUi(page: PageName): void {
   const root = document.documentElement;
   root.dataset.page = page;
   if (document.getElementById("nora-ui-css")) return;
+  const font = document.createElement("link");
+  font.rel = "stylesheet";
+  font.href = FONT_CSS;
+  font.id = "nora-ui-font";
+  document.head.prepend(font);
   const el = document.createElement("style");
   el.id = "nora-ui-css";
   el.textContent = css;

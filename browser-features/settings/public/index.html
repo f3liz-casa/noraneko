@@ -4,6 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Noraneko Settings</title>
+    <!-- Firefox の設定を同じ頁に出すため(src/firefox/host.ts)。
+         document.l10n は、読み込みの時点で localization の link が一つあるときだけ作られる。
+         残りの ftl は about:preferences が読んでいるものを、その場で足す -->
+    <link rel="localization" href="branding/brand.ftl" />
+    <!-- moz-toggle などの部品を、使われたときに読む仕組み。もう読まれていれば何もしない -->
+    <script src="chrome://global/content/customElements.js"></script>
+    <!-- Firefox の色の名前(design tokens)。値は src/styles.ts の .nf で nora-ui のものに置き換える -->
+    <link rel="stylesheet" href="chrome://global/skin/design-system/tokens-brand.css" />
   </head>
   <body>
     <div id="app"></div>

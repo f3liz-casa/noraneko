@@ -105,7 +105,7 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
               {s.sandboxed
                 ? (
                   <ul class="sum-list">
-                    {VOCABULARY.map((v) => <li key={v}>{v}</li>)}
+                    {VOCABULARY.map((v) => <li key={v}>{t(`drops.vocab.${v}`)}</li>)}
                     {s.webFrame && <li><b>{t("drops.facts.webFrame")}</b></li>}
                   </ul>
                 )

@@ -3,6 +3,7 @@
 
 import type { RailItem } from "@nora/shared/nora-ui/parts.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
+import { SECTIONS } from "./firefox/groups.ts";
 
 const jump = (id: string) => () => document.getElementById(id)?.scrollIntoView({ block: "start" });
 
@@ -15,10 +16,9 @@ export function railFor(page: "settings" | "drops", dropsSub: RailItem[] = []): 
       current: page === "settings",
       sub: page === "settings"
         ? [
-          { id: "tabs", label: t("settings.tabs.title"), onClick: jump("tabs") },
-          { id: "downloads", label: t("settings.downloads.title"), onClick: jump("downloads") },
-          { id: "newtab", label: t("settings.newtab.title"), onClick: jump("newtab") },
+          ...SECTIONS.map((s) => ({ id: s.id, label: t(`settings.${s.id}.title`), onClick: jump(s.id) })),
           { id: "drops-sum", label: t("settings.drops.title"), onClick: jump("drops") },
+          { id: "more", label: t("settings.more.title"), onClick: jump("more") },
         ]
         : [],
     },
