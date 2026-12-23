@@ -111,15 +111,17 @@ code, kbd, pre, .nu-latin { font-family: var(--mono); letter-spacing: 0; }
   font: inherit; font-size: 0.93rem; text-decoration: none; }
 .nu-rail-item:hover { background: var(--card); text-decoration: none; }
 .nu-rail-item[aria-current] { background: var(--page); color: var(--page-ink); font-weight: var(--bold); }
-/* いまの場所は一つだけ塗る。頁(一段目)は下の節が塗られるので、字だけ */
-.nu-rail > .nu-rail-item[aria-current]:has(+ .nu-rail-sub) { background: none; color: var(--ink); }
-/* 節の中で、いま読んでいる所(三段目)。塗らずに、点と字の色で */
-.nu-rail .nu-rail-d2 { margin-block: 0.1rem 0.5rem; }
-.nu-rail-d2 .nu-rail-item { font-size: 0.82rem; line-height: 1.4; padding-block: 0.22rem; color: var(--muted); }
-.nu-rail-d2 .nu-rail-item::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; }
-.nu-rail-d2 .nu-rail-item[aria-current] { background: none; color: var(--page-ink); }
-.nu-rail-d2 .nu-rail-item[aria-current]::before { background: var(--page-ink); }
-.nu-rail-item > span:first-child { flex: 1; }
+/* 塗るのは、いちばん下の段の「いまの場所」だけ。上の段は、下が塗られるので字だけ */
+.nu-rail-item[aria-current]:has(+ .nu-rail-sub) { background: none; color: var(--ink); }
+.nu-rail-sub .nu-rail-item[aria-current]:has(+ .nu-rail-sub) { color: var(--page-ink); }
+/* 節の中(三段目)は、右の一枚の小さな地図。画面に見えているまとまりが、ひと続きの紙になる */
+.nu-rail .nu-rail-d2 { margin-block: 0 0.6rem; margin-inline-start: 0.5rem; gap: 0; }
+.nu-rail-d2 .nu-rail-item { font-size: 0.82rem; line-height: 1.4; padding: 0.32rem 0.6rem; color: var(--muted);
+  transition: background-color 0.18s, color 0.18s; }
+.nu-rail-d2 .nu-rail-item[data-seen] { background: var(--page); color: var(--page-ink); font-weight: inherit; }
+.nu-rail-d2 .nu-rail-item[data-seen] + [data-seen] { border-start-start-radius: 0; border-start-end-radius: 0; }
+.nu-rail-d2 .nu-rail-item[data-seen]:has(+ [data-seen]) { border-end-start-radius: 0; border-end-end-radius: 0; }
+.nu-rail-item > span:first-child { flex: 1; word-break: keep-all; overflow-wrap: anywhere; }
 .nu-rail-item .nu-n { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 46rem) {
   .nu-frame { grid-template-columns: minmax(0, 1fr); gap: 1rem; }

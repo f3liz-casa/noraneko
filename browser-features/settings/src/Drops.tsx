@@ -21,7 +21,8 @@ import { Registries } from "./components/Registries.tsx";
 import { DropSheet } from "./components/DropSheet.tsx";
 import { Store } from "./components/Store.tsx";
 import { Shelf, newer } from "./components/Shelf.tsx";
-import { Group, Mark, Page, Tile, type RailItem } from "@nora/shared/nora-ui/parts.tsx";
+import { Group, Mark, Page, Tile } from "@nora/shared/nora-ui/parts.tsx";
+import { Rail, type RailItem } from "@nora/shared/nora-ui/Rail.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 import { railFor } from "./rail.ts";
 
@@ -238,7 +239,7 @@ function Frame({ panel, setPanel, counts, children }: {
     { id: "registries", label: t("drops.rail.registries"), current: panel === "registries", onClick: () => setPanel("registries") },
   ];
   return (
-    <Page title={t("drops.title")} sub={t("drops.question")} rail={railFor("drops", sub)}>
+    <Page title={t("drops.title")} sub={t("drops.question")} rail={<Rail items={railFor("drops", sub)} />}>
       <section class="panel">{children}</section>
     </Page>
   );

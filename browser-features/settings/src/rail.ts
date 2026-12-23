@@ -3,9 +3,9 @@
 //
 //   一段目  設定 / Drops(頁)
 //   二段目  設定の節(いまの節を塗る)。押すと URL の # が変わり、その節だけが出る
-//   三段目  いまの節の中のまとまり。読んでいる所に点。押すとそこへ巻く
+//   三段目  いまの節の中のまとまり。画面に見えているものを、全部塗る。押すとそこへ巻く
 
-import type { RailItem } from "@nora/shared/nora-ui/parts.tsx";
+import type { RailItem } from "@nora/shared/nora-ui/Rail.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 import { SECTIONS } from "./firefox/groups.ts";
 
@@ -24,7 +24,7 @@ const jump = (id: string) => () =>
 export function railFor(
   page: "settings" | "drops",
   dropsSub: RailItem[] = [],
-  at?: { page: string; ura: boolean; spots: Spot[]; here?: string },
+  at?: { page: string; ura: boolean; spots: Spot[]; seen: string[] },
 ): RailItem[] {
   const ids = [...SECTIONS.map((s) => s.id), "more", ...(at?.ura ? ["dev"] : [])];
   const label = (id: string) => (id === "dev" ? t("ura.label") : t(`settings.${id}.title`));
@@ -42,7 +42,7 @@ export function railFor(
           onClick: go(id),
           // まとまりが二つ以上あるときだけ、三段目を出す
           sub: at.page === id && at.spots.length > 1
-            ? at.spots.map((s) => ({ id: s.id, label: s.label, current: at.here === s.id, onClick: jump(s.id) }))
+            ? at.spots.map((s) => ({ id: s.id, label: s.label, current: at.seen[0] === s.id, seen: at.seen.includes(s.id), onClick: jump(s.id) }))
             : [],
         }))
         : [],

@@ -16,9 +16,10 @@
 
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { Group, Mark, Page, Row, Switch } from "@nora/shared/nora-ui/parts.tsx";
+import { Rail } from "@nora/shared/nora-ui/Rail.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 import { readUra, useUra } from "@nora/shared/nora-ui/ura.ts";
-import { useScrollSpy } from "@nora/shared/nora-ui/spy.ts";
+import { useInView } from "@nora/shared/nora-ui/spy.ts";
 import { prefsApi } from "./lib/privileged.ts";
 import { DOWNLOAD_PREFS, NEWTAB_PREFS, TAB_PREFS, type BoolPref, useBoolPref } from "./lib/prefs.ts";
 import { railFor, type Spot } from "./rail.ts";
@@ -173,7 +174,7 @@ export function Settings() {
 
   const hasOwn = !!section && (NORA_PREFS[section.id]?.length ?? 0) > 0;
   const spotIds = [...(hasOwn ? [OWN] : []), ...groups.map((g) => `g-${g}`)];
-  const here = useScrollSpy(spotIds);
+  const seen = useInView(spotIds);
   const spots: Spot[] = spotIds.map((sid) => ({
     id: sid,
     label: sid === OWN ? t("settings.own.title") : groupName(sid.slice(2), labels[sid.slice(2)]),
@@ -183,7 +184,7 @@ export function Settings() {
   const hint = section && HINTS[section.id] ? t(HINTS[section.id]!) : undefined;
 
   return (
-    <Page title={t("settings.title")} sub={t("settings.question")} rail={railFor("settings", [], { page, ura, spots, here })}>
+    <Page title={t("settings.title")} sub={t("settings.question")} rail={<Rail items={railFor("settings", [], { page, ura, spots, seen })} />}>
       {!prefsApi && <p class="nu-caution">{t("settings.readOnly")}</p>}
       <h2 class="nf-title">{title}</h2>
       {hint && <p class="nf-hint">{hint}</p>}

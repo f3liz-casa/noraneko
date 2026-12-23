@@ -14,6 +14,8 @@ export default defineConfig({
     emptyOutDir: true,
     target: "esnext",
     rollupOptions: {
+      // budoux は、頁では使わない HTML の道具(linkedom)も連れてくる。使っていないものは束に入れない
+      treeshake: { moduleSideEffects: (id) => !id.includes("/node_modules/") },
       input: { main: r("src/main.tsx") },
       output: { entryFileNames: "[name].js", format: "iife" },
     },

@@ -6,7 +6,9 @@ noraneko の内蔵ページ(設定・Drops・新しいタブ・About)が共通�
 | file | 中身 |
 |---|---|
 | `tokens.ts` | 色(紙・墨・ページの色・強調)、文字組み、形。`mountUi("settings")` で頁に置く |
-| `parts.tsx` | `Page` `Rail` `Group` `Row` `Switch` `Mark` `Tile`(Preact) |
+| `parts.tsx` | `Page` `Group` `Row` `Switch` `Mark` `Tile`(Preact) |
+| `Rail.tsx` | 左の一覧。画面に見えているものを塗る(`spy.ts`) |
+| `words.ts` | 言葉の切れ目と、折り返していい所(BudouX) |
 | `ura.ts` | 「裏を見る」。pref `noraneko.pages.ura` |
 | `i18n/` | `t("key")`。表は repo の `i18n/<言葉>/pages.json` |
 

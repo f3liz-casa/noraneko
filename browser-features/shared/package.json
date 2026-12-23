@@ -4,5 +4,8 @@
   "type": "module",
   "scripts": {
     "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "budoux": "^0.11.0"
   }
 }

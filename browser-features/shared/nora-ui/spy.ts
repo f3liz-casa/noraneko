@@ -1,39 +1,38 @@
 // SPDX-License-Identifier: MPL-2.0
-// いま読んでいる場所。縦に長い一枚で、レールのどの行がいまの場所かを決める。
-// 頭から offset px のところを過ぎた最後のまとまりが「いま」。末尾まで巻いたら最後のもの。
+// いま画面に見えているまとまり。縦に長い一枚で、レールのどの行を塗るかを決める。
 
 import { useEffect, useState } from "preact/hooks";
 
-export function useScrollSpy(ids: string[], offset = 96): string | undefined {
-  const [now, setNow] = useState<string | undefined>(ids[0]);
+/** これより少ししか見えていないものは、まだ「見えている」に入れない(余白や、ふちだけのとき) */
+const ENOUGH = 28;
+
+export function useInView(ids: string[]): string[] {
   const key = ids.join(" ");
+  const [seen, setSeen] = useState(""); // 並びが同じなら描き直さないように、字で持つ
   useEffect(() => {
-    if (!ids.length) return setNow(undefined);
     let raf = 0;
-    const pick = () => {
+    const look = () => {
       raf = 0;
-      const els = ids
-        .map((id) => document.getElementById(id))
-        .filter((e): e is HTMLElement => !!e && e.offsetParent !== null);
-      if (!els.length) return setNow(undefined);
-      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      let cur = els[0];
-      for (const el of els) if (el.getBoundingClientRect().top <= offset) cur = el;
-      setNow(atEnd && window.scrollY > 0 ? els[els.length - 1].id : cur.id);
+      setSeen(ids.filter((id) => {
+        const box = document.getElementById(id)?.getBoundingClientRect();
+        if (!box?.height) return false; // 隠れているか、まだ無い
+        const shown = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
+        return shown >= Math.min(ENOUGH, box.height);
+      }).join(" "));
     };
-    const onScroll = () => { raf ||= requestAnimationFrame(pick); };
-    pick();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    // 中身が後から入る(Firefox の設定など)ので、高さが変わったら選び直す
-    const ro = new ResizeObserver(onScroll);
+    const later = () => { raf ||= requestAnimationFrame(look); };
+    look();
+    window.addEventListener("scroll", later, { passive: true });
+    window.addEventListener("resize", later);
+    // 中身が後から入る(Firefox の設定など)ので、高さが変わったら見直す
+    const ro = new ResizeObserver(later);
     ro.observe(document.body);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", later);
+      window.removeEventListener("resize", later);
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [key, offset]);
-  return now;
+  }, [key]);
+  return seen ? seen.split(" ") : [];
 }

@@ -51,6 +51,7 @@ FEATURE_TESTS = {
   "sidebar.js" => Defines.in_root("browser-features/modules/test/headless/sidebar.js"),
   "sidebar-old-profile.js" => Defines.in_root("browser-features/modules/test/headless/sidebar-old-profile.js"),
   "quiet.js" => Defines.in_root("browser-features/modules/test/headless/quiet.js"),
+  "settings-rail.js" => Defines.in_root("browser-features/settings/test/headless/rail.js"),
   "newtab.js" => Defines.in_root("browser-features/pages-newtab/test/headless/newtab.js")
 }.freeze
 # 写し(gecko-compat)の中身を見る試験。--port のときだけ回す
