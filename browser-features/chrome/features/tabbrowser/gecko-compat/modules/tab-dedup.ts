@@ -17,8 +17,9 @@ declare module "../TabbrowserCompat.ts" {
 
 export const methods = {
   /**
-   * Returns all unpinned tabs that share the same URL as `tab`, excluding
-   * `tab` itself.
+   * Returns all unpinned tabs that share the same URL and container as `tab`,
+   * excluding `tab` itself. The same page in another container is another
+   * account, not a duplicate.
    */
   // upstream: getDuplicateTabsToClose@580fcd95b0 FIREFOX_143_0_1_RELEASE
   getDuplicateTabsToClose(tab: MozTabbrowserTab): any[] {
@@ -26,14 +27,14 @@ export const methods = {
     if (!uri) return [];
 
     return this.tabs.filter((t: any) => {
-      if (t === tab || t.pinned) return false;
+      if (t === tab || t.pinned || t.userContextId !== (tab as any).userContextId) return false;
       return t.linkedBrowser.currentURI.equals(uri);
     });
   },
 
   /**
    * Returns all unpinned duplicate tabs across the window, keeping only the
-   * first-encountered tab for each URL.
+   * first-encountered tab for each URL and container.
    */
   // upstream: getAllDuplicateTabsToClose@05181e3111 FIREFOX_143_0_1_RELEASE
   getAllDuplicateTabsToClose(): any[] {
@@ -44,11 +45,11 @@ export const methods = {
       if ((tab as any).pinned) continue;
       const uri = (tab as any).linkedBrowser?.currentURI;
       if (!uri) continue;
-      const uriSpec = uri.spec;
-      if (seenURIs.has(uriSpec)) {
+      const key = `${(tab as any).userContextId} ${uri.spec}`;
+      if (seenURIs.has(key)) {
         duplicates.push(tab);
       } else {
-        seenURIs.add(uriSpec);
+        seenURIs.add(key);
       }
     }
 

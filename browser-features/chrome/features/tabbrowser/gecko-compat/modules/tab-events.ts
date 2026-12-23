@@ -4,12 +4,14 @@
 
 import type { TabbrowserCompat } from "../TabbrowserCompat.ts";
 import { dispatch } from "../compat-helpers.ts";
+import { TabProgressListener } from "../tabbrowser-scope.ts";
 
 /** @augments TabbrowserCompat */
 declare module "../TabbrowserCompat.ts" {
   interface TabbrowserCompat {
     handleEvent(event: Event): void;
     _setupEventListeners(): void;
+    _willChangeBrowserRemoteness(browser: any): void;
     // Methods
     _reregisterOpenTab(tab: MozTabbrowserTab, groupId: string | null): void;
     _unregisterAndReregisterOpenTab(tab: MozTabbrowserTab, originalGroupId: string | null): void;
@@ -36,6 +38,9 @@ export const methods = {
     this.window.addEventListener("DOMAudioPlaybackBlockStopped", this);
     this.window.addEventListener("GloballyAutoplayBlocked", this);
     this.window.addEventListener("pagetitlechanged", this);
+    // Capture, so that it runs before the closure the original left on the
+    // tabpanels (see forwardToCompat).
+    this.window.addEventListener("WillChangeBrowserRemoteness", this, true);
     this.window.addEventListener("activate", this);
     this.window.addEventListener("deactivate", this);
 
@@ -58,6 +63,75 @@ export const methods = {
       };
       panels.addEventListener("select", this._tabpanelsSelectHandler);
     }
+  },
+
+  /**
+   * Gecko has decided that a <browser> will change process. Say so to the rest
+   * of the browser, and carry our progress listener over to the new one.
+   * (In upstream this is a closure in #setupEventListeners.)
+   */
+  _willChangeBrowserRemoteness(browser: any) {
+    const tab = this.getTabForBrowser(browser) as any;
+    if (!tab) return;
+    this._changingRemoteness.add(browser);
+
+    const fire = (type: string) => {
+      const evt = this.window.document.createEvent("Events");
+      evt.initEvent(type, true, false);
+      tab.dispatchEvent(evt);
+    };
+    fire("BeforeTabRemotenessChange");
+
+    // Unhook our progress listener. We'll be creating a new one, so destroy it.
+    const filter = this._tabFilters.get(tab);
+    const oldListener = this._tabListeners.get(tab);
+    const stateFlags = oldListener?.mStateFlags;
+    const requestCount = oldListener?.mRequestCount;
+    if (filter) {
+      browser.webProgress.removeProgressListener(filter);
+      filter.removeProgressListener(oldListener);
+      oldListener.destroy();
+    }
+
+    const oldUserTypedValue = browser.userTypedValue;
+    const hadStartedLoad = browser.didStartLoadSinceLastUserTyping();
+
+    browser.addEventListener("DidChangeBrowserRemoteness", () => {
+      this._changingRemoteness.delete(browser);
+      browser.userTypedValue = oldUserTypedValue;
+      if (hadStartedLoad) {
+        browser.urlbarChangeTracker.startedLoad();
+      }
+
+      if (filter) {
+        const listener = new TabProgressListener(this as any, tab, browser, false, false, stateFlags, requestCount);
+        this._tabListeners.set(tab, listener);
+        filter.addProgressListener(listener, Ci.nsIWebProgress.NOTIFY_ALL!);
+        browser.webProgress.addProgressListener(filter, Ci.nsIWebProgress.NOTIFY_ALL!);
+      }
+
+      // Include the true final argument to indicate that this event is
+      // simulated (instead of being observed by the webProgressListener).
+      this._callProgressListeners(
+        browser,
+        "onContentBlockingEvent",
+        [browser.webProgress, null, browser.getContentBlockingEvents(), true],
+        true,
+        false,
+      );
+
+      if (browser.isRemoteBrowser) {
+        // Switching the browser to be remote will connect to a new child
+        // process so the browser can no longer be considered to be crashed.
+        tab.removeAttribute("crashed");
+      }
+
+      if (this.isFindBarInitialized(tab)) {
+        this.getCachedFindBar(tab).browser = browser;
+      }
+
+      fire("TabRemotenessChange");
+    }, { once: true });
   },
 
   /**
@@ -103,6 +177,9 @@ export const methods = {
         if (tab) this.setTabTitle(tab);
         break;
       }
+      case "WillChangeBrowserRemoteness":
+        this._willChangeBrowserRemoteness((event as any).originalTarget);
+        break;
       case "DOMAudioPlaybackStarted":
       case "DOMAudioPlaybackStopped": {
         const t = this.getTabFromAudioEvent(event);

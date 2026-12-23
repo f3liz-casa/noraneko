@@ -117,6 +117,13 @@ return (async () => {
   check("三つ目のログイン", new Set([plain, first, second].map((t) => t.label)).size, 3);
   check("中身も選んだコンテナー", second.linkedBrowser.contentPrincipal.originAttributes.userContextId, one);
 
+  // 同じページでも、コンテナーが違えば重複ではない(「重複したタブを閉じる」が、もう一つのアカウントを閉じない)
+  check("別のアカウントは重複に数えない", gb.getDuplicateTabsToClose(first).length, 0);
+  check("窓ぜんぶの重複にも数えない", gb.getAllDuplicateTabsToClose().filter((t) => [plain, first, second].includes(t)).length, 0);
+  const twin = await open(page, two);
+  check("同じコンテナーの同じページは重複", gb.getDuplicateTabsToClose(first).map((t) => t === twin), [true]);
+  gb.removeTab(twin);
+
   // 違うページなら、そのページを開く
   const other = await open(`http://shop.localhost:${server.port}/orders`);
   count = gb.tabs.length;

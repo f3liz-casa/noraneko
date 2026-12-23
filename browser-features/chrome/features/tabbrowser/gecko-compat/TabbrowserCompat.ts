@@ -53,6 +53,8 @@ export class TabbrowserCompat {
   _tabListeners = new Map<any, any>();
   // upstream: _tabFilters@586937d7f4 FIREFOX_143_0_1_RELEASE
   _tabFilters = new Map<any, any>();
+  /** Browsers between WillChangeBrowserRemoteness and DidChangeBrowserRemoteness. */
+  _changingRemoteness = new WeakSet<any>();
   // upstream: _isBusy@68f7b149ce FIREFOX_143_0_1_RELEASE
   _isBusy = false;
   // upstream: _awaitingToggleCaretBrowsingPrompt@c4ece010b1 FIREFOX_143_0_1_RELEASE
@@ -541,6 +543,101 @@ function aliasTabIndex(window: any) {
   }
 }
 
+/** Up to 155 or so: the maps are readable, so carry the listener's state over on the same status filter. */
+function adoptListeners(compat: TabbrowserCompat, original: any) {
+  for (const tab of compat.tabs as any[]) {
+    const filter = original._tabFilters.get(tab);
+    const theirs = original._tabListeners.get(tab);
+    if (!filter || !theirs) continue;
+    filter.removeProgressListener(theirs);
+    const ours = new TabProgressListener(
+      compat, tab, tab.linkedBrowser, theirs.mBlank, false, theirs.mStateFlags, theirs.mRequestCount,
+    );
+    filter.addProgressListener(ours, Ci.nsIWebProgress.NOTIFY_ALL!);
+    compat._tabListeners.set(tab, ours);
+    compat._tabFilters.set(tab, filter);
+    original._tabFilters.delete(tab);
+    original._tabListeners.delete(tab);
+    theirs.destroy();
+  }
+}
+
+/**
+ * Newer Firefox (162) keeps the maps in `static #tabFilters` / `#tabListeners`,
+ * which only its own code can reach. The one public member that takes them off
+ * is destroy(), so let it run, with a stand-in for the strip: tabContainer.destroy()
+ * would take down the strip we go on using.
+ */
+function replacePrivateListeners(compat: TabbrowserCompat, original: any) {
+  const tabs = [...(compat.tabs as any[])];
+  // destroy() also unregisters each tab's open URI. The tabs stay, so keep them.
+  const openURIs = new Map<any, any>();
+  for (const { linkedBrowser: browser } of tabs) {
+    if (!browser.registeredOpenURI) continue;
+    openURIs.set(browser, browser.registeredOpenURI);
+    delete browser.registeredOpenURI;
+  }
+
+  const { tabContainer } = original;
+  original.tabContainer = { allTabs: tabs, destroy() {} };
+  try {
+    original.destroy();
+  } catch (e) {
+    console.error("[noraneko/tabbrowser] the original Tabbrowser did not let go:", e);
+  } finally {
+    original.tabContainer = tabContainer;
+  }
+
+  for (const [browser, uri] of openURIs) browser.registeredOpenURI = uri;
+
+  for (const tab of tabs) {
+    const browser = tab.linkedBrowser;
+    // Nothing has loaded yet at browser-window-domcontentloaded. If something
+    // has, say so the way a preloaded browser does.
+    const loaded = !!browser.currentURI && browser.currentURI.spec !== "about:blank";
+    const listener = new TabProgressListener(compat, tab, browser, !loaded, loaded);
+    const filter: any = Cc["@mozilla.org/appshell/component/browser-status-filter;1"]
+      .createInstance(Ci.nsIWebProgress);
+    filter.addProgressListener(listener, Ci.nsIWebProgress.NOTIFY_ALL!);
+    browser.webProgress.addProgressListener(filter, Ci.nsIWebProgress.NOTIFY_ALL!);
+    compat._tabListeners.set(tab, listener);
+    compat._tabFilters.set(tab, filter);
+  }
+}
+
+/**
+ * The original's #setupEventListeners() adds closures (DOMWindowClose,
+ * DOMWillOpenModalDialog, oop-browser-crashed, ...) that cannot be removed.
+ * They reach for `this.getTabForBrowser`, `this.removeTab` and so on, and that
+ * instance knows only the window's first tab. Turn it into a shell whose public
+ * members are ours, so they do their work for every tab, and on our state.
+ */
+function forwardToCompat(compat: any, original: any) {
+  const ours = new Set(["constructor", "init", "destroy", "observe", "handleEvent", "updateCurrentBrowser"]);
+  const names = new Set([
+    ...Object.getOwnPropertyNames(original),
+    ...Object.getOwnPropertyNames(Object.getPrototypeOf(original)),
+  ]);
+  for (const name of names) {
+    if (ours.has(name) || !(name in compat)) continue;
+    Object.defineProperty(original, name, {
+      configurable: true,
+      enumerable: true,
+      get: () => (typeof compat[name] === "function" ? compat[name].bind(compat) : compat[name]),
+      set: (value) => { compat[name] = value; },
+    });
+  }
+  // Run by our own handlers; once is enough.
+  original.updateCurrentBrowser = () => {};
+  original.handleEvent = () => {};
+  // Its WillChangeBrowserRemoteness closure unhooks a filter from its private
+  // map. Ours (tab-events.ts) has the filter, so there the shell knows no tab.
+  Object.defineProperty(original, "getTabForBrowser", {
+    configurable: true,
+    value: (browser: any) => compat._changingRemoteness.has(browser) ? undefined : compat.getTabForBrowser(browser),
+  });
+}
+
 export function initCompat(window: any) {
   // Merge canonical module implementations onto the compat prototype so
   // the instance exposes full gBrowser behavior (modules may overwrite
@@ -588,24 +685,9 @@ export function initCompat(window: any) {
     compat.mTabsProgressListeners = original.mTabsProgressListeners ?? compat.mTabsProgressListeners;
 
     // Its per-tab TabProgressListener would keep updating the tab through
-    // that instance. Swap in ours on the same status filter, carrying the
-    // state it had gathered.
-    const NOTIFY_ALL = Ci.nsIWebProgress.NOTIFY_ALL!;
-    for (const tab of compat.tabs as any[]) {
-      const filter = original._tabFilters?.get(tab);
-      const theirs = original._tabListeners?.get(tab);
-      if (!filter || !theirs) continue;
-      filter.removeProgressListener(theirs);
-      const ours = new TabProgressListener(
-        compat, tab, tab.linkedBrowser, theirs.mBlank, false, theirs.mStateFlags, theirs.mRequestCount,
-      );
-      filter.addProgressListener(ours, NOTIFY_ALL);
-      compat._tabListeners.set(tab, ours);
-      compat._tabFilters.set(tab, filter);
-      original._tabFilters.delete(tab);
-      original._tabListeners.delete(tab);
-      theirs.destroy();
-    }
+    // that instance. Swap in ours.
+    if (original._tabFilters) adoptListeners(compat, original);
+    else replacePrivateListeners(compat, original);
 
     // init() registers the instance itself as the handler for these, so
     // they can be removed (tabbrowser.js destroy() does the same).
@@ -621,15 +703,11 @@ export function initCompat(window: any) {
     }
     try { Services.obs.removeObserver(original, "contextual-identity-updated"); } catch (_) { /* not registered */ }
 
-    // _setupEventListeners() adds closures (tabpanels `select`, DOMWindowClose,
-    // pagetitlechanged, ...) that cannot be removed; shadow the methods the
-    // ones that matter reach for, so a tab switch is not run twice.
-    original.updateCurrentBrowser = () => {};
-    original.handleEvent = () => {};
     if (original._switcher) {
       original._switcher.destroy();
       original._switcher = null;
     }
+    forwardToCompat(compat, original);
   }
   // browser.js declares `var gBrowser` (writable, non-configurable), so
   // defineProperty is refused and plain assignment is the way to replace it.
