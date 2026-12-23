@@ -1,0 +1,30 @@
+/* 帯の見た目(docs/decisions/0014)。横の帯だけ。縦のタブと、強いコントラストの設定では Firefox のまま。
+   色は決めない: 塗りはその人のテーマの字の色を薄めたもの、選んだタブの地はテーマのもの。
+
+     選んだタブ   しっかりした塗り。ふちと影は無し
+     用事         二枚以上なら、薄い一枚の紙に載る
+     ほか         地のまま。字だけ */
+@media not ((prefers-contrast) or (forced-colors)) {
+  :root[nora-desk] #tabbrowser-tabs[orient="horizontal"] {
+    --tab-border-radius: 8px;
+    --tab-background-color: transparent;
+    --tab-background-color-hover: color-mix(in srgb, currentColor 9%, transparent);
+
+    .tab-background { border-color: transparent; }
+    .tab-background[selected]:not([multiselected]) { background: var(--tab-background-color-selected) border-box; }
+
+    /* 用事の紙。タブ一枚ずつの地をつなげて見せる。Firefox のグループには Firefox の印があるので、敷かない */
+    .tabbrowser-tab[nora-desk-sheet] {
+      --sheet-inset: 3px;
+      background-color: color-mix(in srgb, currentColor 7%, transparent);
+      margin-block: var(--sheet-inset);
+      .tab-background { margin-block: calc(var(--tab-margin-block) - var(--sheet-inset)); }
+    }
+    .tabbrowser-tab[nora-desk-sheet~="first"] { margin-inline-start: 6px; border-start-start-radius: 11px; border-end-start-radius: 11px; }
+    .tabbrowser-tab[nora-desk-sheet~="last"] { margin-inline-end: 6px; border-start-end-radius: 11px; border-end-end-radius: 11px; }
+  }
+
+  /* × は、選んだタブと、指しているタブだけ。ほかでは、その場所まで題に使う(左揃えなので題は動かない)。指で触る大きさのときは全部に */
+  :root[nora-desk]:not([uidensity="touch"]) #tabbrowser-tabs[orient="horizontal"]
+    .tabbrowser-tab:not(:hover, [selected]) .tab-close-button { display: none; }
+}

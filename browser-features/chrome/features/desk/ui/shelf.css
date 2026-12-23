@@ -1,0 +1,36 @@
+/* 帯の端の「続き」。無いときは何も出ない */
+#nora-desk-button {
+  align-self: center;
+  margin-inline: 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  appearance: none;
+  white-space: nowrap;
+
+  /* 帯のボタンは絵だけの決まりなので、字を出し直す */
+  > .toolbarbutton-icon { display: none !important; }
+  > .toolbarbutton-text { display: flex !important; padding: 0 !important; background: none !important; }
+
+  &:hover, &[open] { background-color: color-mix(in srgb, currentColor 12%, transparent); }
+}
+
+/* 開いているタブの一覧は「続き」が受け持つ */
+:root[nora-desk] #alltabs-button { display: none; }
+
+#nora-desk-panel {
+  --panel-padding: 8px;
+  .nora-desk-list { display: flex; flex-direction: column; width: 24em; max-height: 60vh; overflow-y: auto; line-height: 1.6; }
+  .nora-desk-row { display: flex; align-items: center; }
+  button {
+    font: inherit; color: inherit; background: transparent; border: 0; border-radius: 8px;
+    padding: 6px 10px; text-align: start; cursor: pointer;
+  }
+  button:hover { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+  button:focus-visible { outline: 2px solid var(--focus-outline-color, AccentColor); outline-offset: -2px; }
+  .nora-desk-open { flex: 1; min-width: 0; display: flex; gap: 12px; }
+  .nora-desk-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nora-desk-when { opacity: 0.7; white-space: nowrap; }
+  .nora-desk-close { opacity: 0; }
+  .nora-desk-row:hover .nora-desk-close, .nora-desk-close:focus-visible { opacity: 0.8; }
+  .nora-desk-tidy { margin-block-end: 6px; background-color: color-mix(in srgb, currentColor 6%, transparent); }
+}

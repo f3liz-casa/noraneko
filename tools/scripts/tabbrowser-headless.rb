@@ -39,6 +39,7 @@ FEATURES = Defines.in_root("browser-features/chrome/features")
 FEATURE_TESTS = {
   "site-accounts.js" => File.join(FEATURES, "site-accounts/tests/headless/site-accounts.js"),
   "tab-menu-labels.js" => File.join(HEADLESS, "tab-menu-labels.js"),
+  "desk.js" => File.join(FEATURES, "desk/tests/headless/desk.js"),
   "quiet.js" => Defines.in_root("browser-features/modules/test/headless/quiet.js"),
   "newtab.js" => Defines.in_root("browser-features/pages-newtab/test/headless/newtab.js")
 }.freeze

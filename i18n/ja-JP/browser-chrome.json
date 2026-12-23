@@ -15,5 +15,17 @@
     "opened": "{name}(開いているタブへ)",
     "others": "このページをほかのコンテナーで開く",
     "unbind": "このサイトをいつも「{name}」で開くのをやめる"
+  },
+  "desk": {
+    "title": "続き",
+    "count": "続き {n}",
+    "tooltip": "しまってある用事を開く",
+    "today": "きょう",
+    "yesterday": "きのう",
+    "daysAgo": "{n} 日前",
+    "tabsAndDay": "{n} 枚 · {day}",
+    "tidy": "いまの用事だけ残す",
+    "close": "閉じる",
+    "closeNamed": "「{name}」を閉じる"
   }
 }

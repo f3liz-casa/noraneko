@@ -15,5 +15,17 @@
     "opened": "{name} (go to open tab)",
     "others": "Open this page in another container",
     "unbind": "Stop always opening this site in {name}"
+  },
+  "desk": {
+    "title": "Later",
+    "count": "Later {n}",
+    "tooltip": "Open something you set aside",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "daysAgo": "{n} days ago",
+    "tabsAndDay": "{n} tabs · {day}",
+    "tidy": "Keep only what I'm doing now",
+    "close": "Close",
+    "closeNamed": "Close {name}"
   }
 }

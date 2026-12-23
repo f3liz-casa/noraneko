@@ -10,6 +10,10 @@
     "readOnly": "No privileges here, so you can only look",
     "tabs": {
       "title": "Tabs and pages",
+      "desk": {
+        "label": "Desk and Later",
+        "desc": "Tabs gather by what you are doing. On a new day, all but the one you were on wait under Later. Turning this off brings every tab back."
+      },
       "insertAfterCurrent": {
         "label": "Open new tabs next to the current one",
         "desc": "Tabs opened with + or Ctrl+T go next to this tab, not at the end."
