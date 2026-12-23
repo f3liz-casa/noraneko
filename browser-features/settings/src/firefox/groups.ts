@@ -132,6 +132,8 @@ export const SKIP_MODULES: string[] = [
   "account-sync.mjs",
   "aiFeatures.mjs",
   "about-firefox.mjs",
+  // Windows の taskbar の絵の切り替え。linux の runtime には、読みに行く CustomIconManager が無い
+  "browser-icon.mjs",
 ];
 
 /** 置き場所が決まっている group の名前全部 */

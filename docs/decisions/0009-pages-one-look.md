@@ -22,8 +22,9 @@
 - まとまりは薄い塗りと余白で表す。枠線・罫線・影は使わない。角丸は外 12px・内 8px の二つ。
 - 日本語は行間 1.75・字間 0.04em。英語と pref の名前は字間 0。左揃え。`line-break: strict`。
 - 書体は BIZ UDPゴシック を先頭に、英字は Segoe UI 系、無ければ OS の字(Hiragino、Noto Sans CJK)。
-  **同梱はまだしない**: woff2 で Regular と Bold を合わせて約 8.6 MB(@fontsource/biz-udpgothic 5.3.1)。
-  runtime(約 66 MB)に比べて重いので、同梱するかは別に決める。Windows には BIZ UD が入っている。
+  2026-12-23 に本人が同梱を選んだ: `browser-features/shared/nora-ui/fonts/`(@fontsource/biz-udpgothic 5.3.1 の
+  woff2、Regular と Bold、OFL)を `chrome://noraneko-fonts/content/` に張り、`mountUi` が読み込む。字の範囲ごとに
+  分かれているので、頁が使う字の file だけが読まれる。全部で約 8.6 MB。
 - 「裏を見る」は、どのページでも頭の右上の同じ場所。pref `noraneko.pages.ura` に覚え、開いている頁が揃う。
   裏では、行ごとの pref の名前と値、開発者向けのまとまり(灰色の地)が出る。
 - ページの言葉は全部 `i18n/<言葉>/pages.json` を通す。望む言葉は Gecko の requestedLocales から。
@@ -38,4 +39,3 @@
 ## こうなる
 
 - 次の PR で、設定と Drops、新しいタブ、About を順に nora-ui に載せる。この PR だけでは見た目は変わらない。
-- 書体の同梱を決めたら、`tokens.ts` の `--font` の前に `@font-face` を足すだけで済む。

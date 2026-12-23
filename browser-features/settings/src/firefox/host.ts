@@ -145,6 +145,35 @@ function shimGlobals(Preferences: any) {
     } });
   };
 
+  // preferences.js と utilityOverlay.js が窓の global に並べている module。
+  // 足りないと、当てにしている config(privacy、home-startup、languages など)が読み込みの途中で落ちる
+  const modules: Record<string, string> = {
+    ContextualIdentityService: "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs",
+    DownloadUtils: "resource://gre/modules/DownloadUtils.sys.mjs",
+    ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
+    ExtensionPreferencesManager: "resource://gre/modules/ExtensionPreferencesManager.sys.mjs",
+    ExtensionSettingsStore: "resource://gre/modules/ExtensionSettingsStore.sys.mjs",
+    FileUtils: "resource://gre/modules/FileUtils.sys.mjs",
+    FirefoxRelay: "resource://gre/modules/FirefoxRelay.sys.mjs",
+    HomePage: "resource:///modules/HomePage.sys.mjs",
+    LangPackMatcher: "moz-src:///intl/locale/LangPackMatcher.sys.mjs",
+    LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
+    OSKeyStore: "resource://gre/modules/OSKeyStore.sys.mjs",
+    SelectionChangedMenulist: "resource:///modules/SelectionChangedMenulist.sys.mjs",
+    ShellService: "moz-src:///browser/components/shell/ShellService.sys.mjs",
+    ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
+    SiteDataManager: "resource:///modules/SiteDataManager.sys.mjs",
+    TransientPrefs: "resource:///modules/TransientPrefs.sys.mjs",
+    UIState: "resource://services-sync/UIState.sys.mjs",
+    UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
+  };
+  for (const [name, url] of Object.entries(modules)) {
+    lazy(name, () => ChromeUtils.importESModule(url)[name]);
+  }
+  w.getShellService ??= () => w.ShellService;
+  // home-startup の config は、窓の Preferences を受け取って使う
+  w.Preferences ??= Preferences;
+
   // 別の頁へ: about:preferences の該当の頁を、新しいタブで開く
   w.gotoPref ??= (category?: string) => openPrefs(category);
 
@@ -227,6 +256,10 @@ function shimGlobals(Preferences: any) {
   ];
   for (const [id, pref] of base) {
     if (!Preferences.getSetting(id)) Preferences.addSetting({ id, pref });
+  }
+  // これも main.js が持つ。押したら about:preferences に任せる
+  if (!Preferences.getSetting("connectionSettings")) {
+    Preferences.addSetting({ id: "connectionSettings", onUserClick: () => openPrefs("privacy") });
   }
 }
 

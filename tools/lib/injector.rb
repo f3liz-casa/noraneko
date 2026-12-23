@@ -29,6 +29,7 @@ module FelesBuild
       content noraneko-pages-aboutdialog aboutdialog/ contentaccessible=yes
       override chrome://browser/content/aboutDialog.xhtml chrome://noraneko-pages-aboutdialog/content/aboutDialog.xhtml
       content noraneko-settings settings/ contentaccessible=yes
+      content noraneko-fonts fonts/ contentaccessible=yes
       category browser-window-domcontentloaded resource://noraneko/modules/NoranekoWindow.sys.mjs NoranekoWindow.onDOMContentLoaded
       category browser-before-ui-startup resource://noraneko/modules/NoranekoStartup.sys.mjs NoranekoStartup.init
     MANIFEST
@@ -47,6 +48,7 @@ module FelesBuild
         "content noraneko-pages-aboutdialog #{uri('browser-features/pages-aboutDialog/_dist')} contentaccessible=yes",
         "override chrome://browser/content/aboutDialog.xhtml chrome://noraneko-pages-aboutdialog/content/aboutDialog.html",
         "content noraneko-settings #{uri('browser-features/settings/_dist')} contentaccessible=yes",
+        "content noraneko-fonts #{uri('browser-features/shared/nora-ui/fonts')} contentaccessible=yes",
         "category browser-window-domcontentloaded resource://noraneko/modules/NoranekoWindow.sys.mjs NoranekoWindow.onDOMContentLoaded",
         "category browser-before-ui-startup resource://noraneko/modules/NoranekoStartup.sys.mjs NoranekoStartup.init",
         END_MARK,

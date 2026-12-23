@@ -6,5 +6,14 @@
   "rename-tab": {
     "label": "Rename Tab",
     "tooltiptext": "Rename this tab"
+  },
+  "site-accounts": {
+    "none": "No container",
+    "tooltip": "You also use this site in another container. Click to switch.",
+    "title": "Containers for {site}",
+    "here": "{name} (this tab)",
+    "opened": "{name} (go to open tab)",
+    "others": "Open this page in another container",
+    "unbind": "Stop always opening this site in {name}"
   }
 }
