@@ -1,5 +1,11 @@
-import { h, Fragment } from "preact";
+// SPDX-License-Identifier: MPL-2.0
+// About(Noraneko について)。問いは一つ:「このねこは誰?」(docs/decisions/0009)
+// 名札の形: 名前、版、中の Firefox、ねこに入れた Drop、ことば、更新。裏では build の id など。
+// 更新の動き(AppUpdater)は前と同じ。リンクの字は data-l10n-id で Firefox の訳が上書きする。
+
 import { useEffect, useState, useRef, useMemo } from "preact/hooks";
+import { Group, Mark, Page, Row } from "@nora/shared/nora-ui/parts.tsx";
+import { lang, t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
 declare const ChromeUtils: any;
 declare const Services: any;
@@ -7,8 +13,9 @@ declare const Ci: any;
 declare const Cc: any;
 declare const openHelpLink: any;
 declare const openFeedbackPage: any;
+declare const openTrustedLinkIn: any;
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// ─── Types ─────────────────────────────────────────────────────────────────
 
 type UpdatePanel =
   | "idle"
@@ -30,39 +37,62 @@ interface UpdateStatus {
   availableVersion?: string;
 }
 
-// ─── Update status → human-readable text ──────────────────────────────────────
+// ─── 更新の様子 → 言葉。ok はうまくいった印、caution は気をつけて ──────────────
 
-function updateLabel(status: UpdateStatus): { text: string; busy?: boolean } {
+function updateLabel(status: UpdateStatus): { text: string; busy?: boolean; kind?: "ok" | "caution" } {
   switch (status.panel) {
     case "checking":
-      return { text: "Checking for updates…", busy: true };
+      return { text: t("about.update.checking"), busy: true };
     case "checkFailed":
-      return { text: "Couldn't check for updates. Try again later." };
+      return { text: t("about.update.checkFailed"), kind: "caution" };
     case "upToDate":
-      return { text: "You're up to date." };
+      return { text: t("about.update.upToDate"), kind: "ok" };
     case "downloading":
-      return {
-        text: `Downloading update… ${status.downloadProgress ?? ""}`,
-        busy: true,
-      };
+      return { text: t("about.update.downloading", { progress: status.downloadProgress ?? "" }), busy: true };
     case "applying":
-      return { text: "Installing update…", busy: true };
+      return { text: t("about.update.applying"), busy: true };
     case "readyToRestart":
-      return { text: "Update ready — restart to apply." };
+      return { text: t("about.update.ready"), kind: "ok" };
     case "restarting":
-      return { text: "Restarting…", busy: true };
+      return { text: t("about.update.restarting"), busy: true };
     case "policyDisabled":
-      return { text: "Updates are managed by your organisation." };
+      return { text: t("about.update.policy") };
     case "downloadFailed":
-      return { text: "Download failed. Please try again." };
+      return { text: t("about.update.downloadFailed"), kind: "caution" };
     case "noUpdater":
-      return { text: "Updates are managed externally." };
+      return { text: t("about.update.external") };
     default:
       return { text: "" };
   }
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
+/** ねこに入れた Drop の数(読めなければ null) */
+function dropCount(): number | null {
+  try {
+    const d = ChromeUtils.importESModule("resource://noraneko/modules/Drops.sys.mjs");
+    return Object.keys(d.listDrops()).length;
+  } catch {
+    return null;
+  }
+}
+
+/** ことばの名前を、そのことばで(日本語、English…)。関西は x-kansai を足す */
+function langName(code: string): string {
+  try {
+    const base = code.replace(/-x-.*/, "");
+    const name = new Intl.DisplayNames([base], { type: "language" }).of(base) ?? code;
+    return code.includes("-x-kansai") ? `${name}(${t("about.kansai")})` : name;
+  } catch {
+    return code;
+  }
+}
+
+const open = (url: string) => (e: Event) => {
+  e.preventDefault();
+  if (typeof openTrustedLinkIn === "function") openTrustedLinkIn(url, "tab");
+};
+
+// ─── Component ─────────────────────────────────────────────────────────────
 
 export function AboutDialog() {
   const [distroAbout, setDistroAbout] = useState("");
@@ -243,334 +273,116 @@ export function AboutDialog() {
       setUpdateStatus({ panel: "readyToRestart" });
   };
 
-  // ── Update UI ───────────────────────────────────────────────────────────────
+  // ── 更新の段 ─────────────────────────────────────────────────────────────
 
-  const renderUpdateSection = () => {
-    if (updateStatus.panel === "idle")
-      return (
-        <button ref={actionButtonRef} onClick={checkForUpdates}>
-          Check for updates
-        </button>
+  const renderUpdate = () => {
+    const button = (label: string, onClick: () => void) => (
+      <button ref={actionButtonRef} class="nu-btn primary" onClick={onClick}>{label}</button>
+    );
+    if (updateStatus.panel === "idle") return button(t("about.update.check"), checkForUpdates);
+    if (updateStatus.panel === "available") {
+      return button(
+        updateStatus.availableVersion
+          ? t("about.update.downloadVersion", { v: updateStatus.availableVersion })
+          : t("about.update.download"),
+        downloadUpdate,
       );
-
-    if (updateStatus.panel === "available")
+    }
+    const { text, busy, kind } = updateLabel(updateStatus);
+    if (updateStatus.panel === "readyToRestart") {
       return (
-        <button ref={actionButtonRef} onClick={downloadUpdate}>
-          Download update
-          {updateStatus.availableVersion
-            ? ` (${updateStatus.availableVersion})`
-            : ""}
-        </button>
-      );
-
-    if (updateStatus.panel === "readyToRestart")
-      return (
-        <button ref={actionButtonRef} onClick={restartToUpdate}>
-          Restart to apply update
-        </button>
-      );
-
-    if (
-      updateStatus.panel === "checkFailed" ||
-      updateStatus.panel === "downloadFailed"
-    )
-      return (
-        <span
-          style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}
-        >
-          {/* role="alert" announces error messages immediately, without waiting */}
-          <span
-            role="alert"
-            style={{ color: "var(--color-red, #c0392b)", fontSize: "1rem" }}
-          >
-            {updateLabel(updateStatus).text}
-          </span>
-          <button
-            class="outline"
-            onClick={checkForUpdates}
-            style={{ width: "fit-content" }}
-          >
-            Try again
-          </button>
+        <span class="ab-update">
+          <Mark kind="ok">{text}</Mark>
+          {button(t("about.update.restart"), restartToUpdate)}
         </span>
       );
-
-    const { text, busy } = updateLabel(updateStatus);
+    }
+    if (updateStatus.panel === "checkFailed" || updateStatus.panel === "downloadFailed") {
+      return (
+        <span class="ab-update">
+          {/* role="alert" は、待たずにすぐ読み上げる */}
+          <span role="alert"><Mark kind="caution">{text}</Mark></span>
+          <button class="nu-btn" onClick={checkForUpdates}>{t("about.update.retry")}</button>
+        </span>
+      );
+    }
     if (!text) return null;
-    return (
-      <span
-        aria-busy={busy}
-        style={{ color: "var(--muted-color)", fontSize: "1rem" }}
-      >
-        {text}
-      </span>
-    );
+    return kind ? <Mark kind={kind}>{text}</Mark> : <span class="nu-desc" aria-busy={busy}>{text}</span>;
   };
 
-  // ── Render ──────────────────────────────────────────────────────────────────
-
-  const channelBadge = isNightly
-    ? "Nightly"
-    : isEsr
-      ? "Extended Support"
-      : null;
+  const channel = isNightly ? t("about.nightly") : isEsr ? t("about.esr") : undefined;
+  const drops = useMemo(dropCount, []);
+  const gecko = (() => {
+    try {
+      return Services.appinfo.platformVersion as string;
+    } catch {
+      return "";
+    }
+  })();
+  const build = (() => {
+    try {
+      return `${Services.appinfo.appBuildID} · ${Services.appinfo.OS} ${Services.appinfo.XPCOMABI}`;
+    } catch {
+      return "";
+    }
+  })();
 
   return (
-    // role="dialog" + aria-label tells screen readers what this window is
-    <main
-      role="dialog"
-      aria-label="About Noraneko"
-      style={{ height: "100%", display: "flex", flexDirection: "column" }}
-    >
-      <article
-        style={{
-          flex: 1,
-          width: "100%",
-          maxWidth: "860px",
-          margin: "0 auto",
-          padding: "2.5rem",
-          boxSizing: "border-box",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        {/* ── Top: branding + info ── */}
-        <div
-          class="grid"
-          style={{ alignItems: "center", gap: "2.5rem", flex: 1 }}
-        >
-          {/* Logo + name */}
-          <section
-            aria-label="Application branding"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              textAlign: "center",
-              gap: "1.25rem",
-              borderRight: "1px solid var(--muted-border-color)",
-            }}
-          >
-            {/*
-              alt="" because the "Noraneko" h1 already names the app.
-              aria-hidden removes the image from the accessibility tree entirely,
-              preventing screen readers from announcing a redundant "image".
-            */}
-            <img
-              src="chrome://branding/content/about-logo@2x.png"
-              width={140}
-              height={140}
-              alt=""
-              aria-hidden="true"
-              style={{ objectFit: "contain" }}
-            />
-            <div>
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: "2.4rem",
-                  fontWeight: 800,
-                  lineHeight: 1.1,
-                }}
-              >
-                Noraneko
-              </h1>
-              {channelBadge && (
-                // role="note" keeps it audible but outside the heading hierarchy
-                <p
-                  role="note"
-                  style={{
-                    margin: "0.4rem 0 0",
-                    fontSize: "1.05rem",
-                    opacity: 0.75,
-                  }}
-                >
-                  {channelBadge}
-                </p>
-              )}
-            </div>
-          </section>
-
-          {/* Version + updates */}
-          <section
-            aria-label="Version and updates"
-            style={{ display: "flex", flexDirection: "column", gap: "1.75rem" }}
-          >
-            {/* Version block */}
-            <div>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: "0.9rem",
-                  opacity: 0.6,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                }}
-              >
-                Version
-              </p>
-              {/*
-                aria-label reads as "Version 147.0.3" as one unit,
-                so screen readers don't just read the bare number.
-              */}
-              <p
-                aria-label={`Version ${version || "unknown"}`}
-                style={{
-                  margin: "0.3rem 0 0",
-                  fontSize: "1.6rem",
-                  fontWeight: 700,
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                {version || "—"}
-              </p>
+    <div>
+      <Page title="Noraneko" sub={channel}>
+        <div class="ab-tag">
+          <img src="chrome://branding/content/about-logo@2x.png" width={72} height={72} alt="" aria-hidden="true" />
+          <dl class="ab-facts">
+            <dt>{t("about.version")}</dt>
+            <dd>
+              <span class="ab-version">{version || "—"}</span>
               {releaseNotesUrl && (
-                <a
-                  href={releaseNotesUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    fontSize: "1rem",
-                    display: "inline-block",
-                    marginTop: "0.4rem",
-                  }}
-                  data-l10n-id="releaseNotes-link"
-                >
-                  What's new in this version
+                <a href={releaseNotesUrl} target="_blank" rel="noopener noreferrer" data-l10n-id="releaseNotes-link">
+                  {t("about.whatsNew")}
                 </a>
               )}
-            </div>
-
-            {/*
-              aria-live="polite" announces status changes after the user
-              finishes what they're currently doing — not mid-sentence.
-              aria-atomic="true" reads the whole message, not just the diff.
-            */}
-            <div
-              aria-live="polite"
-              aria-atomic="true"
-              style={{
-                minHeight: "3.5rem",
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              {renderUpdateSection()}
-            </div>
-
-            {/* nav landmark lets keyboard users jump directly here */}
-            <nav
-              aria-label="Support links"
-              style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap" }}
-            >
-              <a
-                href="#"
-                class="secondary"
-                style={{ fontSize: "1.05rem" }}
-                onClick={(e) => {
-                  e.preventDefault();
-                  typeof openHelpLink === "function" &&
-                    openHelpLink("firefox-help");
-                }}
-                data-l10n-id="aboutdialog-help-user"
-              >
-                Noraneko Help
-              </a>
-              <a
-                href="#"
-                class="secondary"
-                style={{ fontSize: "1.05rem" }}
-                onClick={(e) => {
-                  e.preventDefault();
-                  typeof openFeedbackPage === "function" && openFeedbackPage();
-                }}
-                data-l10n-id="aboutdialog-submit-feedback"
-              >
-                Submit Feedback
-              </a>
-            </nav>
-          </section>
+            </dd>
+            <dt>{t("about.gecko")}</dt>
+            <dd>{gecko || "—"}</dd>
+            <dt>{t("about.drops")}</dt>
+            <dd>
+              {drops === null ? "—" : drops === 0 ? t("about.dropsNone") : t("about.dropsCount", { n: drops })}
+              {" "}<a href="about:nora:drops" onClick={open("about:nora:drops")}>{t("about.toDrops")}</a>
+            </dd>
+            <dt>{t("about.language")}</dt>
+            <dd>{langName(lang)}</dd>
+          </dl>
         </div>
 
-        {/* ── Footer: legal + distro ── */}
-        <footer
-          aria-label="Legal information"
-          style={{
-            marginTop: "2.5rem",
-            paddingTop: "1.5rem",
-            borderTop: "1px solid var(--muted-border-color)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "0.75rem",
-              alignItems: "flex-start",
-            }}
-          >
-            <div style={{ fontSize: "0.95rem", opacity: 0.75 }}>
-              {distroAbout && (
-                <p style={{ margin: 0, fontWeight: 600 }}>{distroAbout}</p>
-              )}
-              {distroId && <p style={{ margin: 0 }}>{distroId}</p>}
-            </div>
-            <nav aria-label="Legal links">
-              <ul
-                style={{
-                  listStyle: "none",
-                  display: "flex",
-                  gap: "1.25rem",
-                  margin: 0,
-                  padding: 0,
-                  flexWrap: "wrap",
-                }}
-              >
-                <li>
-                  <a
-                    href="about:license"
-                    data-l10n-id="bottomLinks-license"
-                    class="secondary"
-                    style={{ fontSize: "0.95rem" }}
-                  >
-                    Licensing Information
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://www.mozilla.org/about/legal/terms/firefox/"
-                    data-l10n-id="bottom-links-terms"
-                    class="secondary"
-                    style={{ fontSize: "0.95rem" }}
-                  >
-                    Terms of Use
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://www.mozilla.org/privacy/firefox/"
-                    data-l10n-id="bottom-links-privacy"
-                    class="secondary"
-                    style={{ fontSize: "0.95rem" }}
-                  >
-                    Privacy Notice
-                  </a>
-                </li>
-              </ul>
-            </nav>
-          </div>
-          <p
-            style={{
-              margin: "1rem 0 0",
-              textAlign: "center",
-              fontSize: "0.85rem",
-              opacity: 0.6,
-            }}
-            data-l10n-id="trademarkInfo"
-          />
+        <Group title={t("about.update.title")}>
+          {/* aria-live: 様子が変わったら、いまの作業が終わってから全部を読み上げる */}
+          <div class="ab-status" aria-live="polite" aria-atomic="true">{renderUpdate()}</div>
+        </Group>
+
+        <nav class="ab-links" aria-label={t("about.links")}>
+          <a href="#" onClick={(e) => { e.preventDefault(); typeof openHelpLink === "function" && openHelpLink("firefox-help"); }}
+            data-l10n-id="aboutdialog-help-user">{t("about.help")}</a>
+          <a href="#" onClick={(e) => { e.preventDefault(); typeof openFeedbackPage === "function" && openFeedbackPage(); }}
+            data-l10n-id="aboutdialog-submit-feedback">{t("about.feedback")}</a>
+          <a href="about:nora:settings" onClick={open("about:nora:settings")}>{t("about.settings")}</a>
+        </nav>
+
+        <Group ura title={t("about.ura.title")}>
+          <Row label={t("about.ura.build")}><code class="nu-key">{build || "—"}</code></Row>
+          {distroId && <Row label={t("about.ura.distribution")}><code class="nu-key">{distroId}</code></Row>}
+          <Row label={t("about.ura.language")}><code class="nu-key">{lang}</code></Row>
+        </Group>
+
+        <footer class="ab-foot" aria-label={t("about.legal")}>
+          {distroAbout && <p class="ab-distro">{distroAbout}</p>}
+          <nav class="ab-links small">
+            <a href="about:license" data-l10n-id="bottomLinks-license">{t("about.license")}</a>
+            <a href="https://www.mozilla.org/about/legal/terms/firefox/" data-l10n-id="bottom-links-terms">{t("about.terms")}</a>
+            <a href="https://www.mozilla.org/privacy/firefox/" data-l10n-id="bottom-links-privacy">{t("about.privacy")}</a>
+          </nav>
+          <p class="ab-trademark" data-l10n-id="trademarkInfo" />
         </footer>
-      </article>
-    </main>
+      </Page>
+    </div>
   );
 }
