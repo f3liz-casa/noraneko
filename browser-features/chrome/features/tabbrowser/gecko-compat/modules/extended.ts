@@ -16,7 +16,6 @@ declare module "../TabbrowserCompat.ts" {
     _startRemoveTabs(tabs: MozTabbrowserTab[], options?: any): any;
     runBeforeUnloadForTabs(tabs: MozTabbrowserTab[]): Promise<boolean>;
     // Extended window ops
-    replaceGroupWithWindow(group: MozTabbrowserTabGroup): void;
     handleNewTabMiddleClick(node: any, event: Event): void;
     // Stubs & sponsor
     getTabPids(tab: MozTabbrowserTab): number[];
@@ -216,7 +215,10 @@ export const methods = {
     let nextElement: any;
     if (typeof elementIndex == "number") {
       index = elementIndex;
-      nextElement = this.tabContainer.ariaFocusableItems.at(elementIndex);
+      // dragAndDropElements is what 162 counts elementIndex in; older versions
+      // had one list for both.
+      const { tabContainer } = this as any;
+      nextElement = (tabContainer.dragAndDropElements ?? tabContainer.ariaFocusableItems).at(elementIndex);
     } else {
       index = tabIndex;
       nextElement = this.tabs.at(tabIndex);
@@ -247,7 +249,9 @@ export const methods = {
     const newTab = this.addWebTab("about:blank", params);
     const newBrowser = this.getBrowserForTab(newTab)!;
 
-    (aTab as any).container.finishAnimateTabMove();
+    // The drag state moved from the strip into tabDragAndDrop.
+    const container = (aTab as any).container;
+    (container.tabDragAndDrop ?? container).finishAnimateTabMove();
 
     if (!createLazyBrowser) {
       // Stop the about:blank load.

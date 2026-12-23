@@ -27,6 +27,7 @@ declare module "../TabbrowserCompat.ts" {
     adoptTabGroup(group: MozTabbrowserTabGroup, options?: any): any;
     // Multi-selection
     selectedTabs: MozTabbrowserTab[];
+    readonly selectedElements: any[];
     readonly multiSelectedTabsCount: number;
     lastMultiSelectedTab: MozTabbrowserTab | null;
     addToMultiSelectedTabs(tab: MozTabbrowserTab): void;
@@ -501,6 +502,11 @@ export const methods = {
       tabs.push(selectedTab);
     }
     return tabs.sort((a, b) => a._tPos - b._tPos);
+  },
+
+  /** The selection as drag and drop moves it: a split view counts once. */
+  get selectedElements(): any[] {
+    return [...new Set(this.selectedTabs.map((tab: any) => tab.splitview ?? tab))];
   },
 
   // upstream: get multiSelectedTabsCount@5ebd7d7ea8 FIREFOX_143_0_1_RELEASE

@@ -3,6 +3,7 @@
 // Section: addTab · removeTab/removeTabs · Tab Properties · Tab Movement
 
 import type { TabbrowserCompat } from "../TabbrowserCompat.ts";
+import { muteBrowser } from "../compat-helpers.ts";
 
 /** @augments TabbrowserCompat */
 declare module "../TabbrowserCompat.ts" {
@@ -623,7 +624,7 @@ export const methods = {
     if (!adoptedByTab && tab.hasAttribute("soundplaying")) {
       // Don't persist the muted state as this wasn't a user action.
       // This lets undo-close-tab return it to an unmuted state.
-      tab.linkedBrowser.mute(true);
+      muteBrowser(tab.linkedBrowser, true);
     }
 
     tab.closing = true;

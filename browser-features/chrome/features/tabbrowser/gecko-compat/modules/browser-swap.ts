@@ -3,7 +3,7 @@
 
 import type { TabbrowserCompat } from "../TabbrowserCompat.ts";
 import { TabProgressListener, updateUserContextUIIndicator } from "../tabbrowser-scope.ts";
-import { setTabPermanentKey } from "../compat-helpers.ts";
+import { muteBrowser, setTabPermanentKey } from "../compat-helpers.ts";
 
 /** @augments TabbrowserCompat */
 declare module "../TabbrowserCompat.ts" {
@@ -91,7 +91,7 @@ export const swapBrowserMethods = {
 
     // Expedite the removal of the icon if it was already scheduled.
     if ((otherTab as any)._soundPlayingAttrRemovalTimer) {
-      clearTimeout((otherTab as any)._soundPlayingAttrRemovalTimer);
+      (otherTab as any).documentGlobal.clearTimeout((otherTab as any)._soundPlayingAttrRemovalTimer);
       (otherTab as any)._soundPlayingAttrRemovalTimer = 0;
       (otherTab as any).removeAttribute("soundplaying");
       remoteBrowser._tabAttrModified(otherTab, ["soundplaying"]);
@@ -128,9 +128,15 @@ export const swapBrowserMethods = {
       (ourTab as any).muteReason = (otherTab as any).muteReason;
       // For non-lazy tabs, mute() must be called.
       if ((ourTab as any).linkedPanel) {
-        ourBrowser.mute();
+        muteBrowser(ourBrowser);
       }
       modifiedAttrs.push("muted");
+    }
+    for (const name of ["discarded", "discarded-skip-on-close"]) {
+      if ((otherTab as any).hasAttribute(name)) {
+        (ourTab as any).toggleAttribute(name, true);
+        modifiedAttrs.push(name);
+      }
     }
     if ((otherTab as any).hasAttribute("undiscardable")) {
       (ourTab as any).toggleAttribute("undiscardable", true);
@@ -164,7 +170,20 @@ export const swapBrowserMethods = {
       ourBrowser.isDistinctProductPageVisit = true;
     }
 
-    SitePermissions.copyTemporaryPermissions(otherBrowser, ourBrowser);
+    // Tab notes (162) follow the page to its new tab.
+    if ("hasTabNote" in otherTab) {
+      (ourTab as any).hasTabNote = (otherTab as any).hasTabNote;
+      (ourTab as any).canonicalUrl = (otherTab as any).canonicalUrl;
+    }
+
+    // Temporary permissions used to hang on the <browser>, so they are copied
+    // before the swap. 162 keys them by browserId, which travels with the page:
+    // it wants the id from before the swap, and is called after it (below).
+    const permissionsByBrowserId = SitePermissions.copyTemporaryPermissions.length >= 3;
+    const srcBrowserId = otherBrowser.browserId;
+    if (!permissionsByBrowserId) {
+      SitePermissions.copyTemporaryPermissions(otherBrowser, ourBrowser);
+    }
 
     // Add a reference to the original registeredOpenURI to the closing
     // tab so that events operating on the tab before close can reference it.
@@ -178,9 +197,11 @@ export const swapBrowserMethods = {
       // are triggered amidst the tab/browser restoration process
       // (TabHide, TabPinned, TabUnpinned, "muted" attribute changes, etc.).
       (ourTab as any).initializingTab = true;
+      (ourTab as any).initializing = true;
       delete ourBrowser._cachedCurrentURI;
       SessionStore.setTabState(ourTab, SessionStore.getTabState(otherTab));
       delete (ourTab as any).initializingTab;
+      (ourTab as any).initializing = false;
 
       // Make sure to unregister any open URIs.
       this._swapRegisteredOpenURIs(ourBrowser, otherBrowser);
@@ -200,6 +221,10 @@ export const swapBrowserMethods = {
       }
 
       this._swapBrowserDocShells(ourTab, otherBrowser, stateFlags);
+    }
+
+    if (permissionsByBrowserId) {
+      SitePermissions.copyTemporaryPermissions(srcBrowserId, otherBrowser, ourBrowser);
     }
 
     // Unregister the previously opened URI

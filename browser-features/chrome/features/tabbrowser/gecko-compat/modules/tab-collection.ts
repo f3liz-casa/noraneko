@@ -43,6 +43,7 @@ declare module "../TabbrowserCompat.ts" {
     readonly splitViews: any[];
     readonly tabsInCollapsedTabGroups: MozTabbrowserTab[];
     selectedTab: any;
+    setSelectedTab(val: any, metricsContext?: any): void;
     readonly selectedBrowser: XULBrowserElement;
     readonly selectedBrowsers: XULBrowserElement[];
     readonly activeSplitView: any;
@@ -289,6 +290,15 @@ export const methods = {
     }
     // Update the tab
     this.tabbox.selectedTab = val;
+  },
+
+  /** 162 の名前。「すべてのタブ」の一覧は、選んだタブをこれで渡してくる。 */
+  setSelectedTab(val: any, metricsContext: any = null) {
+    if (this.selectedTab === val) return;
+    this.selectedTab = val;
+    if (this.selectedTab === val) {
+      this.recordTabMetrics(this.TabMetrics.METRIC_ACTION?.ACTIVATE, metricsContext);
+    }
   },
 
   // upstream: get selectedBrowser@0338e1fbc8 FIREFOX_143_0_1_RELEASE

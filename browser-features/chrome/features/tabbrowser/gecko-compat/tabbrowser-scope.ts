@@ -5,6 +5,7 @@
 // (L39), TabProgressListener (L7971), URILoadingWrapper (L8558).
 
 import type { TabbrowserCompat } from "./TabbrowserCompat.ts";
+import { muteBrowser } from "./compat-helpers.ts";
 
 // The typelib types every interface constant as `number | undefined`.
 const WPL = Ci.nsIWebProgressListener as Required<typeof Ci.nsIWebProgressListener>;
@@ -511,7 +512,7 @@ export class TabProgressListener {
 
         // If the browser was previously muted, we should restore the muted state.
         if (this.mTab.hasAttribute("muted")) {
-          this.mTab.linkedBrowser.mute();
+          muteBrowser(this.mTab.linkedBrowser);
         }
 
         if (gBrowser.isFindBarInitialized(this.mTab)) {
