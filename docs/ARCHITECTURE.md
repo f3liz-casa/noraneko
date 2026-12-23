@@ -132,6 +132,7 @@ chrome:// code, bundled by Vite. Tabs are Firefox's own; the rest sits on top:
 - `desk` — gathers tabs by errand and sets the others aside (0014).
 - `web-apps` — opens a page as an app, on Firefox's own taskbar tabs (0016).
 - `trackpad` — inertia for the tab strip, swipe back to the opening tab (0017).
+- `demo` — plays a script with its own cursor and captions, driving the real UI. Silent until called.
 - `site-accounts` — switches accounts between containers from the urlbar (0010).
 
 Output: `chrome://noraneko/content/`.

@@ -5,6 +5,7 @@ One directory per feature. The loader (`bridge/loader-features`) finds every
 
 ```
 features/
+├── demo/           # plays a script with its own cursor and captions, driving the real UI
 ├── desk/           # gathers tabs by errand; the rest wait under "Later" (ADR 0014)
 ├── site-accounts/  # switch between containers for the current site (ADR 0010)
 ├── trackpad/       # inertia for the tab strip, swipe back to the opening tab (ADR 0017)

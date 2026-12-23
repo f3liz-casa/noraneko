@@ -31,5 +31,15 @@
   "webApps": {
     "open": "Open as App",
     "back": "Back to a tab (removes the app if this is its last window)"
+  },
+  "demo": {
+    "menu": "Watch a demo",
+    "sample": {
+      "hello": "Noraneko will show you around by itself. Press Esc to stop",
+      "tab": "Open a new tab",
+      "words": "how to make yuzu tea",
+      "menu": "The menu is at the far end",
+      "bye": "That's all. Everything opened gets put away"
+    }
   }
 }

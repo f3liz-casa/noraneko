@@ -42,6 +42,9 @@ FEATURE_TESTS = {
   "desk.js" => File.join(FEATURES, "desk/tests/headless/desk.js"),
   "web-apps.js" => File.join(FEATURES, "web-apps/tests/headless/web-apps.js"),
   "trackpad.js" => File.join(FEATURES, "trackpad/tests/headless/trackpad.js"),
+  "demo.js" => File.join(FEATURES, "demo/tests/headless/demo.js"),
+  "demo-stop.js" => File.join(FEATURES, "demo/tests/headless/demo-stop.js"),
+  "demo-sample.js" => File.join(FEATURES, "demo/tests/headless/demo-sample.js"),
   "quiet.js" => Defines.in_root("browser-features/modules/test/headless/quiet.js"),
   "newtab.js" => Defines.in_root("browser-features/pages-newtab/test/headless/newtab.js")
 }.freeze
