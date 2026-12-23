@@ -106,20 +106,17 @@ page  ←exportFunction→  content.js  ←sendQuery→  parent.sys.mjs  →  ac
   `AddonManager.maybeInstallBuiltinAddon(...)` を呼ぶ（実行時・idempotent な fallback）。
 - どちらの場合も、JSWindowActor の登録は `NoranekoStartup` が `builtins.json` の `actor` で行う
   (`NoraActors.register`)。AddonManager は about:debugging に見せるための入れ物。
-- プレフ `noraneko.webext-actors.<name>.enabled`（既定 false。dev の user.js は true）で opt-in。
-- プレフが on のとき、`BrowserGlue.sys.mts` は対応する JSActor 登録を外す（二者択一）。
+- `builtins.json` にあるものは全部入る。前は pref(`noraneko.webext-actors.<name>.enabled`)で
+  BrowserGlue の古い JSActor と二者択一にしていたが、古い JSActor は 2026-12-23 に三つとも消えた(docs/decisions/0007)。
 
 ## 動かし方・検証
 
-`noraneko.webext-actors.settings-bridge.enabled` を true にして、いつもの dev 起動。
+いつもの dev 起動(`npm run feles-build -- dev`)。
 
 1. `about:debugging` →「この Firefox」に対象拡張が built-in/特権で出る。
-2. 対象ページ（chrome://noraneko-settings、about:preferences、about:newtab）で
-   従来 JSActor と同じ挙動になる（JSActor は同 pref で自動的に外れる）。
+2. 対象ページ(about:nora:settings、about:preferences、about:newtab)で動く。
 
 ## 新しいアクターの足し方
 
-`<name>/actor.ts` を 1 つ足すだけ。`build.ts` が自動で拾う。`NoranekoStartup` も
-`BrowserGlue` の二者択一も `builtins.json` / pref 名規約で動くので、配線の追記は不要。
-（pref `noraneko.webext-actors.<name>.enabled` と JSActor 名の対応だけ、置き換える
-場合は `BrowserGlue` の `WEBEXT_REPLACED_ACTORS` に 1 行足す。）
+`<name>/actor.ts` を 1 つ足すだけ。`build.ts` が自動で拾い、`NoranekoStartup` は `builtins.json` を
+読んで入れるので、配線の追記は不要。
