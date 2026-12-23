@@ -127,6 +127,7 @@ grep -a -i "error\|JavaScript" /tmp/nora.log | grep -v GFX1     # 空である�
 | `insert-move-pin-hide.js` | tabIndex 挿入、move 五種、pin の clamp、hide/show + hiddenBy、キーボード移動、複製、browsers proxy |
 | `groups-multiselect.js` | 範囲選択/解除/全選択、`<tab-group>` 作成/移動/解体、collapsed、successor 経由の blur |
 | `mirror.js` | 鏡が追随する、`tabById`、鏡から描いた帯のクリックで本物が選ばれる |
+| `restore-and-first-tab.js` | 復元したタブ(組の中も)が `gBrowser.tabs` に全部居る、窓が最初から持つタブを引き取って閉じられる、process の替わり目の知らせ、`window.close()`。合わなければ自分で throw する |
 
 `SHOT=/tmp/x.png` を付けるとスクショも撮れる。chrome script では top-level await が使えないので `return (async () => …)()`。
 
@@ -151,12 +152,22 @@ compat の外に残っている 155 の差がひとつ: `AboutNewTabResourceMapp
 `CustomAboutPage`(`NoranekoStartup.sys.mts`)に無くて毎回 console.error が出る。
 no-op を足せば黙るが、noraneko の newtab を 155 の built-in addon の道に乗せるかは別の判断。
 
+## 162 で直したこと(2026-12-23)
+
+素の Firefox 162.0(linux x86_64)で再現させてから直した。
+
+| 起きていたこと | 理由 | 直したところ |
+|---|---|---|
+| 窓の最初のタブが閉じられない(`removeProgressListener` が NS_ERROR_ILLEGAL_VALUE) | listener と filter の控えが `static #tabFilters` / `#tabListeners`(真の private)になり、`initCompat` が引き取れていなかった | `TabbrowserCompat.ts` の `replacePrivateListeners`。外から外せる口は本家の `destroy()` だけなので、strip だけ身代わりを立てて畳ませ、うちの listener を付け直す |
+| 起動し直すと、復元したタブが `gBrowser.tabs` から抜ける。組の中のタブは並びにも居ない | 復元はタブを fragment でまとめて挿すので、`allTabs` の控えが古いまま。組は、つながる前の `<tab-group>` に入れていた | `split-view-ops.ts` の `createTabsForSessionRestore` の後半を本家の形に(`_invalidateCachedTabs`、挿す順、`TabHide`/`TabOpen`/`TabBrowserInserted`、余ったタブを閉じる) |
+| process が替わる前後の知らせ(`BeforeTabRemotenessChange` / `TabRemotenessChange`)と、ページの `window.close()` が、最初のタブでしか働かない | 本家が `#setupEventListeners` で付けた closure は外せず、本家の instance は最初のタブしか知らない | 本家の公開の名前を compat に転送する殻にした(`forwardToCompat`)。filter を触る `WillChangeBrowserRemoteness` だけは `tab-events.ts` に写して、うちが持つ |
+
 ## 手の要るところ(お願い)
 
 1. **155 との照合の残り。** `npm run upstream-diff -- --to FIREFOX_155_0_1_RELEASE` で 197 メンバーが drift(大半は `_x`→`#x` の改名ぶん)。`--diff --only name` で一つずつ見て、直したら `--stamp FIREFOX_155_0_1_RELEASE --only name`。**まだ途中のもの**: `_setupInitialBrowserAndTab`(`_defaultDropLinkHandler` と `AIWindow` の節)、`updateBrowserRemoteness`(`droppedLinkHandler` の退避)、`updateCurrentBrowser`(listener の欄名)、`createTabsForSessionRestore`。以下は 154 のときの記述(まだ有効): `--diff --only name` で一つずつ見て、直したら `--stamp FIREFOX_154_0_RELEASE --only name`。runtime を 154 に上げるときにまとめてやるのが自然。`UrlbarProviderOpenTabs` の path が 143/154 で違う(両方試す getter が `TabbrowserCompat.ts` にある)、`TabNotes` は 143 に無い。
 2. **split view** は 154 の `<tab-split-view-wrapper>` を前提にしていて、143 には要素が無く、呼び元も無い。154 で初めて動かせる。
 3. **霧の残り 14 メンバー**(`npm run upstream-diff -- --fog` で出る。`?.` と `catch (` の数を本家と比べて多いものだけ)。残した理由: `_xulEl`・`constructor`(UrlbarProviderOpenTabs の path 探し)は ours で比べる本家が無い。`_reregisterOpenTab` 系・`_insertSplitViewFooter`・`isSplitViewWrapper`・`hideSplitViewPanels`・`createTabsForSessionRestore`(arrowscrollbox の分岐)は split view/154 と一緒に見る。`replaceTabWithWindow`/`replaceTabsWithWindow`/`replaceGroupWithWindow` は **143 とも 154 とも別の古い書き方**(observer + swapBrowsersAndCloseOther)で、本家は `openDialog`/`BrowserWindowTracker.openWindow` に tab を渡すだけ。`translateTabContextMenu` は古い `translateFragment` API で、本家は `data-lazy-l10n-id` の昇格。書き直しは霧取りでなく移植の仕事。
-4. **霧を取ったら見えた、未移植・設計違い**(直していない): `handleEvent` の `GloballyAutoplayBlocked` は本家が `SitePermissions.setForPrincipal` で永続化するのに compat は属性を立てるだけ / `updateBrowserRemotenessByURL` の式が三か所違う(`!gMultiProcessBrowser` 分岐・`predictOriginAttributes` の引数・`getRemoteTypeForURI` の引数) / `tab-dedup.ts` は本家と別アルゴリズム(コンテナ無視・`lastSeenActive` で並べない) / `_adjustFocusAfterTabSwitch` の末尾(`Services.focus.setFocus`)と `pagetitlechanged` の `pending` 判定が無い / `createTabsForSessionRestore` の後半(`tab.initialize()`・`TabHide`/`TabOpen`/`TabBrowserInserted` の発火・leftover の `removeTab`)が無い / `setIcon` に `aLoadingPrincipal` が無く `iconloadingprincipal` を管理していない / `_checkIfShouldTriggerTabSelectMessage`・`_cleanupTabSwitchTelemetry` は 143 に無く 154 とも中身が違う。
+4. **霧を取ったら見えた、未移植・設計違い**(直していない): `handleEvent` の `GloballyAutoplayBlocked` は本家が `SitePermissions.setForPrincipal` で永続化するのに compat は属性を立てるだけ / `updateBrowserRemotenessByURL` の式が三か所違う(`!gMultiProcessBrowser` 分岐・`predictOriginAttributes` の引数・`getRemoteTypeForURI` の引数) / `tab-dedup.ts` は本家と別アルゴリズム(コンテナ無視・`lastSeenActive` で並べない) / `_adjustFocusAfterTabSwitch` の末尾(`Services.focus.setFocus`)と `pagetitlechanged` の `pending` 判定が無い / `createTabsForSessionRestore` は split view の復元(`splitViewDataList`)を見ていない / `setIcon` に `aLoadingPrincipal` が無く `iconloadingprincipal` を管理していない / `_checkIfShouldTriggerTabSelectMessage`・`_cleanupTabSwitchTelemetry` は 143 に無く 154 とも中身が違う。
 5. `tabbrowser-scope.ts` の `TabProgressListener` は本家をそのまま写したので、`gInitialPages`・`gReduceMotion`・`BrowserUIUtils`・`gURLBar` を `this.mTabBrowser.window` 経由で読む。window global が無い場所(別 window の browser)で使うときは注意。
 
 ## 転んだ石(踏まないで)

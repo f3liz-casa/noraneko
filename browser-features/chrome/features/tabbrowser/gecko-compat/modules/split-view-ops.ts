@@ -433,24 +433,52 @@ export const methods = {
         }
         tabsFragment.appendChild(tab);
       }
+
+      tab.initialize();
     }
 
-    // Insert all tabs at once
-    for (const [, data] of tabGroupWorkingData) {
-      if (data.node && data.containingTabsFragment.childNodes.length) {
-        data.node.appendChild(data.containingTabsFragment);
-      }
+    // Put in the top-level tabs and the (still empty) groups at once, then the
+    // grouped tabs: a <tab-group> takes tabs only once it is connected.
+    this.tabContainer.appendChild(tabsFragment);
+    for (const { node, containingTabsFragment } of tabGroupWorkingData.values()) {
+      node?.appendChild(containingTabsFragment);
     }
 
-    const container = this.tabContainer?.arrowScrollbox || this.tabContainer;
-    container?.appendChild?.(tabsFragment);
+    for (const [tab, hiddenBy] of hiddenTabs) {
+      const evt = this.window.document.createEvent("Events");
+      evt.initEvent("TabHide", true, false);
+      tab.dispatchEvent(evt);
+      if (hiddenBy) SessionStore.setCustomTabValue(tab, "hiddenBy", hiddenBy);
+    }
 
-    // Update positions
-    this._updateTabsAfterInsert();
+    // The tabs went in as one fragment, past every method that clears the
+    // strip's cached lists.
+    this.tabContainer._invalidateCachedTabs();
 
-    // Select appropriate tab
+    // We need to wait until after all tabs have been appended to the DOM
+    // to remove the old selected tab.
     if (tabToSelect) {
+      const leftoverTab = this.selectedTab;
       this.selectedTab = tabToSelect;
+      this.removeTab(leftoverTab);
+    }
+
+    if (tabs.length > 1 || !tabs[0]?.selected) {
+      this._updateTabsAfterInsert();
+      (this.window as any).TabBarVisibility.update();
+
+      for (const tab of tabs) {
+        // If tabToSelect is a tab, we didn't reuse the selected tab.
+        if (!tabToSelect && tab.selected) continue;
+        // Pinned tabs have had theirs above.
+        if (!tab.pinned) this._fireTabOpen(tab, {});
+        if (tab.linkedPanel) {
+          tab.dispatchEvent(new CustomEvent("TabBrowserInserted", {
+            bubbles: true,
+            detail: { insertedOnTabCreation: true },
+          }));
+        }
+      }
     }
 
     return tabs;
