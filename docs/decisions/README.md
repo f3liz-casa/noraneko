@@ -22,3 +22,4 @@
 | [0006](0006-kit-in-one-place.md) | drop を作る道具(kit)を noraneko の kit/ に一つ置き、registry は版で借りる | 提案 |
 | [0007](0007-builtins-on-the-drop-road.md) | 内蔵の actor を drop と同じ道具で組み、同じ道で入れる | 提案 |
 | [0008](0008-node-and-mise.md) | deno をやめて、Node と mise に揃える | 提案 |
+| [0009](0009-pages-one-look.md) | 内蔵ページを一つの見た目と言葉にそろえる | 提案 |
