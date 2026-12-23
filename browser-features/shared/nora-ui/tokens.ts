@@ -103,13 +103,22 @@ code, kbd, pre, .nu-latin { font-family: var(--mono); letter-spacing: 0; }
 
 /* レールと一枚 */
 .nu-frame { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 2rem; align-items: start; }
-.nu-rail { display: flex; flex-direction: column; gap: 0.15rem; position: sticky; top: 1.5rem; }
+.nu-rail { display: flex; flex-direction: column; gap: 0.15rem; position: sticky; top: 1.5rem;
+  max-height: calc(100vh - 3rem); overflow-y: auto; scrollbar-width: thin; }
 .nu-rail .nu-rail-sub { margin: 0 0 0.4rem 0.8rem; display: flex; flex-direction: column; gap: 0.1rem; }
 .nu-rail-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; text-align: start; background: none;
   border: 0; border-radius: var(--r-in); padding: 0.45rem 0.7rem; cursor: pointer; color: var(--ink);
   font: inherit; font-size: 0.93rem; text-decoration: none; }
 .nu-rail-item:hover { background: var(--card); text-decoration: none; }
 .nu-rail-item[aria-current] { background: var(--page); color: var(--page-ink); font-weight: var(--bold); }
+/* いまの場所は一つだけ塗る。頁(一段目)は下の節が塗られるので、字だけ */
+.nu-rail > .nu-rail-item[aria-current]:has(+ .nu-rail-sub) { background: none; color: var(--ink); }
+/* 節の中で、いま読んでいる所(三段目)。塗らずに、点と字の色で */
+.nu-rail .nu-rail-d2 { margin-block: 0.1rem 0.5rem; }
+.nu-rail-d2 .nu-rail-item { font-size: 0.82rem; line-height: 1.4; padding-block: 0.22rem; color: var(--muted); }
+.nu-rail-d2 .nu-rail-item::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; }
+.nu-rail-d2 .nu-rail-item[aria-current] { background: none; color: var(--page-ink); }
+.nu-rail-d2 .nu-rail-item[aria-current]::before { background: var(--page-ink); }
 .nu-rail-item > span:first-child { flex: 1; }
 .nu-rail-item .nu-n { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 46rem) {
@@ -117,6 +126,8 @@ code, kbd, pre, .nu-latin { font-family: var(--mono); letter-spacing: 0; }
   .nu-rail { flex-direction: row; flex-wrap: wrap; position: static; }
   .nu-rail .nu-rail-sub { flex-direction: row; flex-wrap: wrap; margin: 0; }
   .nu-rail-item { width: auto; }
+  /* 狭いと一覧は横に並ぶので、節の中のまとまり(三段目)は出さない。節の中は巻いて読む */
+  .nu-rail .nu-rail-d2 { display: none; }
 }
 
 /* まとまり: 薄い塗りと余白だけ。項目の間は、見出しと本文の間より広く */

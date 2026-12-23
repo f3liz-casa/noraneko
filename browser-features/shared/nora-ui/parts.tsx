@@ -2,7 +2,7 @@
 // 頁の部品。どの頁も同じ形で、同じ場所に同じものがある(伝わるデザインの「繰り返す」)。
 //
 //   Page        頭(題は左上、裏を見るは右上)と、中身。rail があればレールと一枚
-//   Rail        左の一覧。いまの場所は aria-current
+//   Rail        左の一覧。いまの場所は aria-current(節は "page"、節の中で読んでいる所は "location")
 //   Group       まとまり。薄い塗りと余白だけ。ura なら「裏」にだけ出る(灰色の地)
 //   Row         一行: 名前・説明・(裏で)pref の名前、右に操作
 //   Switch      on/off(role=switch)
@@ -59,19 +59,28 @@ export function Page({ title, sub, end, rail, children }: {
 export function Rail({ items }: { items: RailItem[] }) {
   return (
     <nav class="nu-rail">
-      {items.map((i) => (
-        <Fragment key={i.id}>
-          <RailLink item={i} />
-          {i.sub && i.sub.length > 0 && (
-            <div class="nu-rail-sub">{i.sub.map((s) => <RailLink key={s.id} item={s} />)}</div>
-          )}
-        </Fragment>
-      ))}
+      <RailList items={items} depth={0} />
     </nav>
   );
 }
 
-function RailLink({ item }: { item: RailItem }) {
+/** 一覧は入れ子にできる(頁 > 節 > 節の中のまとまり) */
+function RailList({ items, depth }: { items: RailItem[]; depth: number }) {
+  return (
+    <>
+      {items.map((i) => (
+        <Fragment key={i.id}>
+          <RailLink item={i} depth={depth} />
+          {i.sub && i.sub.length > 0 && (
+            <div class={`nu-rail-sub nu-rail-d${depth + 1}`}><RailList items={i.sub} depth={depth + 1} /></div>
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+function RailLink({ item, depth }: { item: RailItem; depth: number }) {
   const inner = (
     <>
       <span>{item.label}</span>
@@ -79,7 +88,8 @@ function RailLink({ item }: { item: RailItem }) {
         : item.n !== undefined ? <span class="nu-n">{item.n}</span> : null}
     </>
   );
-  const cur = item.current ? { "aria-current": "page" as const } : {};
+  // 二段目より深いものは「節の中で、いま読んでいる所」
+  const cur = item.current ? { "aria-current": depth >= 2 ? ("location" as const) : ("page" as const) } : {};
   return item.href && !item.onClick
     ? <a class="nu-rail-item" href={item.href} {...cur}>{inner}</a>
     : <button type="button" class="nu-rail-item" onClick={item.onClick} {...cur}>{inner}</button>;

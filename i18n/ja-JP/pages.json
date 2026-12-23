@@ -34,14 +34,6 @@
         "desc": "窓の下に、落としているものを並べる。"
       }
     },
-    "drops": {
-      "title": "Drops",
-      "none": "まだ何も入っていない",
-      "count": "{n} 個 入っている",
-      "desc": "棚から機能を足したり、戻したりする。",
-      "open": "Drops を開く",
-      "fell": "起動時に {n} 個 転んだ"
-    },
     "check": {
       "title": "特権の確認",
       "privileged": "特権で読めている",
@@ -103,6 +95,12 @@
     },
     "autofill": {
       "title": "パスワードと自動入力"
+    },
+    "own": {
+      "title": "noraneko のもの"
+    },
+    "group": {
+      "dataCollection": "データの収集"
     }
   },
   "drops": {
@@ -322,7 +320,7 @@
     "save": "覚える",
     "cancel": "やめる",
     "cat": "寝ているねこ",
-    "local": "このページは、この端末の中だけで動く。"
+    "local": "ここに書いたものと並べたものは、この端末の外に出ない。"
   },
   "about": {
     "title": "Noraneko について",

@@ -151,10 +151,24 @@ details.fold { margin-bottom: 0.8rem; }
   --border-radius-small: var(--r-in);
   --border-radius-medium: var(--r-in);
   --border-radius-large: var(--r-out);
+  /* 162 の新しい色(nova)は、押せる行の地に紫を使う。ページの色に寄せる */
+  --button-background-color-hover: color-mix(in srgb, var(--page-ink) 16%, transparent);
+  --button-background-color-active: color-mix(in srgb, var(--page-ink) 26%, transparent);
+  --background-color-list-item-hover: color-mix(in srgb, var(--page-ink) 16%, transparent);
+  --border-color-selected: var(--page-ink);
   color: var(--ink);
 }
 .nf input, .nf select { background: var(--paper); }
-.nf + .nf { margin-top: 1.2rem; }
+/* 節の題が、いちばん大きい字(Firefox の見出しより上) */
+.nf-title { font-size: 1.35rem; margin: 0.1rem 0 0.9rem; }
+.nf-hint { margin: -0.5rem 0 1rem; color: var(--muted); font-size: 0.9rem; }
+/* Firefox のまとまりは一つずつ一枚に。見出しは Firefox の部品が持つ */
+.nf-card { padding-top: 1.1rem; scroll-margin-top: 1.2rem; }
+.nf-card > .nf { margin: 0; }
+.nf-cardtitle { font-size: 1.1rem; margin: 0 0 0.4rem; }
+.nu-group[id] { scroll-margin-top: 1.2rem; }
+/* 中身が全部隠れたまとまりは、一枚ごと隠す(Firefox が見せない条件のとき) */
+.nf-card:has(> setting-group[data-hidden-by-setting-group]) { display: none; }
 .nf-more { display: inline-block; margin: 0.2rem 0 0.4rem; font-size: 0.88rem; }
 .nf-wait { color: var(--muted); font-size: 0.88rem; margin: 0 0 1rem; }
 .nf-list { margin: 0.2rem 0 0.6rem; padding-inline-start: 1.2rem; font-size: 0.86rem; }

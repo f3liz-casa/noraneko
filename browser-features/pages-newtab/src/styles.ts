@@ -2,8 +2,12 @@
 // 新しいタブの形。色と文字組みと部品は nora-ui(docs/decisions/0009)。ページの色は卵。
 
 export const css = `
-html, body { min-height: 100%; }
-body { transition: background 1.2s; background-size: cover; background-position: center; background-repeat: no-repeat; }
+/* 地は根(html)に。窓いっぱいに広がる。壁紙は窓に貼って、巻いても動かさない */
+html { transition: background-color 1.2s; background-size: cover; background-position: center;
+  background-repeat: no-repeat; background-attachment: fixed; }
+body { background: transparent; }
+/* 札と入力欄の地は、いまの紙から作る(光で紙が暖かくなれば、札も同じ系統に) */
+:root { --card: light-dark(color-mix(in srgb, var(--paper) 40%, #ffffff), color-mix(in srgb, var(--paper) 90%, #e3e1da)); }
 .nt { max-width: 56rem; margin: 0 auto; padding: 2.4rem 1.5rem 3rem; }
 
 .nt-head { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1.4rem; }

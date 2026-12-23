@@ -34,14 +34,6 @@
         "desc": "Lists what is downloading at the bottom of the window."
       }
     },
-    "drops": {
-      "title": "Drops",
-      "none": "Nothing added yet",
-      "count": "{n} added",
-      "desc": "Add features from the shelf, or put them back.",
-      "open": "Open Drops",
-      "fell": "{n} tripped at startup"
-    },
     "check": {
       "title": "Privilege check",
       "privileged": "Reading with privileges",
@@ -103,6 +95,12 @@
     },
     "autofill": {
       "title": "Passwords and autofill"
+    },
+    "own": {
+      "title": "noraneko's own"
+    },
+    "group": {
+      "dataCollection": "Data collection"
     }
   },
   "drops": {
@@ -322,7 +320,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "cat": "A sleeping cat",
-    "local": "This page works only on this device."
+    "local": "What you write and pin here stays on this device."
   },
   "about": {
     "title": "About Noraneko",
