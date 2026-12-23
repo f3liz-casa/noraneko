@@ -38,9 +38,15 @@ function readPrefs(): Prefs {
   };
 }
 
+/** 162 で Services.search が無くなり、SearchService.sys.mjs から読む形になった。前の版は Services.search のまま */
+function searchService(): any {
+  return (Services as any).search ??
+    ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService;
+}
+
 async function engineName(): Promise<string | null> {
   try {
-    return (await Services.search.getDefault())?.name ?? null;
+    return (await searchService().getDefault())?.name ?? null;
   } catch {
     return null;
   }
@@ -83,7 +89,7 @@ export const parent = defineParent({
   /** 既定の検索エンジンで、さがす URL を作る(Google に決め打ちしない) */
   async searchUrl(query: string): Promise<string | null> {
     try {
-      const engine = await Services.search.getDefault();
+      const engine = await searchService().getDefault();
       return engine?.getSubmission(String(query))?.uri?.spec ?? null;
     } catch (e) {
       console.error("[noraneko] newtab: search failed:", e);
