@@ -37,3 +37,14 @@
 - 二本目の道(BrowserGlue の古い JSActor)は、まず既定を新しい道に切り替える(pref の既定を on。
   false にすると古い JSActor に戻る)。手元と CI の profile も pref を書かずに、製品と同じ既定で走る。
   実機で newtab・設定・about:preferences を確かめてから、古い JSActor と pref を一つずつ消す。
+
+## そのあと
+
+- 2026-12-23: 本人が 162.0.1 で三つの画面を確かめた(noraneko #223)。古い JSActor を一つずつ消す。
+  まず NRAboutNewTab(新しいタブのデータ)。newtab の pref は残るが、off にしたときに戻る先はもう無い
+  (新しいタブのデータが止まるだけ)。三つ目を消すときに、pref の仕組みごと外す。
+- 次に NRAboutPreferences と、それが読み込んでいた bridge/startup の about-preferences.js
+  (「Nora Settings Link」の仮の行を足していたもの)。
+- 最後に NRSettings と、BrowserGlue.sys.mts(古い JSActor を登録するだけの file)と、二者択一の pref の仕組み:
+  kit の builtins.json の `pref`、NoranekoStartup の読み分け、設定ページの Actors の欄。
+  built-in は builtins.json にあるものが全部入る。drop が同じ名前を先に登録していたら、drop が優先(前と同じ)。

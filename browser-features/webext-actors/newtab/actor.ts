@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // newtab: feed privileged Activity Stream data (top sites, highlights) to the
-// noraneko new tab page. Replaces the NRAboutNewTab JSActor.
+// noraneko new tab page. It replaced the NRAboutNewTab JSActor (removed, docs/decisions/0007).
 //
 // Firefox ships about:newtab itself as a built-in WebExtension; this mirrors
 // the "deliver privileged data to the page" half. The page assets + about:
