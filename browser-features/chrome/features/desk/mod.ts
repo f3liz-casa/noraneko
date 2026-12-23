@@ -33,7 +33,7 @@ function start(): () => void {
   const dropGuard = tabs.keepWindow();
 
   // 日が変わって開いたら、見ていた用事のほかは「続き」へ。使い続けているあいだは、夜をまたいでも動かさない
-  let restoring = false;
+  let restoring = false, over = false;
   const morning = () => {
     restoring = false;
     const today = dayOf(Date.now());
@@ -75,7 +75,8 @@ function start(): () => void {
   strip.addEventListener("TabSelect", onSelect);
   gb.addTabsProgressListener(progress);
   for (const tab of gb.tabs) tabs.settle(tab);
-  morning();
+  // 二枚目からの窓は、この時点ではまだ SessionStore に数えられていない(窓の覚書を読むと投げる)。用意ができてから
+  win.delayedStartupPromise.then(() => { if (!restoring && !over) morning(); });
   const stopDrawing = effect(() => {
     void appState.value;
     shelf.draw();
@@ -83,6 +84,7 @@ function start(): () => void {
   });
 
   return () => {
+    over = true;
     stopDrawing();
     tabs.markSheets(new Map());
     window.removeEventListener("SSWindowRestoring", onRestoring);
@@ -96,9 +98,10 @@ function start(): () => void {
 }
 
 export function init(): void {
+  // どの窓へ移るときも見張る。帯の無い窓でも
+  ChromeUtils.importESModule("resource://noraneko/modules/DeskKeeper.sys.mjs" as any).keepDesks(win.gBrowser);
   // 小さな窓と、一つのアプリの窓(features/web-apps)に帯は無い
   if (!win.toolbar.visible || document.documentElement.hasAttribute("taskbartab")) return;
-  ChromeUtils.importESModule("resource://noraneko/modules/DeskKeeper.sys.mjs" as any).keepDesks();
   Services.prefs.getDefaultBranch("").setBoolPref(PREF, true);
   // 机のタブは題が読める幅まで。入りきらなければ帯が横に流れる(細くして詰め込まない)
   Services.prefs.getDefaultBranch("").setIntPref("browser.tabs.tabMinWidth", 120);

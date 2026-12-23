@@ -112,6 +112,21 @@ return (async () => {
   check("窓は残り、続きも全部ある", [window.closed, gb.tabs.filter((t) => t.hidden).length, gb.visibleTabs.length], [false, rests, 1]);
   other.close();
 
+  // 二枚目の窓でも同じに
+  const w = await ChromeUtils.importESModule("resource:///modules/BrowserWindowTracker.sys.mjs").BrowserWindowTracker.promiseOpenWindow({ openerWindow: window });
+  await w.delayedStartupPromise;
+  const label = () => w.document.getElementById("nora-desk-button")?.getAttribute("label");
+  const base = await until("二枚目のボタン", label);
+  const [x, y] = ["東", "西"].map((title) => w.gBrowser.addTab(page(title), { triggeringPrincipal: sys }));
+  const y2 = w.gBrowser.addTab(page("西の隣"), { triggeringPrincipal: sys, openerBrowser: y.linkedBrowser });
+  await until("二枚目でも、用事の紙が敷かれる", () => y.getAttribute("nora-desk-sheet") === "first" && y2.getAttribute("nora-desk-sheet") === "last");
+  w.gBrowser.selectedTab = y;
+  w.document.getElementById("nora-desk-button").doCommand();
+  (await until("二枚目の一枚", () => w.document.querySelector(".nora-desk-tidy"))).click();
+  await until("二枚目でも、枚数が出る", () => label() !== base && label().includes("2"));
+  check("二枚目でも、日を控える", [x.hidden, SessionStore.getCustomWindowValue(w, "noraneko-desk-day") !== ""], [true, true]);
+  w.close();
+
   // 切ったら全部戻る
   const total = gb.tabs.length;
   Services.prefs.setBoolPref("noraneko.desk.enabled", false);

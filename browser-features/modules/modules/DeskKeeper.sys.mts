@@ -3,18 +3,21 @@
 //
 // タブを別の窓やアプリの窓へ移すと、Firefox は元の窓に見えるタブが残るかだけを見て、無ければ窓ごと閉じる。
 // 隠れている「続き」は数えない。移す道はいくつもあるが、どれも移る先の gBrowser の
-// swapBrowsersAndCloseOther を通るので、全部の窓が共に使う class のほうに一度だけ手を入れる。
+// swapBrowsersAndCloseOther を通るので、それを持っている class のほうに一度だけ手を入れる。
+// Firefox のタブなら class は全部の窓で一つ、移植版(noraneko.tabbrowser.port)なら窓ごとに一つ。
 
 const HIDER = "noraneko-desk"; // features/desk/io/tabs.ts と同じ名前
-let installed = false;
+const kept = new WeakSet<object>();
 
-export function keepDesks(): void {
-  if (installed) return;
-  installed = true;
-  const { Tabbrowser } = ChromeUtils.importESModule("moz-src:///browser/components/tabbrowser/Tabbrowser.sys.mjs" as any) as any;
+/** その窓の gBrowser へ、よその窓からタブが移ってくるときを見張る */
+export function keepDesks(gBrowser: any): void {
+  let home = gBrowser;
+  while (home && !Object.hasOwn(home, "swapBrowsersAndCloseOther")) home = Object.getPrototypeOf(home);
+  if (!home || kept.has(home)) return;
+  kept.add(home);
   const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs" as any) as any;
-  const swap = Tabbrowser.prototype.swapBrowsersAndCloseOther;
-  Tabbrowser.prototype.swapBrowsersAndCloseOther = function (ours: any, leaving: any) {
+  const swap = home.swapBrowsersAndCloseOther;
+  home.swapBrowsersAndCloseOther = function (ours: any, leaving: any) {
     try {
       const { gBrowser, BROWSER_NEW_TAB_URL } = leaving.ownerDocument.defaultView;
       const resting = gBrowser.tabs.some((t: any) => t.hidden && SessionStore.getCustomTabValue(t, "hiddenBy") === HIDER);

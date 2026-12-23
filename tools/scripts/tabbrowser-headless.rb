@@ -45,6 +45,7 @@ FEATURE_TESTS = {
   "demo.js" => File.join(FEATURES, "demo/tests/headless/demo.js"),
   "demo-stop.js" => File.join(FEATURES, "demo/tests/headless/demo-stop.js"),
   "demo-sample.js" => File.join(FEATURES, "demo/tests/headless/demo-sample.js"),
+  "second-window.js" => Defines.in_root("browser-features/chrome/tests/headless/second-window.js"),
   "quiet.js" => Defines.in_root("browser-features/modules/test/headless/quiet.js"),
   "newtab.js" => Defines.in_root("browser-features/pages-newtab/test/headless/newtab.js")
 }.freeze
