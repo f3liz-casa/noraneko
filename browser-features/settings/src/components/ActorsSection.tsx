@@ -21,7 +21,7 @@ const ROWS: Row[] = [
   {
     key: "noraneko.webext-actors.newtab.enabled",
     label: "新しいタブのデータ",
-    desc: "よく見るサイトなど(Activity Stream)を新しいタブに渡す。",
+    desc: "よく見るサイトなど(Activity Stream)を新しいタブに渡す。古い JSActor はもう無いので、off にすると新しいタブは空になる。",
   },
 ];
 
