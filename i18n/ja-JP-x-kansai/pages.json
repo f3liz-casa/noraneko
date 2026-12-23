@@ -7,6 +7,12 @@
     "drops": {
       "none": "まだなんも入ってへん",
       "fell": "起動のときに {n} 個 こけた"
+    },
+    "more": {
+      "label": "ここに無い設定は、Firefox の設定画面に全部あるで"
+    },
+    "ff": {
+      "loading": "Firefox の設定を読んでるとこ…"
     }
   },
   "drops": {

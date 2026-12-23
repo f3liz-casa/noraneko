@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Drops の頁だけが使う形(棚、一枚の表と裏、許すときの紙)。色・文字組み・部品は nora-ui(tokens.ts)。
+// 設定と Drops の頁が使う形(Drops の棚・一枚の表と裏・許すときの紙、設定の中の Firefox の部品)。色・文字組み・部品は nora-ui(tokens.ts)。
 // 決まりは docs/decisions/0009: 一枚に 4 色、赤と緑で意味を分けない(✓ と ! と言葉)、
 // まとまりは薄い塗りと余白(枠線・罫線・影は使わない)、角丸は var(--r-out) と var(--r-in) の二つ。
 //
@@ -133,6 +133,32 @@ details.fold { margin-bottom: 0.8rem; }
 .entry.fold > summary .mark.ng { color: var(--accent-ink); }
 .entry.fold > summary .mark.ng::before { content: "! "; }
 .files.fold[open] > .filegrid, .entry.fold[open] { margin-top: 0.5rem; }
+/* Firefox の設定(<setting-group class="nf">)。部品は Firefox のもの、色と角は nora-ui の値に置き換える。
+   Firefox の色の名前(design tokens)は :root に @layer で置かれているので、ここで上書きすれば中の部品まで届く */
+.nf {
+  display: block; margin: 0.4rem 0 0.8rem;
+  --color-accent-primary: var(--page-ink);
+  --color-accent-primary-hover: color-mix(in srgb, var(--page-ink) 85%, var(--ink));
+  --color-accent-primary-active: color-mix(in srgb, var(--page-ink) 70%, var(--ink));
+  --color-accent-primary-selected: var(--page-ink);
+  --text-color: var(--ink);
+  --text-color-deemphasized: var(--muted);
+  --background-color-box: var(--card);
+  --background-color-canvas: var(--paper);
+  --border-color: var(--line);
+  --border-color-interactive: var(--line);
+  --focus-outline-color: var(--ok-ink);
+  --border-radius-small: var(--r-in);
+  --border-radius-medium: var(--r-in);
+  --border-radius-large: var(--r-out);
+  color: var(--ink);
+}
+.nf input, .nf select { background: var(--paper); }
+.nf + .nf { margin-top: 1.2rem; }
+.nf-more { display: inline-block; margin: 0.2rem 0 0.4rem; font-size: 0.88rem; }
+.nf-wait { color: var(--muted); font-size: 0.88rem; margin: 0 0 1rem; }
+.nf-list { margin: 0.2rem 0 0.6rem; padding-inline-start: 1.2rem; font-size: 0.86rem; }
+.nf-list code { font-size: 0.82rem; }
 `;
 
 /** 一度だけ <style> を head に置く(nora-ui の後ろに) */

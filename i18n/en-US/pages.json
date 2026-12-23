@@ -9,7 +9,7 @@
     "question": "How should the cat behave?",
     "readOnly": "No privileges here, so you can only look",
     "tabs": {
-      "title": "Tabs",
+      "title": "Tabs and pages",
       "insertAfterCurrent": {
         "label": "Open new tabs next to the current one",
         "desc": "Tabs opened with + or Ctrl+T go next to this tab, not at the end."
@@ -49,7 +49,7 @@
       "desc": "Reads one Firefox pref to show it works."
     },
     "newtab": {
-      "title": "New tab",
+      "title": "New tab and startup",
       "hint": "What to show and the wallpaper are set from the new tab's own button.",
       "light": {
         "label": "Veranda light",
@@ -59,6 +59,50 @@
         "label": "Napping cat",
         "desc": "A cat sleeps on the place you opened most recently."
       }
+    },
+    "look": {
+      "title": "Look and readability"
+    },
+    "search": {
+      "title": "Search"
+    },
+    "lang": {
+      "title": "Language"
+    },
+    "privacy": {
+      "title": "Privacy and safety"
+    },
+    "containers": {
+      "title": "Containers"
+    },
+    "more": {
+      "title": "Other Firefox settings",
+      "label": "Everything not here is in Firefox's own settings",
+      "desc": "Passwords, sync, updates and more. Opens in a new tab.",
+      "open": "Open Firefox settings",
+      "inFirefox": "See more of this in Firefox's settings"
+    },
+    "ff": {
+      "loading": "Reading Firefox's settings…"
+    },
+    "drift": {
+      "title": "Difference from Firefox's settings",
+      "followed": "Took the names to read from about:preferences",
+      "fallback": "Couldn't take the names from about:preferences; used the built-in list",
+      "followedDesc": "When this works, a new Firefox version brings its settings along by itself.",
+      "loaded": "Firefox settings read: {n}",
+      "loadedDesc": "The config/*.mjs modules that loaded.",
+      "failed": "Couldn't read: {n}",
+      "failedDesc": "Their groups don't show. The reason is in the Console too.",
+      "unplaced": "Firefox settings with no place: {n}",
+      "unplacedDesc": "Groups Firefox added. Add each to a section or to HIDDEN in firefox/groups.ts.",
+      "missing": "Groups not found: {n}",
+      "missingDesc": "Renamed or removed upstream. Fix firefox/groups.ts.",
+      "inProgress": "Groups held back while being redone: {n}",
+      "inProgressDesc": "Firefox marks them inProgress. They show by themselves once done."
+    },
+    "autofill": {
+      "title": "Passwords and autofill"
     }
   },
   "drops": {

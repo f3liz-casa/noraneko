@@ -23,3 +23,4 @@
 | [0007](0007-builtins-on-the-drop-road.md) | 内蔵の actor を drop と同じ道具で組み、同じ道で入れる | 提案 |
 | [0008](0008-node-and-mise.md) | deno をやめて、Node と mise に揃える | 提案 |
 | [0009](0009-pages-one-look.md) | 内蔵ページを一つの見た目と言葉にそろえる | 提案 |
+| [0010](0010-firefox-settings-read-in-place.md) | Firefox の設定は写さずに、その場で読んで noraneko の設定に載せる | 提案 |
