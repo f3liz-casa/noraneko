@@ -18,17 +18,6 @@ function localPathToResourceURI(path: string) {
 const JS_WINDOW_ACTORS: {
   [k: string]: WindowActorOptions;
 } = {
-  NRAboutPreferences: {
-    child: {
-      esModuleURI: localPathToResourceURI(
-        "../actors/NRAboutPreferencesChild.sys.mts",
-      ),
-      events: {
-        DOMContentLoaded: {},
-      },
-    },
-    matches: ["about:preferences*", "about:settings*"],
-  },
   NRSettings: {
     parent: {
       esModuleURI: localPathToResourceURI("../actors/NRSettingsParent.sys.mts"),
@@ -54,11 +43,10 @@ const JS_WINDOW_ACTORS: {
 // two don't both expose the same page API.
 // The webext-actors are ON by default (docs/decisions/0007). Setting the pref to
 // false falls back to these JSActors; they go away one by one once checked.
-// Gone so far: NRAboutNewTab (the newtab built-in has no old JSActor to fall back to;
-// its pref now only turns the new tab data off).
+// Gone so far: NRAboutNewTab and NRAboutPreferences (those built-ins have no old
+// JSActor to fall back to; their prefs now only turn them off).
 const WEBEXT_REPLACED_ACTORS: { [actorName: string]: string } = {
   NRSettings: "noraneko.webext-actors.settings-bridge.enabled",
-  NRAboutPreferences: "noraneko.webext-actors.about-preferences.enabled",
 };
 
 for (const [actorName, pref] of Object.entries(WEBEXT_REPLACED_ACTORS)) {

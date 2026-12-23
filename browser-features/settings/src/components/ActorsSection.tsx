@@ -16,7 +16,7 @@ const ROWS: Row[] = [
   {
     key: "noraneko.webext-actors.about-preferences.enabled",
     label: "about:preferences の項目",
-    desc: "about:preferences の左の一覧に Noraneko を足す。",
+    desc: "about:preferences の左の一覧に Noraneko を足す。古い JSActor はもう無いので、off にすると項目が出なくなる。",
   },
   {
     key: "noraneko.webext-actors.newtab.enabled",

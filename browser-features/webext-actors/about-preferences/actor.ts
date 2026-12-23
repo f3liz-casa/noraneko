@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // about-preferences: add a "Noraneko" entry to about:preferences and open
-// about:nora:settings. Replaces the NRAboutPreferences JSActor, which
+// about:nora:settings. It replaced the NRAboutPreferences JSActor (removed), which
 // loaded about-preferences.js as a chrome subscript.
 //
 // 162.0.1 では about:preferences にも挿し込みが効く(2026-12-23 に実機で確かめた)。
