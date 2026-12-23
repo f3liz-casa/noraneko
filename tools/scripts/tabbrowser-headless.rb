@@ -47,6 +47,8 @@ FEATURE_TESTS = {
   "demo-sample.js" => File.join(FEATURES, "demo/tests/headless/demo-sample.js"),
   "demo-desk.js" => File.join(FEATURES, "demo/tests/headless/demo-desk.js"),
   "second-window.js" => Defines.in_root("browser-features/chrome/tests/headless/second-window.js"),
+  "sidebar.js" => Defines.in_root("browser-features/modules/test/headless/sidebar.js"),
+  "sidebar-old-profile.js" => Defines.in_root("browser-features/modules/test/headless/sidebar-old-profile.js"),
   "quiet.js" => Defines.in_root("browser-features/modules/test/headless/quiet.js"),
   "newtab.js" => Defines.in_root("browser-features/pages-newtab/test/headless/newtab.js")
 }.freeze
@@ -137,6 +139,9 @@ results = tests.map do |name|
     user_pref("datareporting.policy.dataSubmissionEnabled", false);
     user_pref("noraneko.tabbrowser.port", #{!native});
   JS
+  # 試験の頭に `// pref <名前> <JSON の値>` とあれば、その値のある profile で起こす
+  own = File.readlines(src, encoding: "UTF-8").filter_map { |l| l[%r{\A// pref (\S+ .+)}, 1]&.split(" ", 2) }
+  File.write(File.join(profile, "user.js"), own.map { |k, v| "user_pref(#{k.to_json}, #{v.strip});\n" }.join, mode: "a")
 
   log = File.join(out_dir, "#{base}.browser.log")
   # 162 から --remote-allow-system-access は command line では効かず、env で渡す。古い版のために旗も残す

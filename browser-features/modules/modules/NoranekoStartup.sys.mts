@@ -43,6 +43,12 @@ export const NoranekoStartup = {
       } catch (error) {
         console.error("[noraneko-quiet] failed:", error);
       }
+      // サイドバーは、呼んだら一枚だけ(Sidebar.sys.mts)。ツールバーが組まれる前に
+      try {
+        ChromeUtils.importESModule("resource://noraneko/modules/Sidebar.sys.mjs").settleSidebar();
+      } catch (error) {
+        console.error("[noraneko-sidebar] failed:", error);
+      }
       // ウェブページを一つのアプリとして開く、Firefox の仕組み(docs/decisions/0016)。
       // アプリからの起動(-taskbar-tab)を読むより先に要る。macOS では Firefox がまだ支えていない
       if (["WINNT", "Linux"].includes(Services.appinfo.OS)) {
