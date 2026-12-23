@@ -137,7 +137,8 @@ async function playInFreshWindow(script: Script): Promise<Ending> {
     const { window: w, close } = await scene.freshWindow();
     running = () => w.noraneko.demo.stop();
     try {
-      return await w.noraneko.demo.play({ ...script, freshWindow: false });
+      if (script.tabs?.length) await scene.setOut(w, script.tabs);
+      return await w.noraneko.demo.play({ steps: script.steps });
     } finally {
       await close();
     }

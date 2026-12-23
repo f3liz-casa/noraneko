@@ -40,6 +40,19 @@
       "words": "how to make yuzu tea",
       "menu": "The menu is at the far end",
       "bye": "That's all. Everything opened gets put away"
+    },
+    "desk": {
+      "menu": "Watch how Later works",
+      "trip": "A trip to Kyoto",
+      "inn": "Places to stay",
+      "map": "Walking map",
+      "tea": "How to make yuzu tea",
+      "jar": "Glass jars",
+      "two": "Going back and forth between a trip and a jar of yuzu tea",
+      "only": "Right now, just the trip",
+      "kept": "The tea is under Later. Nothing was closed",
+      "back": "When you want it again, it's here",
+      "together": "The tabs you had open with it come back too"
     }
   }
 }

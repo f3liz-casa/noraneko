@@ -27,6 +27,13 @@ export interface Script {
   steps: Step[];
   /** 実演のためだけの窓を開いて、終わったら閉じる。いまの窓のタブを動かす台本は、これを使う */
   freshWindow?: boolean;
+  /** 幕が上がる前に並べておくタブ(freshWindow のときだけ)。from は開いた元で、先に書いたタブの番号。見ているのは最初の一枚 */
+  tabs?: StageTab[];
+}
+
+export interface StageTab {
+  title: string;
+  from?: number;
 }
 
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -53,13 +60,27 @@ const CHECK: Record<Step["do"], (s: any) => string | null> = {
   caption: (s) => (isStr(s.text) ? null : "text が無い"),
 };
 
+function tabProblem(tab: any, i: number): string | null {
+  if (!isStr(tab?.title) || !tab.title) return "title が無い";
+  return tab.from === undefined || (Number.isInteger(tab.from) && tab.from >= 0 && tab.from < i) ? null : "from は、先に書いたタブの番号";
+}
+
 /** 台本のおかしなところを全部。始める前に見るので、途中まで動いて転ぶことが少ない */
 export function problems(script: any): string[] {
   if (!Array.isArray(script?.steps) || !script.steps.length) return ["steps が無い"];
-  return script.steps.flatMap((s: any, i: number) => {
-    const problem = Object.hasOwn(CHECK, s?.do) ? CHECK[s.do as Step["do"]](s) : `知らない動き: ${s?.do}`;
-    return problem ? [`${i + 1} 番目(${s?.do}): ${problem}`] : [];
-  });
+  const { steps, tabs = [], freshWindow } = script;
+  if (!Array.isArray(tabs)) return ["tabs は並びで"];
+  return [
+    ...(tabs.length && !freshWindow ? ["tabs は freshWindow のときだけ"] : []),
+    ...tabs.flatMap((tab: any, i: number) => {
+      const problem = tabProblem(tab, i);
+      return problem ? [`tabs の ${i + 1} 番目: ${problem}`] : [];
+    }),
+    ...steps.flatMap((s: any, i: number) => {
+      const problem = Object.hasOwn(CHECK, s?.do) ? CHECK[s.do as Step["do"]](s) : `知らない動き: ${s?.do}`;
+      return problem ? [`${i + 1} 番目(${s?.do}): ${problem}`] : [];
+    }),
+  ];
 }
 
 const MODIFIERS = ["Accel", "Shift", "Alt"] as const;

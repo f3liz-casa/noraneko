@@ -37,6 +37,10 @@ test("台本のおかしなところは、始める前に全部言う", () => {
   assert.equal(problems({ steps: [{ do: "fly" }, { do: "constructor" }, { do: "move" }, { do: "wait", ms: -1 }, { do: "key", key: "Hyper+T" }, { do: "click", button: 9 }, null] }).length, 7);
   assert.equal(problems(null).length, 1);
   assert.equal(problems({ steps: [] }).length, 1);
+  const steps = [{ do: "wait", ms: 0 }];
+  assert.deepEqual(problems({ freshWindow: true, tabs: [{ title: "旅" }, { title: "宿", from: 0 }], steps }), []);
+  assert.equal(problems({ tabs: [{ title: "旅" }], steps }).length, 1);
+  assert.equal(problems({ freshWindow: true, tabs: [{ title: "" }, { title: "宿", from: 1 }, null], steps }).length, 3);
 });
 
 test("打鍵の読みかた", () => {

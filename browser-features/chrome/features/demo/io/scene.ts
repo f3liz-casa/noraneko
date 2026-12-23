@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // 舞台: 指す先をさがす、開いている popup を知る、終わったら始まる前の様子に戻す。
 
-import type { Target } from "../ops/script.ts";
+import type { StageTab, Target } from "../ops/script.ts";
 import type { Point } from "../ops/motion.ts";
 
 const win = window as any;
@@ -60,6 +60,41 @@ export function remember(): () => void {
 }
 
 const MARK = "noraneko-demo";
+
+/** 題だけの紙。頁の中身は見せるものではないので、線だけ */
+const paper = (title: string): string => {
+  const page = document.implementation.createHTMLDocument(title);
+  page.head.insertAdjacentHTML("beforeend", `<meta charset="utf-8"><meta name="color-scheme" content="light dark"><style>
+    body { max-width: 34em; margin: 12vh auto; padding: 0 2em; font: 18px/1.8 system-ui, sans-serif }
+    h1 { font-size: 1.5em; font-weight: 600 } p { height: 0.7em; border-radius: 1em; background: color-mix(in srgb, CanvasText 9%, Canvas) }
+  </style>`);
+  page.body.insertAdjacentHTML("beforeend", "<h1></h1><p></p><p></p><p></p><p style='width: 60%'></p>");
+  page.querySelector("h1")!.textContent = title;
+  return `data:text/html;charset=utf-8,${encodeURIComponent(page.documentElement.outerHTML)}`;
+};
+
+/** 実演の窓に、はじめのタブを並べる。窓に最初からあった一枚は片づける */
+export async function setOut(w: any, props: readonly StageTab[]): Promise<void> {
+  const gb = w.gBrowser;
+  const first = gb.selectedTab;
+  const tabs: any[] = [];
+  for (const { title, from } of props) {
+    tabs.push(gb.addTab(paper(title), {
+      triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+      ...(from !== undefined && { openerBrowser: tabs[from].linkedBrowser }),
+    }));
+  }
+  gb.selectedTab = tabs[0];
+  gb.removeTab(first, { animate: false, skipSessionStore: true });
+  for (let i = 0; i < 100 && tabs.some((tab, n) => tab.label !== props[n].title || tab.hasAttribute("busy")); i++) await new Promise((r) => setTimeout(r, 60));
+  // アドレスバーに data: の長い字を出さない。タブを移ると Firefox が書き直すので、そのあとにも
+  const hush = () => {
+    if (tabs.includes(gb.selectedTab)) gb.userTypedValue = "";
+    w.gURLBar.setURI();
+  };
+  gb.tabContainer.addEventListener("TabSelect", hush);
+  hush();
+}
 
 /** 実演のためだけの窓。閉じても「最近閉じたウィンドウ」に残さない */
 export async function freshWindow(): Promise<{ window: any; close(): Promise<void> }> {
