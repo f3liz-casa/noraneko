@@ -3,6 +3,7 @@
 
 import type { DropInspection } from "./privileged.ts";
 import { contactList } from "./contact.ts";
+import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
 export function sheetText(d: DropInspection): string {
   const attested = d.attestations.map((a) => `${a.who}=${a.ok ? "ok" : "NG"}`).join(", ");
@@ -11,13 +12,13 @@ export function sheetText(d: DropInspection): string {
     .map((e) =>
       [
         `# ${d.name}  ${d.uuid}  ${e.name}  ${e.id}  ${e.version}`,
-        `registry: ${d.registry.name}  判: ${attested}  連絡先: ${contact}`,
+        `registry: ${d.registry.name}  ${t("drops.copy.attest")}: ${attested}  ${t("drops.copy.contact")}: ${contact}`,
         `sha256: ${e.sha256}`,
-        `動くページ: ${e.matches.join(", ") || "(なし)"}`,
-        `権限: ${e.permissions.join(", ") || "(なし)"}`,
-        `親プロセスで呼べる関数: ${e.functions.join(", ") || "(なし)"}`,
-        ...e.sources.map((s) => `\n--- source/${s.path}(書いたもの)---\n${s.text}`),
-        ...e.files.map((f) => `\n--- ${f.path}(実際に実行される)---\n${f.text}`),
+        `${t("drops.sheet.matches")}: ${e.matches.join(", ") || t("drops.sheet.none")}`,
+        `${t("drops.sheet.permissions")}: ${e.permissions.join(", ") || t("drops.sheet.none")}`,
+        `${t("drops.sheet.functions")}: ${e.functions.join(", ") || t("drops.sheet.none")}`,
+        ...e.sources.map((s) => `\n--- source/${s.path}(${t("drops.copy.written")})---\n${s.text}`),
+        ...e.files.map((f) => `\n--- ${f.path}(${t("drops.sheet.run")})---\n${f.text}`),
       ].join("\n"),
     )
     .join("\n\n");
