@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // settings-bridge: birpc bridge between noraneko settings pages and privileged
-// pref access. Replaces the NRSettings JSActor (parent + child).
+// pref access. It replaced the NRSettings JSActor (parent + child; removed).
 
 import {
   defineContent,

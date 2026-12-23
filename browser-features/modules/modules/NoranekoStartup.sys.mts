@@ -81,8 +81,8 @@ export const NoranekoStartup = {
  * noraneko の built-in actor(webext-actors の xpi)を入れて、その JSWindowActor を登録する。
  *
  * 一覧は webext-actors の build が書く resource://noraneko-builtin/builtins.json。
- * pref(noraneko.webext-actors.<name>.enabled)で一つずつ切り替える。既定は on(docs/decisions/0007)で、
- * on のものは BrowserGlue が古い JSActor を外す(二者択一)。false にすると古い JSActor に戻る。
+ * 全部入れる。前は pref(noraneko.webext-actors.<name>.enabled)で古い JSActor と二者択一にしていたが、
+ * 古い JSActor は 2026-12-23 に三つとも消えたので、切り替えも無い(docs/decisions/0007)。
  *
  * AddonManager への install は about:debugging に見せるためと、upstream と同じ入れ物にするため
  * (flat dev では実行時、omni では injector が built_in_addons.json に足す。maybeInstallBuiltinAddon は
@@ -91,7 +91,6 @@ export const NoranekoStartup = {
 interface BuiltinActorEntry {
   id: string;
   version: string;
-  pref: string;
   res_url: string;
   actor: import("./NoraActors.sys.mjs").ActorRegistration;
 }
@@ -111,10 +110,7 @@ export async function registerBuiltinWebExtActors(): Promise<void> {
     return;
   }
 
-  const enabled = entries.filter((entry) =>
-    Services.prefs.getBoolPref(entry.pref, true),
-  );
-  if (enabled.length === 0) {
+  if (entries.length === 0) {
     return;
   }
 
@@ -123,7 +119,7 @@ export async function registerBuiltinWebExtActors(): Promise<void> {
   );
 
   const NoraActors = ChromeUtils.importESModule("resource://noraneko/modules/NoraActors.sys.mjs");
-  for (const entry of enabled) {
+  for (const entry of entries) {
     try {
       await AddonManager.maybeInstallBuiltinAddon(
         entry.id,

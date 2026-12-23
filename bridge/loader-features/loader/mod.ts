@@ -166,7 +166,6 @@ const domReady = (): Promise<void> => {
  * Called once per browser window from the chrome bundle entry.
  */
 export async function initScripts(globs: ModuleGlobs): Promise<void> {
-  ChromeUtils.importESModule("resource://noraneko/modules/BrowserGlue.sys.mjs");
   const { NoranekoConstants } = ChromeUtils.importESModule(
     "resource://noraneko/modules/NoranekoConstants.sys.mjs",
   );
