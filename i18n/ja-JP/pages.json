@@ -215,5 +215,51 @@
     "cancel": "やめる",
     "cat": "寝ているねこ",
     "local": "このページは、この端末の中だけで動く。"
+  },
+  "about": {
+    "title": "Noraneko について",
+    "nightly": "Nightly",
+    "esr": "長期サポート版",
+    "version": "版",
+    "whatsNew": "この版の新しいところ",
+    "gecko": "中の Firefox",
+    "drops": "ねこに入れたもの",
+    "dropsNone": "まだ何も入っていない",
+    "dropsCount": "{n} 個の Drop",
+    "toDrops": "Drops を開く",
+    "language": "ことば",
+    "kansai": "関西",
+    "links": "手伝いと声",
+    "help": "Noraneko のヘルプ",
+    "feedback": "声を届ける",
+    "settings": "設定を開く",
+    "legal": "決まりごと",
+    "license": "ライセンス",
+    "terms": "利用規約",
+    "privacy": "プライバシー",
+    "update": {
+      "title": "更新",
+      "check": "更新を確かめる",
+      "checking": "更新を確かめている…",
+      "checkFailed": "更新を確かめられなかった。少しあとで、もう一度。",
+      "upToDate": "いまのが、いちばん新しい",
+      "download": "更新を落とす",
+      "downloadVersion": "更新を落とす({v})",
+      "downloading": "更新を落としている… {progress}",
+      "applying": "更新を入れている…",
+      "ready": "更新の用意ができた。再起動で入る",
+      "restart": "再起動して入れる",
+      "restarting": "再起動している…",
+      "policy": "更新は組織が決めている",
+      "downloadFailed": "更新を落とせなかった。もう一度。",
+      "external": "更新は外の仕組みに任せている",
+      "retry": "もう一度"
+    },
+    "ura": {
+      "title": "作りの中身",
+      "build": "build",
+      "distribution": "配布",
+      "language": "ことばの名前"
+    }
   }
 }
