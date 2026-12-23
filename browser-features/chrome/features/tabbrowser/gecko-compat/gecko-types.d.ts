@@ -237,6 +237,8 @@ declare const MozElements: {
 declare const ShortcutUtils: any;
 declare const SitePermissions: {
   copyTemporaryPermissions(from: MozBrowser, to: MozBrowser): void;
+  /** 162 から */
+  copyTemporaryPermissions(srcBrowserId: number, from: MozBrowser, to: MozBrowser): void;
   [key: string]: any;
 };
 declare const webrtcUI: {

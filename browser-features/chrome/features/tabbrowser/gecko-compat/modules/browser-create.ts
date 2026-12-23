@@ -306,6 +306,8 @@ export const methods = {
   // upstream: _fireTabOpen@8075e2ff4c FIREFOX_143_0_1_RELEASE
   _fireTabOpen(tab: MozTabbrowserTab, eventDetail?: any) {
     delete (tab as any).initializingTab;
+    // 162 の名前。true のあいだ、拡張機能の tabs.onUpdated はこのタブの変化を捨てる。
+    (tab as any).initializing = false;
     const evt = new CustomEvent("TabOpen", {
       bubbles: true,
       detail: eventDetail || {},

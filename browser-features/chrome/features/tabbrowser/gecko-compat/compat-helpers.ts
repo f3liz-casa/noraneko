@@ -24,3 +24,12 @@ export function setTabPermanentKey(tab: any, key: unknown): void {
   }
   tab.permanentKey = key;
 }
+
+/**
+ * browser の音を止める。162 で `<browser>.mute()` は無くなり、本家は mediaController を直に呼ぶ。
+ * 無い版で呼ぶと throw して、タブを閉じる・移すが途中で止まる。
+ */
+export function muteBrowser(browser: any, transientState?: boolean): void {
+  if (typeof browser.mute === "function") browser.mute(transientState);
+  else browser.browsingContext?.mediaController?.mute();
+}

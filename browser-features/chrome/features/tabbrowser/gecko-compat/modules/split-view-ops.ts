@@ -4,6 +4,10 @@
 
 import type { TabbrowserCompat } from "../TabbrowserCompat.ts";
 
+const { BrowserWindowTracker } = ChromeUtils.importESModule(
+  "resource:///modules/BrowserWindowTracker.sys.mjs",
+) as any;
+
 /** @augments TabbrowserCompat */
 declare module "../TabbrowserCompat.ts" {
   interface TabbrowserCompat {
@@ -15,9 +19,10 @@ declare module "../TabbrowserCompat.ts" {
     showSplitViewPanels(tabs: MozTabbrowserTab[]): void;
     hideSplitViewPanels(tabs: MozTabbrowserTab[]): void;
     openSplitViewMenu(anchorElement: any): void;
-    replaceTabWithWindow(tab: MozTabbrowserTab, options?: any): any;
+    replaceTabWithWindow(tab: any, options?: any): any;
     replaceTabsWithWindow(contextTab: any, options?: any): any;
-    replaceGroupWithWindow(group: MozTabbrowserTabGroup): any;
+    replaceGroupWithWindow(group: MozTabbrowserTabGroup, options?: any): any;
+    recordTabMetrics(action: string | undefined, metricsContext: any, options?: { tabCount?: number }): void;
     ungroupSplitView(splitView: any): void;
     createTabsForSessionRestore(
       restoreTabsLazily: boolean,
@@ -180,116 +185,144 @@ export const methods = {
   },
 
   /**
-   * Tears `tab` out of the current window and moves it into a new browser window.
+   * Move a tab (or a whole group) to a new browser window. Does nothing when
+   * it is the only tab here, unless `replaceLastTab` asks for a new tab first.
    *
-   * Returns `null` when the toolbar is hidden (popup windows) or window
-   * creation fails.
+   * The new window gets the element as its first argument and adopts it by
+   * itself before its first paint (gBrowserInit.getTabToAdopt), through
+   * swapBrowsersAndCloseOther / adoptTabGroup of the gBrowser over there.
+   * The other options become window features (screenX, suppressanimation...).
    *
-   * @returns The new `Window`, or `null` on failure.
+   * Not ported: handing over the whole split view of a tab (adoptSplitView).
+   *
+   * @returns The new `Window`, or `null` when there was nothing to move.
    */
   // upstream: replaceTabWithWindow@e05472bb7d FIREFOX_143_0_1_RELEASE
-  replaceTabWithWindow(tab: MozTabbrowserTab, options: any = {}): any {
-    // Move tab to new window
-    try {
-      if ((this.window as any).toolbar?.visible === false) {
-        return null;
-      }
-
-      const winFeatures = "chrome,dialog=no,all";
-      const newWin = this.window.openDialog?.(
-        AppConstants.BROWSER_CHROME_URL,
-        "_blank",
-        winFeatures
-      );
-
-      if (!newWin) return null;
-
-      const delayedStartupPromise = new Promise(resolve => {
-        Services.obs?.addObserver?.({
-          observe(subject: any) {
-            if (subject === newWin) {
-              Services.obs?.removeObserver?.(this, "browser-delayed-startup-finished");
-              resolve(null);
-            }
-          },
-        }, "browser-delayed-startup-finished");
-      });
-
-      delayedStartupPromise.then(() => {
-        if (newWin.gBrowser) {
-          newWin.gBrowser.swapBrowsersAndCloseOther?.(
-            newWin.gBrowser.selectedTab,
-            tab
-          );
-        }
-      });
-
-      return newWin;
-    } catch (_) {
-      return null;
+  replaceTabWithWindow(
+    tab: any,
+    { replaceLastTab = false, metricsContext: _metricsContext, ...features }: any = {},
+  ): any {
+    const win = this.window as any;
+    if (this.tabs.length == 1) {
+      if (!replaceLastTab) return null;
+      this.addTrustedTab(win.BROWSER_NEW_TAB_URL);
     }
+
+    // Play the tab closing animation to give immediate feedback while
+    // waiting for the new window to appear.
+    if (!win.gReduceMotion && this.isTab(tab)) {
+      tab.style.maxWidth = ""; // ensure that fade-out transition happens
+      tab.removeAttribute("fadein");
+    }
+
+    // tell a new window to take the "dropped" tab
+    const args = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray) as any;
+    args.appendElement(tab);
+    return BrowserWindowTracker.openWindow({
+      private: PrivateBrowsingUtils.isWindowPrivate(win),
+      features: Object.entries(features).map(([key, value]) => `${key}=${value}`).join(","),
+      openerWindow: win,
+      args,
+    });
   },
 
   /**
-   * Moves all currently selected tabs (or `contextTab` if not multi-selected)
-   * into a new browser window.
+   * Move `contextTab`, or every selected tab when it is one of several, to a
+   * new window. Does nothing when no tab would be left here.
    *
-   * @returns The new `Window`, or `null` when there is nothing to move.
+   * @returns The new `Window`, or `null` when there was nothing to move.
    */
   // upstream: replaceTabsWithWindow@354f106a94 FIREFOX_143_0_1_RELEASE
   replaceTabsWithWindow(contextTab: any, options: any = {}): any {
-    // If only one tab selected or context tab not multi-selected, use single tab
-    if (this.selectedTabs.length === 1 || !this.selectedTabs.includes(contextTab)) {
+    if (this.isTabGroupLabel(contextTab)) {
       return this.replaceTabWithWindow(contextTab, options);
     }
 
-    const tabs = this.selectedTabs.filter((t: any) => t !== this.selectedTab);
-    if (tabs.length === 0) {
+    const tabs: any[] = contextTab.multiselected ? this.selectedTabs : [contextTab];
+    if (this.tabs.length == tabs.length) {
       return null;
     }
 
-    if (tabs.length === 1) {
+    // METRIC_ACTION is newer than 143; recordTabMetrics ignores an unknown action.
+    this.recordTabMetrics(this.TabMetrics.METRIC_ACTION?.DETACH, options.metricsContext, {
+      tabCount: tabs.length,
+    });
+
+    if (tabs.length == 1) {
       return this.replaceTabWithWindow(tabs[0], options);
     }
 
-    // Multiple tabs: move selected tab to new window, then move others
-    const selectedTab = this.selectedTab;
-    const win = this.replaceTabWithWindow(selectedTab, options);
-
-    if (win) {
-      const delayedStartupPromise = new Promise(resolve => {
-        Services.obs?.addObserver?.({
-          observe(subject: any) {
-            if (subject === win) {
-              Services.obs?.removeObserver?.(this, "browser-delayed-startup-finished");
-              resolve(null);
-            }
-          },
-        }, "browser-delayed-startup-finished");
-      });
-
-      delayedStartupPromise.then(() => {
-        if (win.gBrowser) {
-          for (const tab of tabs) {
-            win.gBrowser.adoptTab?.(tab);
-          }
-        }
-      });
+    // Play the closing animation for all selected tabs to give
+    // immediate feedback while waiting for the new window to appear.
+    if (!(this.window as any).gReduceMotion) {
+      for (const tab of tabs) {
+        tab.style.maxWidth = ""; // ensure that fade-out transition happens
+        tab.removeAttribute("fadein");
+      }
     }
 
+    // Create a new window and make it adopt the tabs, preserving their relative order.
+    // The initial tab of the new window will be selected, so it should adopt the
+    // selected tab of the original window, if applicable, or else the first moving tab.
+    // This avoids tab-switches in the new window, preserving tab laziness.
+    // However, to avoid multiple tab-switches in the original window, the other tabs
+    // should be adopted before the selected one.
+    const selectedTab = tabs.includes(this.selectedTab) ? this.selectedTab : tabs[0];
+    const win = this.replaceTabWithWindow(selectedTab, options);
+    win.addEventListener(
+      "before-initial-tab-adopted",
+      () => {
+        let tabIndex = 0;
+        for (const tab of tabs) {
+          if (tab !== selectedTab && !win.gBrowser.adoptTab(tab, { tabIndex })) {
+            // The adoption failed. Restore "fadein" and don't increase the index.
+            tab.setAttribute("fadein", "true");
+            continue;
+          }
+          ++tabIndex;
+        }
+        // Restore tab selection
+        const winVisibleTabs = win.gBrowser.visibleTabs;
+        win.gBrowser.addRangeToMultiSelectedTabs(winVisibleTabs[0], winVisibleTabs.at(-1));
+        win.gBrowser.lockClearMultiSelectionOnce();
+      },
+      { once: true },
+    );
     return win;
   },
 
-  /**
-   * Moves the entire tab group to a new browser window.
-   *
-   * @returns The new `Window`, or `null` if the group is empty.
-   */
+  /** Move a whole group to a new window; it keeps its id, name and color. */
   // upstream: replaceGroupWithWindow@be9b539537 FIREFOX_143_0_1_RELEASE
-  replaceGroupWithWindow(group: MozTabbrowserTabGroup): any {
-    // Move entire tab group to new window
-    if (!group?.tabs?.length) return null;
-    return this.replaceTabWithWindow(group.tabs[0]);
+  replaceGroupWithWindow(group: MozTabbrowserTabGroup, { metricsContext }: any = {}): any {
+    this.recordTabMetrics(this.TabMetrics.METRIC_ACTION?.DETACH, metricsContext, {
+      tabCount: group.tabs.length,
+    });
+    return this.replaceTabWithWindow(group);
+  },
+
+  /**
+   * Count a tab action the user took (moved to a window, dropped on another).
+   * Firefox's own drag and drop calls this too, right before it adopts tabs.
+   */
+  recordTabMetrics(
+    action: string | undefined,
+    metricsContext: any,
+    options: { tabCount?: number } = {},
+  ): void {
+    // We only report user triggered events and not decomposed events.
+    if (!action || !metricsContext?.isUserTriggered || metricsContext.isDecomposed) {
+      return;
+    }
+    const tabCount = options.tabCount ?? this.selectedTabs.length;
+    const { tab } = Glean as any;
+    tab.actions[action].add(1);
+    tab.tabCount[action].add(tabCount);
+    tab.interaction.record({
+      action,
+      source: metricsContext.telemetrySource,
+      tab_count: tabCount,
+      layout: this.tabContainer.verticalMode ? "vertical" : "horizontal",
+    });
   },
 
   /**
