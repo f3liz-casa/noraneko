@@ -10,6 +10,7 @@ separate, predictable places.
 features/
 ├── mod.ts         # Feature loader entry point
 ├── events.ts      # Cross-feature event wiring
+├── demo/          # Plays a script with its own cursor and captions, driving the real UI
 ├── site-accounts/ # Switch between containers for the current site
 └── tabbrowser/    # Core tab system (a DOP re-implementation of gBrowser)
 ```

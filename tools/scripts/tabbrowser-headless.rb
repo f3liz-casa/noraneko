@@ -35,7 +35,12 @@ TESTS = %w[listener.js marionette-select.py lazy-remoteness.js insert-move-pin-h
 
 # tabbrowser の上に乗る機能の試験。自分の中で値を確かめて、合わなければ投げる
 FEATURES = Defines.in_root("browser-features/chrome/features")
-FEATURE_TESTS = { "site-accounts.js" => File.join(FEATURES, "site-accounts/tests/headless/site-accounts.js") }.freeze
+FEATURE_TESTS = {
+  "site-accounts.js" => File.join(FEATURES, "site-accounts/tests/headless/site-accounts.js"),
+  "demo.js" => File.join(FEATURES, "demo/tests/headless/demo.js"),
+  "demo-stop.js" => File.join(FEATURES, "demo/tests/headless/demo-stop.js"),
+  "demo-sample.js" => File.join(FEATURES, "demo/tests/headless/demo-sample.js")
+}.freeze
 
 def flag(name) = ARGV.include?(name)
 def opt(name, default = nil)

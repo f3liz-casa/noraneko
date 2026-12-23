@@ -1,0 +1,23 @@
+/* 実演の層。触れないし、下の動きを何も変えない */
+.nora-demo-layer {
+  position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0;
+  overflow: clip; background: none; pointer-events: none; z-index: 2147483647;
+
+  .cursor { position: absolute; left: 0; top: 0; width: 28px; height: 28px; will-change: transform; }
+  .cursor svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35)); }
+  .cursor[pressed] svg { scale: 0.88; }
+  .ripple {
+    position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+    background: color-mix(in srgb, AccentColor 45%, transparent);
+  }
+  .words {
+    position: absolute; inset-inline: 0; bottom: 48px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font: 18px/1.6 "BIZ UDPGothic", "BIZ UDPゴシック", system-ui, sans-serif;
+  }
+  .words > div { max-width: 36em; padding: 8px 18px; border-radius: 12px; background: rgb(32 32 34 / 0.92); color: #fff; }
+  .words > div:empty { display: none; }
+  .keys { font-size: 15px; }
+}
+
+/* 本物の矢印は、実演のあいだだけ隠す */
+:root[nora-demo], :root[nora-demo] * { cursor: none !important; }
