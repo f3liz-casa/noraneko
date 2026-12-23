@@ -233,16 +233,20 @@ export function NewTab() {
     : null;
 
   const sky = skyAt(now.getHours());
+  // 光も壁紙も、頁の根(html)に置く。根の地は窓いっぱいに広がるので、中身が短くても下まで届く。
+  // 光は紙の色(--paper)そのものを替える。札や入力欄の地(--card)は紙から作るので、同じ色の系統にそろう
   useEffect(() => {
+    const root = document.documentElement;
     const b = document.body;
     if (shownBg) {
-      b.style.background = "";
-      b.style.backgroundImage = `url("${shownBg}")`;
+      root.style.removeProperty("--paper");
+      root.style.backgroundImage = `url("${shownBg}")`;
       b.classList.add("has-bg");
     } else {
-      b.style.backgroundImage = "";
+      root.style.backgroundImage = "";
       b.classList.remove("has-bg");
-      b.style.background = light ? sky.bg : "";
+      if (light) root.style.setProperty("--paper", sky.bg);
+      else root.style.removeProperty("--paper");
     }
   }, [shownBg, light, sky.bg]);
 

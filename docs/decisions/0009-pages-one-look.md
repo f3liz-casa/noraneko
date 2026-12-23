@@ -25,6 +25,8 @@
   2026-12-23 に本人が同梱を選んだ: `browser-features/shared/nora-ui/fonts/`(@fontsource/biz-udpgothic 5.3.1 の
   woff2、Regular と Bold、OFL)を `chrome://noraneko-fonts/content/` に張り、`mountUi` が読み込む。字の範囲ごとに
   分かれているので、頁が使う字の file だけが読まれる。全部で約 8.6 MB。
+  英字(U+0000〜U+024F)は BIZ UDPゴシック から取らない(同じ日に見つけた): この字の英字は日本語の em の箱に
+  収めるため下が短く、p や y の下が欠けて見える。英字だけの面は外し、ほかの面の unicode-range からも英字を抜いた。
 - 「裏を見る」は、どのページでも頭の右上の同じ場所。pref `noraneko.pages.ura` に覚え、開いている頁が揃う。
   裏では、行ごとの pref の名前と値、開発者向けのまとまり(灰色の地)が出る。
 - ページの言葉は全部 `i18n/<言葉>/pages.json` を通す。望む言葉は Gecko の requestedLocales から。
