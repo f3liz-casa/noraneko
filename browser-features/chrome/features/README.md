@@ -7,6 +7,7 @@ One directory per feature. The loader (`bridge/loader-features`) finds every
 features/
 ├── desk/           # gathers tabs by errand; the rest wait under "Later" (ADR 0014)
 ├── site-accounts/  # switch between containers for the current site (ADR 0010)
+├── web-apps/       # open a page as an app, on Firefox's taskbar tabs (ADR 0016)
 └── tabbrowser/     # state/: a read-only mirror of Firefox's tabs (ADR 0013)
 ```
 

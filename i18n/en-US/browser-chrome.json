@@ -27,5 +27,9 @@
     "tidy": "Keep only what I'm doing now",
     "close": "Close",
     "closeNamed": "Close {name}"
+  },
+  "webApps": {
+    "open": "Open as App",
+    "back": "Back to a tab (removes the app if this is its last window)"
   }
 }

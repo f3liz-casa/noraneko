@@ -40,6 +40,7 @@ FEATURE_TESTS = {
   "site-accounts.js" => File.join(FEATURES, "site-accounts/tests/headless/site-accounts.js"),
   "tab-menu-labels.js" => File.join(HEADLESS, "tab-menu-labels.js"),
   "desk.js" => File.join(FEATURES, "desk/tests/headless/desk.js"),
+  "web-apps.js" => File.join(FEATURES, "web-apps/tests/headless/web-apps.js"),
   "quiet.js" => Defines.in_root("browser-features/modules/test/headless/quiet.js"),
   "newtab.js" => Defines.in_root("browser-features/pages-newtab/test/headless/newtab.js")
 }.freeze
@@ -133,7 +134,9 @@ results = tests.map do |name|
 
   log = File.join(out_dir, "#{base}.browser.log")
   # 162 から --remote-allow-system-access は command line では効かず、env で渡す。古い版のために旗も残す
-  env = { "MOZ_HEADLESS" => "1", "MOZ_MARIONETTE" => "1", "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS" => "1" }
+  # XDG_DATA_HOME: アプリの登録(web-apps.js)が、試す人の本物のアプリ一覧に書かれないように、profile の中へ
+  env = { "MOZ_HEADLESS" => "1", "MOZ_MARIONETTE" => "1", "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS" => "1",
+          "XDG_DATA_HOME" => File.join(File.expand_path(profile), "xdg-data") }
   pid = Process.spawn(env, exe, "--profile", profile, "--remote-allow-system-access",
                       out: log, err: [:child, :out], pgroup: true)
   puts "== #{name} (pid #{pid}, marionette #{port})"

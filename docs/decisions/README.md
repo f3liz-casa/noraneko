@@ -29,3 +29,4 @@
 | [0013](0013-tabs-stay-firefoxs.md) | タブは Firefox のものを使い、noraneko は鏡だけを持つ | 決定 |
 | [0014](0014-desk-and-later.md) | 帯は机。ほかの用事は「続き」に。つながりで、ひとりでにまとまる | 提案 |
 | [0015](0015-one-way-in.md) | chrome の機能の入口は一つ。使われない土台は置かない | 提案 |
+| [0016](0016-web-apps-on-firefox.md) | PWA は Firefox の仕組みに載せて、作り直す | 提案 |

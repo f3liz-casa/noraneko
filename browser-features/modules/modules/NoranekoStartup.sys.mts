@@ -43,6 +43,11 @@ export const NoranekoStartup = {
       } catch (error) {
         console.error("[noraneko-quiet] failed:", error);
       }
+      // ウェブページを一つのアプリとして開く、Firefox の仕組み(docs/decisions/0016)。
+      // アプリからの起動(-taskbar-tab)を読むより先に要る。macOS では Firefox がまだ支えていない
+      if (["WINNT", "Linux"].includes(Services.appinfo.OS)) {
+        Services.prefs.getDefaultBranch("").setBoolPref("browser.taskbarTabs.enabled", true);
+      }
       setupNoranekoNewTab().catch(console.error);
       registerCustomAboutPages().catch(console.error);
       if (!isMainBrowser) return;
