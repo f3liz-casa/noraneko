@@ -169,6 +169,31 @@ no-op を足せば黙るが、noraneko の newtab を 155 の built-in addon の
 | カメラやマイクの印がアドレスバーに出ない。ページを移っても、タブの印が残る | 状態の置き場がタブから `<browser>` に変わった(権限パネル・webrtcUI・browser.js が読む) | `compat-helpers.ts` の `setSharingState`。同じ物を両方に置く |
 | 「すべてのタブ」の一覧で選んでも切り替わらない | 一覧は `setSelectedTab` を呼ぶ | `tab-collection.ts` に足した |
 
+## 162 とのずれの一覧(2026-12-23、まだ直していない)
+
+素の Firefox 162.0 で、置き換えを入れた窓と切った窓に同じ操作をさせて比べた(タブの右クリックの全項目、ショートカット、復元、グループ、縦のタブなど、約 150 通り)。使う人が困る順。手間は見当。
+
+| 使う人に起きること | 理由 | 手間 |
+|---|---|---|
+| 分割表示にできない。空の「タブを選ぶ」タブだけが開く。分割した窓の復元も、ただのタブに戻る | `addTabSplitView([tabs], {…})` を `(tab, otherTab)` で受けている。`createTabsForSessionRestore` が `splitViewDataList` を見ない。`adoptSplitView` が無い | 大 |
+| 拡張機能がタブを休ませると、書きかけのページも休んで中身が消える | `discardBrowser(tab, { forceDiscard, renderDiscarded, skipOnClose })` の二つ目を真偽値で受けていて、いつも「強制」になる | 小 |
+| 固定したタブも選んで Ctrl+W を押すと、固定したタブまで閉じる | `removeMultiSelectedTabs` が `excludePinnedTabs` を見ない | 小 |
+| 「最近の履歴を消去」でフォームの履歴を消すと失敗し、ページ内検索の最後の語が残る | `clearLastFindValue` が無い | 小 |
+| まとめて閉じたタブが、「閉じたタブを開く」で一枚しか戻らない | `TabClose` の `detail.inMultiselection` を付けていない | 小 |
+| 「ページを離れますか」で「とどまる」を選ぶと、もう一度きかれる | `_hasBeforeUnload` が `permitUnload()` を呼んで、確かめるだけでたずねてしまう。本家は `browser.hasBeforeUnload` を見る。162 より前からのずれ | 小 |
+| 新しいグループを作っても、名前と色を決める小窓が開かない | `addTabGroup` が `metricsContext` を見ず、`TabGroupCreateByUser` を出さない | 小 |
+| となりのタブを閉じると、休ませてあったタブが選ばれて読み込まれる | `discarded-skip-on-close` を付けず、`_findTabToBlurTo` も見ない | 小 |
+| 選んだ数枚で「重複したタブを閉じる」が、一つ目のぶんしか数えない | `getDuplicateTabsToClose` が選んだタブ全部を見ない | 小 |
+| 自動再生を止めたタブに、本家では出ない印が付く | `GloballyAutoplayBlocked` で `activemedia-blocked` を立てている | 小 |
+| 読み終わりの小さな光が出ない | `bursting` / `notselectedsinceload` を属性で付けていない | 小 |
+| Alt+数字でタブは切り替わるが、エラーが出る | `selectTabAtIndex(i, { event })` の二つ目を event で受けている | 小 |
+
+比べていないもの: マウスで引っぱって並べ替える・窓に落とす、タブの process が落ちたあとの画面、macOS と Windows。
+
+次の版で早く気づくには、この比べかた(入れた窓と切った窓に同じ操作をさせて、タブの並び・出た知らせ・エラーを突き合わせる)を試験にして、`follow-runtime` の一周に入れるのがよさそう。今回の一覧は全部これか、呼び出しの引数の突き合わせで見つかった。
+
+`upstream-diff` は 162 をそのままでは比べられない。取りに行く `content/tabbrowser.js` が、162 では `Tabbrowser.sys.mjs` に移っている(`--to` に手元の path を渡せば動く)。
+
 ## 手の要るところ(お願い)
 
 1. **155 との照合の残り。** `npm run upstream-diff -- --to FIREFOX_155_0_1_RELEASE` で 197 メンバーが drift(大半は `_x`→`#x` の改名ぶん)。`--diff --only name` で一つずつ見て、直したら `--stamp FIREFOX_155_0_1_RELEASE --only name`。**まだ途中のもの**: `_setupInitialBrowserAndTab`(`_defaultDropLinkHandler` と `AIWindow` の節)、`updateBrowserRemoteness`(`droppedLinkHandler` の退避)、`updateCurrentBrowser`(listener の欄名)、`createTabsForSessionRestore`。以下は 154 のときの記述(まだ有効): `--diff --only name` で一つずつ見て、直したら `--stamp FIREFOX_154_0_RELEASE --only name`。runtime を 154 に上げるときにまとめてやるのが自然。`UrlbarProviderOpenTabs` の path が 143/154 で違う(両方試す getter が `TabbrowserCompat.ts` にある)、`TabNotes` は 143 に無い。
