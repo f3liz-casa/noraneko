@@ -72,7 +72,7 @@ noraneko/
 │   │   ├── actors/            # JSActors (NR*Parent/Child) used by BrowserGlue
 │   │   ├── modules/           # Drops host (Drops.sys.mts + drops/), NoraActors,
 │   │   │                      # DropBus, DropLinks, BrowserGlue, NoranekoStartup,
-│   │   │                      # NoranekoConstants, Quiet, DeskKeeper, sigstore/
+│   │   │                      # NoranekoConstants, Quiet, Sidebar, DeskKeeper, sigstore/
 │   │   └── test/              # sigstore fixtures
 │   ├── settings/              # about:nora:settings (shelf, inspect, install)
 │   ├── webext-actors/         # built-in actors (newtab, settings-bridge,
@@ -215,6 +215,6 @@ remove them is [ADR 0002](./decisions/0002-drops-as-the-contract.md).
 - [DEV.md](./DEV.md) — getting a dev browser running
 - [BUILD_SYSTEM.md](./BUILD_SYSTEM.md) — build system details
 - [shared/README.md](../browser-features/shared/README.md) — shared code
-- [sidebar.md](./sidebar.md) — what the sidebar is for (a draft, nothing decided)
+- [sidebar.md](./sidebar.md) — what the sidebar is for (what we chose: 0019)
 - [decisions/](./decisions/) — architecture decision records
 - [webext-actors/README.md](../browser-features/webext-actors/README.md) — actors

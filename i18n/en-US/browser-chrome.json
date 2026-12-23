@@ -20,6 +20,7 @@
     "title": "Later",
     "count": "Later {n}",
     "tooltip": "Open something you set aside",
+    "edge": "Drag to resize. Double-click for a narrow strip",
     "today": "Today",
     "yesterday": "Yesterday",
     "daysAgo": "{n} days ago",

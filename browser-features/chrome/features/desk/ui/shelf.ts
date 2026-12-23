@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// 帯の端の「続き」と、押すと開く一枚。
+// 帯の端の「続き」と、押すと開く一枚。縦の帯では、いちばん下の一行になる。
 
 import shelfCss from "./shelf.css?inline";
 import stripCss from "./strip.css?inline";
@@ -19,6 +19,7 @@ export interface Shelf {
 }
 
 const doc = document as any;
+const win = window as any;
 
 function html(tag: string, className: string, text = ""): any {
   const el = doc.createElementNS("http://www.w3.org/1999/xhtml", tag);
@@ -33,7 +34,10 @@ function when(errand: Errand): string {
   return errand.tabs.length > 1 ? t("desk.tabsAndDay", { n: errand.tabs.length, day }) : day;
 }
 
-export function createShelf(strip: any, actions: ShelfActions): Shelf {
+/** 縦の帯(サイドバーの上の Firefox の縦のタブ)か */
+const vertical = (): boolean => !!doc.getElementById("vertical-tabs")?.contains(win.gBrowser.tabContainer);
+
+export function createShelf(actions: ShelfActions): Shelf {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(shelfCss + stripCss);
   doc.adoptedStyleSheets.push(sheet);
@@ -43,8 +47,15 @@ export function createShelf(strip: any, actions: ShelfActions): Shelf {
   button.id = "nora-desk-button";
   button.setAttribute("aria-haspopup", "dialog");
   button.setAttribute("tooltiptext", t("desk.tooltip"));
+  button.setAttribute("skipintoolbarset", "true"); // ツールバーを組み直すときに、片づけられないように
   button.hidden = true;
-  strip.after(button);
+  const place = () => {
+    const strip = win.gBrowser.tabContainer;
+    const beside = vertical() ? strip : (doc.getElementById("alltabs-button") ?? strip);
+    if (beside.nextElementSibling !== button) beside.after(button);
+  };
+  place();
+  Services.obs.addObserver(place, "tabstrip-orientation-change");
 
   const panel = doc.createXULElement("panel");
   panel.id = "nora-desk-panel";
@@ -94,7 +105,7 @@ export function createShelf(strip: any, actions: ShelfActions): Shelf {
 
   button.addEventListener("command", () => {
     fill();
-    panel.openPopup(button, "bottomright topright");
+    panel.openPopup(button, vertical() ? "bottomright bottomleft" : "bottomright topright");
   });
   panel.addEventListener("popupshown", () => {
     button.setAttribute("open", "true");
@@ -105,6 +116,7 @@ export function createShelf(strip: any, actions: ShelfActions): Shelf {
   return {
     draw,
     remove() {
+      Services.obs.removeObserver(place, "tabstrip-orientation-change");
       button.remove();
       panel.remove();
       doc.documentElement.removeAttribute("nora-desk");

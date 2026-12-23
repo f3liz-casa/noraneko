@@ -47,6 +47,7 @@ FEATURE_TESTS = {
   "demo-sample.js" => File.join(FEATURES, "demo/tests/headless/demo-sample.js"),
   "demo-desk.js" => File.join(FEATURES, "demo/tests/headless/demo-desk.js"),
   "second-window.js" => Defines.in_root("browser-features/chrome/tests/headless/second-window.js"),
+  "vertical-strip.js" => File.join(FEATURES, "desk/tests/headless/vertical-strip.js"),
   "sidebar.js" => Defines.in_root("browser-features/modules/test/headless/sidebar.js"),
   "sidebar-old-profile.js" => Defines.in_root("browser-features/modules/test/headless/sidebar-old-profile.js"),
   "quiet.js" => Defines.in_root("browser-features/modules/test/headless/quiet.js"),

@@ -12,7 +12,22 @@
   > .toolbarbutton-text { display: flex !important; padding: 0 !important; background: none !important; }
 
   &:hover, &[open] { background-color: color-mix(in srgb, currentColor 12%, transparent); }
+
+  /* 縦の帯では、タブと同じ幅の一行。細くしたときは「続き」の字だけが収まる */
+  #vertical-tabs > & {
+    align-self: stretch;
+    margin: 2px var(--tab-margin-inline-inner) 4px;
+    padding: 0 calc(var(--tab-padding-inline-vertical) - 1px);
+    min-height: 30px;
+    justify-content: start;
+  }
+  #tabbrowser-tabs:not([expanded]) + & {
+    margin-inline: 4px;
+    padding-inline: 0;
+    > .toolbarbutton-text { flex: 1; justify-content: center; text-align: center; font-size: 11px; }
+  }
 }
+#vertical-tabs[visible] { flex-direction: column; }
 
 /* 中のタブがみんな「続き」に居るグループは、札も出さない(Firefox は札だけ残す) */
 :root[nora-desk] tab-group:not(:has(.tabbrowser-tab:not([hidden]))) { display: none; }

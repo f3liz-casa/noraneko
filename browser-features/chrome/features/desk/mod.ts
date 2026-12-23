@@ -14,6 +14,7 @@ import { appState } from "../tabbrowser/state/store.ts";
 import { dayOf, errandsOf, joinBySite, resting, sheets, tidyable } from "./ops/errands.ts";
 import * as tabs from "./io/tabs.ts";
 import { createShelf } from "./ui/shelf.ts";
+import { easyEdge } from "./ui/edge.ts";
 
 const PREF = "noraneko.desk.enabled";
 const win = window as any;
@@ -21,7 +22,7 @@ const win = window as any;
 function start(): () => void {
   const gb = win.gBrowser;
   const look = () => errandsOf(tabs.read());
-  const shelf = createShelf(document.getElementById("alltabs-button") ?? gb.tabContainer, {
+  const shelf = createShelf({
     look: () => {
       const errands = look();
       return { resting: resting(errands), tidyable: tidyable(errands) };
@@ -31,6 +32,7 @@ function start(): () => void {
     tidy: (errands) => tabs.rest(errands),
   });
   const dropGuard = tabs.keepWindow();
+  const dropEdge = easyEdge();
 
   // 日が変わって開いたら、見ていた用事のほかは「続き」へ。使い続けているあいだは、夜をまたいでも動かさない
   let restoring = false, over = false;
@@ -98,6 +100,7 @@ function start(): () => void {
     strip.removeEventListener("TabSelect", onSelect);
     gb.removeTabsProgressListener(progress);
     dropGuard();
+    dropEdge();
     shelf.remove();
   };
 }
