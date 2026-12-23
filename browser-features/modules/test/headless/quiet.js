@@ -21,6 +21,19 @@ return (async () => {
   await ASRouter.loadMessagesFromAllProviders();
   const messages = ASRouter.state.messages.length;
   if (messages) throw new Error(`声かけが ${messages} 件読まれている`);
+  // メニューを開いても、ログインのお願いが無い
+  const menu = document.getElementById("PanelUI-menu-button");
+  menu.click();
+  const promo = await new Promise((resolve) => {
+    let n = 0;
+    const id = setInterval(() => {
+      const link = document.getElementById("appMenu-fxa-sign-in-promo-link");
+      if ((link && document.getElementById("appMenu-popup")?.state === "open") || ++n > 80) (clearInterval(id), resolve(link));
+    }, 100);
+  });
+  if (!promo) throw new Error("メニューを見られなかった(帯の名前が変わったかもしれない)");
+  if (promo.checkVisibility()) throw new Error("メニューに、ログインのお願いが出ている");
+  document.getElementById("appMenu-popup").hidePopup();
   const account = document.getElementById("fxa-toolbar-menu-button");
   return JSON.stringify({ gone, messages, accountShown: !!account && account.getBoundingClientRect().width > 0 });
 })();

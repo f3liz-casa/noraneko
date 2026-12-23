@@ -10,7 +10,8 @@
 //
 // なぜ: docs/decisions/0012
 
-export type QuietPref = { pref: string; value: boolean; why: string };
+/** unlisted: Firefox の既定値の表(firefox.js)に載っていない pref。無くても置く */
+export type QuietPref = { pref: string; value: boolean; why: string; unlisted?: true };
 
 export const QUIET: readonly QuietPref[] = [
   // 吹き出し・帯・点
@@ -19,6 +20,9 @@ export const QUIET: readonly QuietPref[] = [
   { pref: "messaging-system.askForFeedback", value: false, why: "感想のお願い" },
   { pref: "browser.aboutwelcome.enabled", value: false, why: "最初の案内の頁" },
   { pref: "browser.uitour.enabled", value: false, why: "サイトがブラウザの部品を指して案内する仕組み" },
+  { pref: "browser.urlbar.suggest.trending", value: false, why: "アドレスバーを押しただけで出る、いま話題の検索" },
+  { pref: "sidebar.verticalTabs.dragToPinPromo.dismissed", value: true, why: "縦のタブの上の、固定のしかたの札" },
+  { pref: "browser.tabs.firefox-view.importHistory.dismissed", value: true, why: "履歴の一枚の、ほかのブラウザから取り込むお願い", unlisted: true },
   // ほかの製品
   { pref: "browser.preferences.moreFromMozilla", value: false, why: "設定の中の製品紹介" },
   { pref: "browser.vpn_promo.enabled", value: false, why: "VPN の紹介" },
@@ -26,6 +30,7 @@ export const QUIET: readonly QuietPref[] = [
   { pref: "browser.promo.pin.enabled", value: false, why: "タスクバーに置くお願い" },
   { pref: "browser.promo.relay.enabled", value: false, why: "Relay の紹介" },
   { pref: "identity.fxaccounts.toolbar.pxiToolbarEnabled", value: false, why: "アカウントの板の中の製品紹介" },
+  { pref: "identity.fxaccounts.toolbar.appMenuSignInPromo.dismissed", value: true, why: "メニューの上の、ログインのお願い", unlisted: true },
   // 使っている人にだけ出す(Firefox がもともと持っている切り替え)
   { pref: "browser.ml.chat.menu", value: false, why: "AI の行。提供元を選んだ人には出る" },
   { pref: "identity.fxaccounts.toolbar.defaultVisible", value: false, why: "アカウントの印。サインインした人には出る" },
@@ -51,8 +56,8 @@ export function closedProvider(json: string): string | null {
 export function applyQuiet(): string[] {
   const defaults = Services.prefs.getDefaultBranch("");
   const gone: string[] = [];
-  for (const { pref, value } of QUIET) {
-    if (defaults.getPrefType(pref) === Ci.nsIPrefBranch.PREF_BOOL) defaults.setBoolPref(pref, value);
+  for (const { pref, value, unlisted } of QUIET) {
+    if (unlisted || defaults.getPrefType(pref) === Ci.nsIPrefBranch.PREF_BOOL) defaults.setBoolPref(pref, value);
     else gone.push(pref);
   }
   for (const name of QUIET_PROVIDERS) {
