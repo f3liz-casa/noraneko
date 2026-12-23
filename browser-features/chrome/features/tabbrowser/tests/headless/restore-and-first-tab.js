@@ -25,7 +25,7 @@ return (async () => {
   const first = gb.tabs[0];
 
   // 最初のタブの listener は一つだけで、うちのもの
-  check("最初のタブの listener を引き取っている", gb._tabListeners.get(first)?.mTabBrowser === gb, true);
+  if (gb._tabListeners) check("最初のタブの listener を引き取っている", gb._tabListeners.get(first)?.mTabBrowser === gb, true);
   const seen = [];
   const listener = { onLocationChange: (browser, progress, _req, uri) => progress.isTopLevel && browser === first.linkedBrowser && seen.push(uri.spec) };
   gb.addTabsProgressListener(listener);
@@ -70,7 +70,7 @@ return (async () => {
   }), false);
   await until("復元したタブが並ぶ", () => inStrip() > before);
   check("復元の直後に、並びと一覧が同じ数", [gb.tabs.length, inStrip()], [before + 4, before + 4]);
-  check("場所の番号も続いている", gb.tabs.map((t) => t._tPos), gb.tabs.map((_, i) => i));
+  check("場所の番号も続いている", gb.tabs.map((t) => t._tPos ?? t._index), gb.tabs.map((_, i) => i));
   check("組の中身も居る", gb.tabs.filter((t) => t.group?.id === "g1").length, 2);
 
   // 選ばれるタブが、いまのタブと違うコンテナーのとき。使い回せないので、新しいタブに替えて、前のものは閉じる

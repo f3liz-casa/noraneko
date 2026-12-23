@@ -1,10 +1,11 @@
 return (async () => {
   const gb = window.gBrowser;
+  const port = gb._tabListeners ? gb : null; // 写しのときだけ、内側の控えも見る
   const out = {};
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const sys = Services.scriptSecurityManager.getSystemPrincipal();
   const order = () => gb.tabs.map(t => t.label);
-  const tPos = () => gb.tabs.map(t => t._tPos);
+  const tPos = () => gb.tabs.map(t => t._tPos ?? t._index);
   const events = [];
   for (const n of ["TabMove", "TabPinned", "TabUnpinned", "TabHide", "TabShow", "TabOpen"]) gb.tabContainer.addEventListener(n, e => events.push(n + ":" + e.target.label));
 
@@ -56,7 +57,7 @@ return (async () => {
   // duplicate via SessionStore
   const d = gb.duplicateTab(a, true);
   await sleep(800);
-  out.dup = { label: d?.label, after: order(), isTab: gb.isTab(d), listener: gb._tabListeners.get(d)?.mTabBrowser === gb };
+  out.dup = { label: d?.label, after: order(), isTab: (gb.isTab ?? gb.constructor.isTab)(d), listener: port && port._tabListeners.get(d)?.mTabBrowser === gb };
 
   // browsers proxy + lookups
   out.proxy = { len: gb.browsers.length, b0: gb.browsers[0] === gb.tabs[0].linkedBrowser, atIdx: gb.getBrowserAtIndex(1) === gb.tabs[1].linkedBrowser, forTab: gb.getBrowserForTab(a) === a.linkedBrowser };
@@ -64,6 +65,6 @@ return (async () => {
   out.events = events;
   for (const t of [a, b, c, d]) if (t) gb.removeTab(t);
   await sleep(300);
-  out.cleanup = { tabs: gb.tabs.length, anim: gb.tabAnimationsInProgress, listeners: gb._tabListeners.size };
+  out.cleanup = { tabs: gb.tabs.length, anim: gb.tabAnimationsInProgress, listeners: port?._tabListeners.size };
   return JSON.stringify(out, null, 1);
 })();

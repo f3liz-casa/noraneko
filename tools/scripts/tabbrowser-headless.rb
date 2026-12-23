@@ -7,6 +7,7 @@
 #   npm run feles-build -- prepare stage          # 先に、建てて omni を結ぶ
 #   npm run test:tabbrowser                    # = ruby tools/scripts/tabbrowser-headless.rb
 #   npm run test:tabbrowser -- --only listener.js
+#   npm run test:tabbrowser -- --port             # 前の写し(gecko-compat)で(docs/decisions/0013)
 #   npm run test:tabbrowser -- --record           # 出た値を tests/headless/expect/ に控える
 #
 # 一つの試験ごとに、まっさらな profile で起こし直す(前の試験のタブが残ると数が合わない)。
@@ -35,7 +36,12 @@ TESTS = %w[listener.js marionette-select.py lazy-remoteness.js insert-move-pin-h
 
 # tabbrowser の上に乗る機能の試験。自分の中で値を確かめて、合わなければ投げる
 FEATURES = Defines.in_root("browser-features/chrome/features")
-FEATURE_TESTS = { "site-accounts.js" => File.join(FEATURES, "site-accounts/tests/headless/site-accounts.js") }.freeze
+FEATURE_TESTS = {
+  "site-accounts.js" => File.join(FEATURES, "site-accounts/tests/headless/site-accounts.js"),
+  "tab-menu-labels.js" => File.join(HEADLESS, "tab-menu-labels.js")
+}.freeze
+# 写し(gecko-compat)の中身を見る試験。--port のときだけ回す
+PORT_ONLY = %w[listener.js].freeze
 
 def flag(name) = ARGV.include?(name)
 def opt(name, default = nil)
@@ -47,7 +53,9 @@ out_dir = File.expand_path(opt("--out", Defines.in_root("_dist", "headless")))
 only = opt("--only")
 record = flag("--record")
 settle = Integer(ENV.fetch("HEADLESS_SETTLE", "5"))
+native = !flag("--port")
 tests = only ? [only] : TESTS + FEATURE_TESTS.keys
+tests -= PORT_ONLY if native
 exe = Defines::BIN_PATH_EXE
 
 abort "browser が無い: #{exe}\n先に `npm run feles-build -- prepare stage`" unless File.exist?(exe)
@@ -117,6 +125,7 @@ results = tests.map do |name|
     user_pref("browser.shell.checkDefaultBrowser", false);
     user_pref("browser.aboutwelcome.enabled", false);
     user_pref("datareporting.policy.dataSubmissionEnabled", false);
+    user_pref("noraneko.tabbrowser.port", #{!native});
   JS
 
   log = File.join(out_dir, "#{base}.browser.log")

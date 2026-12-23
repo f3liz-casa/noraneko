@@ -37,13 +37,17 @@ import { h } from "#libs/preact-xul/index.ts";
 // Object.defineProperty, replacing the API layer while keeping the existing
 // DOM structure in place.
 // ============================================================================
+const PREF_PORT = "noraneko.tabbrowser.port";
+
 export function initBeforeSessionStoreInit() {
   // Skip if the before-tabbrowser category hook already installed our compat.
   if ((window as any).__noranekoTabbrowserInstalled) return;
   console.debug(
     `[noraneko/tabbrowser] install: readyState=${document.readyState} tabs=${!!document.getElementById("tabbrowser-tabs")} gBrowser=${(window as any).gBrowser?.constructor?.name}`,
   );
-  _initCompat(window as any);
+  // 既定は Firefox のタブのまま。鏡(state/)はその上で動く。true にすると、前の写し(gecko-compat)に戻る。
+  // なぜ: docs/decisions/0013
+  if (Services.prefs.getBoolPref(PREF_PORT, false)) _initCompat(window as any);
   (window as any).__noranekoTabbrowserInstalled = true;
   attachMirror((window as any).gBrowser);
   // A hand on the mirror for tests and for anything living outside the bundle.

@@ -1,5 +1,6 @@
 return (async () => {
   const gb = window.gBrowser;
+  const port = gb._tabListeners ? gb : null; // 写しのときだけ、内側の控えも見る
   const out = {};
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const sys = Services.scriptSecurityManager.getSystemPrincipal();
@@ -32,8 +33,8 @@ return (async () => {
   // ---- group
   const group = gb.addTabGroup([a, b], { label: "grp", color: "blue", isUserTriggered: true });
   await sleep(200);
-  out.group = { isGroup: gb.isTabGroup(group), id: group?.id, label: group?.label, tabs: group?.tabs.map(t => t.label), aGroup: a.group === group, inStrip: group?.parentNode === gb.tabContainer, tabGroups: gb.tabGroups.length, byId: gb.getTabGroupById(group?.id) === group, order: order() };
-  gb.moveTabToGroup(c, group);
+  out.group = { isGroup: (gb.isTabGroup ?? gb.constructor.isTabGroup)(group), id: group?.id, label: group?.label, tabs: group?.tabs.map(t => t.label), aGroup: a.group === group, inStrip: group?.parentNode === gb.tabContainer, tabGroups: gb.tabGroups.length, byId: gb.getTabGroupById(group?.id) === group, order: order() };
+  (gb.moveTabToGroup ?? gb.moveTabToExistingGroup).call(gb, c, group);
   await sleep(100);
   out.moveCIn = { tabs: group.tabs.map(t => t.label), cGroup: c.group === group };
   gb.ungroupTab(c);
@@ -63,6 +64,6 @@ return (async () => {
   out.afterRemoveGroup = { order: order(), groups: gb.tabGroups.length, groupConnected: group.isConnected };
 
   out.events = [...new Set(events)];
-  out.cleanup = { tabs: gb.tabs.length, anim: gb.tabAnimationsInProgress, listeners: gb._tabListeners.size, msCount: gb.multiSelectedTabsCount };
+  out.cleanup = { tabs: gb.tabs.length, anim: gb.tabAnimationsInProgress, listeners: port?._tabListeners.size, msCount: gb.multiSelectedTabsCount };
   return JSON.stringify(out, null, 1);
 })();
