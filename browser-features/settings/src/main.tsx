@@ -21,7 +21,5 @@ if (root) {
   applyLang();
   mountStyles();
   render(drops ? <Drops /> : <Settings />, root);
-  // about:nora:settings#newtab のように節の名前で来たら、そこへ(新しいタブの歯車から来る)
-  const at = location.hash.slice(1);
-  if (!drops && /^[a-z]+$/.test(at)) document.getElementById(at)?.scrollIntoView({ block: "start" });
+  // about:nora:settings#newtab のように節の名前で来たら、その節だけを出す(Settings.tsx が # を読む)
 }

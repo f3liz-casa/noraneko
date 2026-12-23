@@ -36,8 +36,13 @@
 - Firefox の部品の色と角は、Firefox の色の名前(design tokens)を nora-ui の値に置き換えて合わせる(styles.ts の `.nf`)。
   頁全体の css(common.css)は読まない。
 - 設定の並びを、使う人がよく触る順に組み直す: 見た目と読みやすさ / タブとページ / 新しいタブと起動 / さがす /
-  ダウンロード / ことば / プライバシーと安全 / パスワードと自動入力 / コンテナ / Drops / ほかの Firefox の設定。
+  ダウンロード / ことば / プライバシーと安全 / パスワードと自動入力 / コンテナ / ほかの Firefox の設定。
   一つの節に noraneko 自身の pref(頭)と Firefox の設定(後ろ)が並ぶ。節の終わりに about:preferences の続きへの入口。
+- 一度に見せるのは一つの節だけ(`about:nora:settings#look` のように # が節)。2026-12-23 に本人が、全部が一枚に
+  並ぶと分かりにくい、巻いたときにどこにいるか分からない、と言った。節の中はまとまりごとに一枚。
+  レールは いまの節を塗り、その下に節の中のまとまりを並べて、読んでいる所に点を打つ(`nora-ui/spy.ts`)。
+  Drops はレールの一段目の別の頁なので、設定の節からは外した(古い `#drops` は about:nora:drops へ送る)。
+  裏(Firefox の設定との差、特権の確認)は、裏を見ているときだけレールに出る節。
 - Mozilla の宣伝・アカウントと同期・更新(noraneko は About が持つ)・作り直し中の画面にだけ出る札は置かない。
 - 作り直し中(`inProgress`)の group は、Firefox と同じく `browser.settings-redesign.enabled` が切れているあいだ出さない。
 

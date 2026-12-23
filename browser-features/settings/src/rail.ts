@@ -1,25 +1,50 @@
 // SPDX-License-Identifier: MPL-2.0
-// 設定と Drops は同じ束から出る二つの頁。レールも一つにして、どちらからでも行き来できる
+// 設定と Drops は同じ束から出る二つの頁。レールも一つにして、どちらからでも行き来できる。
+//
+//   一段目  設定 / Drops(頁)
+//   二段目  設定の節(いまの節を塗る)。押すと URL の # が変わり、その節だけが出る
+//   三段目  いまの節の中のまとまり。読んでいる所に点。押すとそこへ巻く
 
 import type { RailItem } from "@nora/shared/nora-ui/parts.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 import { SECTIONS } from "./firefox/groups.ts";
 
-const jump = (id: string) => () => document.getElementById(id)?.scrollIntoView({ block: "start" });
+export interface Spot {
+  id: string;
+  label: string;
+}
 
-export function railFor(page: "settings" | "drops", dropsSub: RailItem[] = []): RailItem[] {
+const go = (id: string) => () => {
+  if (location.protocol === "about:" && !location.href.includes("nora:settings")) location.href = `about:nora:settings#${id}`;
+  else location.hash = id;
+};
+const jump = (id: string) => () =>
+  document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" });
+
+export function railFor(
+  page: "settings" | "drops",
+  dropsSub: RailItem[] = [],
+  at?: { page: string; ura: boolean; spots: Spot[]; here?: string },
+): RailItem[] {
+  const ids = [...SECTIONS.map((s) => s.id), "more", ...(at?.ura ? ["dev"] : [])];
+  const label = (id: string) => (id === "dev" ? t("ura.label") : t(`settings.${id}.title`));
   return [
     {
       id: "settings",
       label: t("settings.title"),
       href: "about:nora:settings",
       current: page === "settings",
-      sub: page === "settings"
-        ? [
-          ...SECTIONS.map((s) => ({ id: s.id, label: t(`settings.${s.id}.title`), onClick: jump(s.id) })),
-          { id: "drops-sum", label: t("settings.drops.title"), onClick: jump("drops") },
-          { id: "more", label: t("settings.more.title"), onClick: jump("more") },
-        ]
+      sub: page === "settings" && at
+        ? ids.map((id) => ({
+          id,
+          label: label(id),
+          current: at.page === id,
+          onClick: go(id),
+          // まとまりが二つ以上あるときだけ、三段目を出す
+          sub: at.page === id && at.spots.length > 1
+            ? at.spots.map((s) => ({ id: s.id, label: s.label, current: at.here === s.id, onClick: jump(s.id) }))
+            : [],
+        }))
         : [],
     },
     { id: "drops", label: t("drops.title"), href: "about:nora:drops", current: page === "drops", sub: page === "drops" ? dropsSub : [] },
