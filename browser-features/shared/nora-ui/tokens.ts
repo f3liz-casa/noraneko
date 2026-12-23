@@ -126,6 +126,8 @@ code, kbd, pre, .nu-latin { font-family: var(--mono); letter-spacing: 0; }
   .nu-rail { flex-direction: row; flex-wrap: wrap; position: static; }
   .nu-rail .nu-rail-sub { flex-direction: row; flex-wrap: wrap; margin: 0; }
   .nu-rail-item { width: auto; }
+  /* 狭いと一覧は横に並ぶので、節の中のまとまり(三段目)は出さない。節の中は巻いて読む */
+  .nu-rail .nu-rail-d2 { display: none; }
 }
 
 /* まとまり: 薄い塗りと余白だけ。項目の間は、見出しと本文の間より広く */
