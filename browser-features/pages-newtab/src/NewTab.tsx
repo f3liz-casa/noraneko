@@ -39,7 +39,7 @@ export interface Highlight {
 interface BrowserData {
   topSites: TopSite[];
   highlights: Highlight[];
-  /** 既定の検索エンジンの名前。古い JSActor のときは無い */
+  /** 既定の検索エンジンの名前(読めなければ null) */
   engine?: string | null;
   prefs?: { light: boolean; cat: boolean };
   locales?: string[];
@@ -176,12 +176,9 @@ export function NewTab() {
     if (!v) return;
     if (isProbablyUrl(v)) {
       window.location.href = /^https?:\/\//i.test(v) ? v : "https://" + v;
-    } else if (data && "engine" in data) {
-      // 既定のエンジンに任せる(actor が URL を作って開く)
-      window.dispatchEvent(new CustomEvent("noranekoNewtabSearch", { detail: v }));
     } else {
-      // 古い JSActor のとき(engine を渡してこない)は、前と同じ
-      window.location.href = "https://www.google.com/search?q=" + encodeURIComponent(v);
+      // 既定のエンジンに任せる(actor が URL を作って開く)。古い JSActor は #225 で消えたので、ほかの道は要らない
+      window.dispatchEvent(new CustomEvent("noranekoNewtabSearch", { detail: v }));
     }
   }
 
