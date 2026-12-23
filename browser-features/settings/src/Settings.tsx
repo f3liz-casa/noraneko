@@ -4,14 +4,15 @@
 //
 //   タブ / ダウンロード   使う人が変えたいもの。表に並ぶ
 //   Drops                いくつ入っているか、起動時に転んだものがあるか。詳しくは about:nora:drops
-//   裏                   内蔵の actor の切り替えと、特権の確認(「裏を見る」を押したときだけ)
+//   裏                   特権の確認(「裏を見る」を押したときだけ)。
+//                        内蔵の actor の二者択一の pref は #227 で仕組みごと消えるので、ここには置かない
 //
 // 形と色は nora-ui(docs/decisions/0009)。
 
 import { Group, Mark, Page, Row, Switch } from "@nora/shared/nora-ui/parts.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 import { dropsApi, prefsApi } from "./lib/privileged.ts";
-import { ACTOR_PREFS, DOWNLOAD_PREFS, TAB_PREFS, type BoolPref, useBoolPref } from "./lib/prefs.ts";
+import { DOWNLOAD_PREFS, TAB_PREFS, type BoolPref, useBoolPref } from "./lib/prefs.ts";
 import { railFor } from "./rail.ts";
 
 function PrefRow({ p }: { p: BoolPref }) {
@@ -61,9 +62,6 @@ export function Settings() {
       </Group>
       <Group id="drops" title={t("settings.drops.title")}>
         <DropsSummary />
-      </Group>
-      <Group id="actors" ura title={t("settings.actors.title")} hint={t("settings.actors.hint")}>
-        {ACTOR_PREFS.map((p) => <PrefRow key={p.key} p={p} />)}
       </Group>
       <Group id="check" ura title={t("settings.check.title")}>
         <ReadCheck />

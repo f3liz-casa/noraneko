@@ -42,22 +42,6 @@
       "open": "Drops を開く",
       "fell": "起動時に {n} 個 転んだ"
     },
-    "actors": {
-      "title": "内蔵の actor",
-      "hint": "それぞれ古い JSActor と入れ替わる。再起動で効く。",
-      "settingsBridge": {
-        "label": "Settings bridge",
-        "desc": "設定の頁が pref を読み書きする橋。"
-      },
-      "aboutPreferences": {
-        "label": "about:preferences の項目",
-        "desc": "about:preferences の一覧に Noraneko を足す。"
-      },
-      "newtab": {
-        "label": "新しいタブのデータ",
-        "desc": "よく見るサイトなどを新しいタブに渡す。"
-      }
-    },
     "check": {
       "title": "特権の確認",
       "privileged": "特権で読めている",

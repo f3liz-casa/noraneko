@@ -24,13 +24,6 @@ export const DOWNLOAD_PREFS: BoolPref[] = [
   { key: "noraneko.downloadbar.enable", fallback: false, text: "settings.downloads.bar" },
 ];
 
-/** 内蔵の actor(xpi + JSWindowActor)。古い JSActor との二者択一。再起動で効く(docs/decisions/0007) */
-export const ACTOR_PREFS: BoolPref[] = [
-  { key: "noraneko.webext-actors.settings-bridge.enabled", fallback: true, text: "settings.actors.settingsBridge" },
-  { key: "noraneko.webext-actors.about-preferences.enabled", fallback: true, text: "settings.actors.aboutPreferences" },
-  { key: "noraneko.webext-actors.newtab.enabled", fallback: true, text: "settings.actors.newtab" },
-];
-
 /** 一つの bool pref を読んで書く。書いたあとは pref から読み直す(本当に入った値を見せる) */
 export function useBoolPref(p: BoolPref): [boolean, (v: boolean) => void] {
   const [value, setValue] = useState(() => readBool(p.key, p.fallback));

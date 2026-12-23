@@ -42,22 +42,6 @@
       "open": "Open Drops",
       "fell": "{n} tripped at startup"
     },
-    "actors": {
-      "title": "Built-in actors",
-      "hint": "Each replaces an old JSActor. Takes effect after a restart.",
-      "settingsBridge": {
-        "label": "Settings bridge",
-        "desc": "Lets the settings page read and write prefs."
-      },
-      "aboutPreferences": {
-        "label": "about:preferences entry",
-        "desc": "Adds Noraneko to the list in about:preferences."
-      },
-      "newtab": {
-        "label": "New tab data",
-        "desc": "Passes top sites and recent pages to the new tab."
-      }
-    },
     "check": {
       "title": "Privilege check",
       "privileged": "Reading with privileges",
