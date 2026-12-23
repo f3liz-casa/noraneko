@@ -5,7 +5,7 @@
 // - 絵の並ぶ細い列(launcher)と、ツールバーの左端のボタンを、初めは出さない。中身は栞と履歴だけ。
 // - 置くのは既定値だけ。人が選んだ値は、いつもそちらが勝つ。
 // - Firefox は自分で決めた並びを「人の値」として profile に書く。そのままだと既定値が届かないので、
-//   Firefox が書いたのとまったく同じものだけを、一度だけ片づける(moveIn)。
+//   Firefox が書いたのとまったく同じものだけを、一度だけ片づける(lighten と letGo)。
 //
 // 縦のタブも、このサイドバーに乗っている。Firefox はボタンが無いと縦のタブを横に戻すが、
 // タブがいつも見えているなら、ボタンは要らない。タブごと隠す選びかたをした人にだけ、出す道としてボタンを置く。
@@ -14,8 +14,7 @@ const BUTTON = "sidebar-button";
 const VERTICAL = "sidebar.verticalTabs";
 const VISIBILITY = "sidebar.visibility";
 const TOOLS = "sidebar.main.tools";
-const LAYOUT = "browser.uiCustomization.state";
-const MOVED_IN = "noraneko.sidebar.movedIn";
+const SETTLED = "noraneko.sidebar.settled";
 
 const OURS = ["bookmarks", "history"];
 /** SidebarManager.sys.mjs の DEFAULT_LAUNCHER_TOOLS と、あとから足す分(sidebar.newTool.migration.*) */
@@ -33,37 +32,37 @@ export function lighterTools(written: string): string | null {
   return [...OURS, ...extra].join(",");
 }
 
-/** 保存してあるツールバーから、Firefox が置いたままの(端の)ボタンを外す。動かしてあれば null */
-export function withoutButton(layout: string): string | null {
-  try {
-    const state = JSON.parse(layout);
-    const bar: string[] = state.placements["nav-bar"];
-    if (bar[0] !== BUTTON && bar.at(-1) !== BUTTON) return null;
-    state.placements["nav-bar"] = bar.filter((id) => id !== BUTTON);
-    return JSON.stringify(state);
-  } catch {
-    return null;
-  }
-}
-
 /** 列やタブを、ボタンで出し入れする選びかた */
 const byButton = (visibility: string): boolean => visibility === "hide-on-close" || visibility === "hide-sidebar";
 
-/** すでに使っている profile を、一度だけ */
-function moveIn(): void {
-  const { prefs } = Services;
-  if (prefs.getBoolPref(MOVED_IN, false)) return;
-  prefs.setBoolPref(MOVED_IN, true);
+const { CustomizableUI } = ChromeUtils.importESModule(
+  "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs" as any,
+) as any;
+const BAR = CustomizableUI.AREA_NAVBAR;
+const placed = (): boolean => !!CustomizableUI.getPlacementOfWidget(BUTTON);
 
+/** すでに使っている profile の値を、一度だけ */
+function lighten(): void {
+  const { prefs } = Services;
   const tools = lighterTools(prefs.getStringPref(TOOLS, ""));
   if (tools === OURS.join(",")) prefs.clearUserPref(TOOLS);
   else if (tools) prefs.setStringPref(TOOLS, tools);
+  // 横のタブでは、Firefox がいつも hide-on-close を書いていた
+  if (!prefs.getBoolPref(VERTICAL, false)) prefs.clearUserPref(VISIBILITY);
+}
 
-  const vertical = prefs.getBoolPref(VERTICAL, false);
-  if (!vertical) prefs.clearUserPref(VISIBILITY); // 横のタブでは、Firefox がいつも hide-on-close を書いていた
-  if (vertical && byButton(prefs.getStringPref(VISIBILITY))) return;
-  const layout = withoutButton(prefs.getCharPref(LAYOUT, ""));
-  if (layout) prefs.setCharPref(LAYOUT, layout);
+/**
+ * すでに使っている profile のボタンを、一度だけ外す。人が動かしたもの(端に無いもの)は、そのまま。
+ * 窓ができてからなのは、並びがそれまで決まらないため。拡張があると Firefox は保存した並びを noraneko より
+ * 先に読むので、保存してある字を書き換えても届かない。
+ */
+function letGo(): void {
+  const { prefs } = Services;
+  if (prefs.getBoolPref(SETTLED, false)) return;
+  prefs.setBoolPref(SETTLED, true);
+  const bar: string[] = CustomizableUI.getWidgetIdsInArea(BAR);
+  const atEdge = bar[0] === BUTTON || bar.at(-1) === BUTTON;
+  if (atEdge && !byButton(prefs.getStringPref(VISIBILITY))) CustomizableUI.removeWidgetFromArea(BUTTON);
 }
 
 /** 最初の窓が開く前に一度だけ(NoranekoStartup) */
@@ -76,17 +75,12 @@ export function settleSidebar(): void {
   for (const pref of defaults.getChildList("sidebar.newTool.migration.")) {
     defaults.setStringPref(pref, JSON.stringify({ ...JSON.parse(defaults.getStringPref(pref)), alreadyShown: true }));
   }
-  moveIn();
+  if (!prefs.getBoolPref(SETTLED, false)) lighten();
 
-  const { CustomizableUI } = ChromeUtils.importESModule(
-    "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs" as any,
-  ) as any;
-  const bar = CustomizableUI.AREA_NAVBAR;
-  CustomizableUI.registerArea(bar, {
-    defaultPlacements: CustomizableUI.getDefaultPlacementsForArea(bar).filter((id: string) => id !== BUTTON),
+  CustomizableUI.registerArea(BAR, {
+    defaultPlacements: CustomizableUI.getDefaultPlacementsForArea(BAR).filter((id: string) => id !== BUTTON),
   });
 
-  const placed = () => !!CustomizableUI.getPlacementOfWidget(BUTTON);
   const now = () => ({ vertical: prefs.getBoolPref(VERTICAL, false), visibility: prefs.getStringPref(VISIBILITY) });
   let last = now();
   let across = last.vertical ? "" : last.visibility; // 横のタブのときの選びかた
@@ -104,7 +98,7 @@ export function settleSidebar(): void {
       last = now();
       if (!last.vertical) across = last.visibility;
       const start = prefs.getBoolPref("sidebar.position_start", true);
-      if (byButton(last.visibility) && !placed()) CustomizableUI.addWidgetToArea(BUTTON, bar, start ? 0 : undefined);
+      if (byButton(last.visibility) && !placed()) CustomizableUI.addWidgetToArea(BUTTON, BAR, start ? 0 : undefined);
     });
   };
   prefs.addObserver(VISIBILITY, follow);
@@ -129,6 +123,7 @@ function onWindow(win: any): void {
   const { SidebarController } = win;
   // 縦のタブを横に戻す、Firefox の決まり(上の onWidgetRemoved が代わり)
   SidebarController.SidebarManager.onWidgetRemoved = () => {};
+  letGo();
   // 一枚の題から移れる先。Firefox は選んでいない道具まで全部並べるので、選んだものと、いま開いているものだけに
   const all = SidebarController.getRevampSwitcherItems;
   SidebarController.getRevampSwitcherItems = async function () {
