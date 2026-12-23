@@ -1,4 +1,5 @@
 {
   "name": "@nora/skin",
-  "private": "true"
+  "private": "true",
+  "type": "module"
 }

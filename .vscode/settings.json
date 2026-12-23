@@ -13,9 +13,6 @@
   "js/ts.implicitProjectConfig.experimentalDecorators": true,
   "git.scanRepositories": ["./"],
   "git.ignoredRepositories": ["../_dist/*"],
-  "deno.enable": true,
-  "deno.lint": true,
-  "deno.unstable": ["sloppy-imports"],
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "yaml.schemas": {

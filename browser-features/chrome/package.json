@@ -1,21 +1,45 @@
 {
   "name": "@nora/chrome",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./static/mod.ts": "./static/mod.ts",
+    "./features/mod.ts": "./features/mod.ts"
+  },
   "scripts": {
-    "build": "vite build"
+    "build": "vite build",
+    "check": "tsc --noEmit -p tsconfig.check.json",
+    "upstream-diff": "node features/tabbrowser/upstream-diff.ts"
   },
   "dependencies": {
-    "@freedomofpress/crypto-browser": "^0.1.7",
+    "@freedomofpress/crypto-browser": "0.1.7",
     "@freedomofpress/tuf-browser": "^0.1.11",
+    "@jsr/std__assert": "^1.0.19",
+    "@jsr/std__collections": "^1.1.6",
     "@mobily/ts-belt": "^3.13.1",
     "@noble/curves": "^2.0.1",
     "@noble/hashes": "^2.0.1",
-    "@preact/signals-core": "^1.13.0"
+    "@preact/signals": "^2.8.1",
+    "@preact/signals-core": "^1.13.0",
+    "@types/chroma-js": "^3.1.2",
+    "@types/uuid": "^11.0.0",
+    "birpc": "^4.0.0",
+    "chroma-js": "^3.2.0",
+    "es-toolkit": "^1.45.1",
+    "i18next": "^25.8.14",
+    "immer": "^11.1.3",
+    "io-ts": "^2.2.22",
+    "oxc-parser": "^0.147.0",
+    "preact": "^10.28.4",
+    "tsdown": "^0.21.0",
+    "uuid": "^13.0.0",
+    "valibot": "^1.2.0",
+    "xstate": "^5.28.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.4",
-    "vite": "^7.3.1",
-    "@deno/vite-plugin": "^1.0.6",
     "tsdown": "^0.21.0",
-    "valibot": "^1.2.0"
+    "valibot": "^1.2.0",
+    "vite": "^7.3.1"
   }
 }

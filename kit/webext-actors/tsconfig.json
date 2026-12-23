@@ -12,6 +12,11 @@
       "DOM"
     ],
     "jsx": "react-jsx",
-    "jsxImportSource": "preact"
+    "jsxImportSource": "preact",
+    "strict": true,
+    "types": [
+      "@types/gecko"
+    ],
+    "skipLibCheck": true
   }
 }

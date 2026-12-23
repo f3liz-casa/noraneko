@@ -25,7 +25,8 @@ module FelesBuild
       started = SERVERS.map do |name, (dir, port)|
         log = File.join(logs, "vite-#{name}.log")
         File.write(log, "") # 前の回の「用意できた」を読まないように
-        pid = spawn("deno", "run", "-A", "npm:vite", "--port", port.to_s,
+        # npm exec を挟むと、TERM が npm に届いて vite が残る。vite の bin を node で直に起こす
+        pid = spawn("node", vite_bin(dir), "--port", port.to_s,
                     chdir: Defines.in_root(dir), in: File::NULL, out: log, err: [:child, :out])
         Process.detach(pid)
         @pids << pid
@@ -57,8 +58,21 @@ module FelesBuild
     # 見分けかたは「コマンドラインが npm:vite で、cwd がこの repo の中」。
     # (port では見ない: 取られていた port を避けて別の port に逃げた vite が、
     #  あとで browser の 5180 を塞いだことがある)
+    # dir から上へ辿って、最初に見つかった node_modules/vite の bin。
+    # chrome は vite を rolldown-vite に差し替えているので、package ごとに違うことがある
+    def self.vite_bin(dir)
+      here = Defines.in_root(dir)
+      loop do
+        bin = File.join(here, "node_modules", "vite", "bin", "vite.js")
+        return bin if File.exist?(bin)
+        up = File.dirname(here)
+        raise "vite が見つからない(#{dir})。先に `npm ci`" if up == here
+        here = up
+      end
+    end
+
     def self.kill_stale
-      pids = Utils.ask("pgrep", "-f", "npm:vite").to_s.split.map(&:to_i) - [Process.pid]
+      pids = Utils.ask("pgrep", "-f", "vite/bin/vite.js").to_s.split.map(&:to_i) - [Process.pid]
       killed = pids.count do |pid|
         line = Utils.ask("lsof", "-a", "-d", "cwd", "-p", pid.to_s, "-Fn")
                     .to_s.lines.find { |l| l.start_with?("n") }

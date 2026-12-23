@@ -3,8 +3,8 @@
 #
 # spec/drops.json から、TS と Ruby の写しを書く(Drops 設計案の段階 3。docs/decisions/0005)。
 #
-#   deno task spec:gen            # 書き直す
-#   deno task spec:gen --check    # 書き直すと変わるなら 1 で終わる(test:tools に入っている)
+#   npm run spec:gen            # 書き直す
+#   npm run spec:gen -- --check    # 書き直すと変わるなら 1 で終わる(test:tools に入っている)
 #
 # 書く先(どれも手で直さない。頭にそう書いてある):
 #   browser-features/modules/modules/drops/spec.sys.mts   入れる側(resource://noraneko/modules/drops/spec.sys.mjs)
@@ -35,7 +35,7 @@ rb_flags = san["ignore_case"] ? "i" : ""
 lower_ts = san["lowercase"] ? ".toLowerCase()" : ""
 lower_rb = san["lowercase"] ? ".downcase" : ""
 
-head = ->(c) { "#{c} このファイルは tools/scripts/gen-spec.rb が spec/drops.json から書いた。手で直さず、元を直して `deno task spec:gen`\n" }
+head = ->(c) { "#{c} このファイルは tools/scripts/gen-spec.rb が spec/drops.json から書いた。手で直さず、元を直して `npm run spec:gen`\n" }
 
 ts = +""
 ts << "// SPDX-License-Identifier: MPL-2.0\n"
@@ -84,7 +84,7 @@ if check
   if stale.empty?
     puts "spec: 写しは spec/drops.json と揃っている(#{targets.size} 枚)"
   else
-    warn "spec: 古い写し: #{stale.join(', ')}。`deno task spec:gen` で書き直して commit を"
+    warn "spec: 古い写し: #{stale.join(', ')}。`npm run spec:gen` で書き直して commit を"
     exit 1
   end
 else

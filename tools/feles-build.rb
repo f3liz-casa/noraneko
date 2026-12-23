@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # SPDX-License-Identifier: MPL-2.0
 #
-#   deno task feles-build <command>   (= ruby tools/feles-build.rb <command>)
+#   npm run feles-build -- <command>   (= ruby tools/feles-build.rb <command>)
 #
 # 建てる段を順に呼ぶだけ。中身は tools/lib/ に。
 
@@ -27,7 +27,7 @@ module FelesBuild
   LOGGER = Utils::Logger.new("feles-build")
 
   USAGE = <<~TXT
-    Usage: deno task feles-build <command> [options]
+    Usage: npm run feles-build -- <command> [options]
 
     Commands:
       dev        Run the development workflow

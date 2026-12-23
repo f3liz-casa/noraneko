@@ -1,0 +1,19 @@
+{
+  "name": "@nora/webext-actors",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.ts"
+  },
+  "description": "drop を作る道具(kit)。registry が版で借りる。版は deno.lock のときと同じに固定してある(出る bytes を変えないため)。dependencies ではなく devDependencies に置く: tsdown は dependencies を外に出す(束ねない)ので",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@preact/signals-core": "1.14.4",
+    "birpc": "4.2.0",
+    "preact": "10.29.8",
+    "rolldown": "1.0.0-rc.17",
+    "tsdown": "0.21.10"
+  }
+}

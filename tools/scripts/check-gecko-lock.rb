@@ -4,9 +4,9 @@
 # gecko.lock に書いた三つの錨(runtime、素の Firefox、tabbrowser の照合)が、
 # どれだけ開いているかを言う。
 #
-#   deno task check:gecko              # = ruby tools/scripts/check-gecko-lock.rb
-#   deno task check:gecko --strict     # 言うことがあれば 1 で終わる
-#   deno task check:gecko --remote     # runtime の main が lock より先に進んでいないかも見る(網が要る)
+#   npm run check:gecko              # = ruby tools/scripts/check-gecko-lock.rb
+#   npm run check:gecko -- --strict     # 言うことがあれば 1 で終わる
+#   npm run check:gecko -- --remote     # runtime の main が lock より先に進んでいないかも見る(網が要る)
 #
 # 既定では言うだけで落とさない。いまは差があるのが本当の姿なので、それを毎回見えるようにするのが先。
 

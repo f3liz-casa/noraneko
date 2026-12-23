@@ -2,9 +2,50 @@
   "name": "noraneko",
   "version": "0.3.0",
   "private": true,
+  "type": "module",
   "license": "MPL-2.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "libs/@types/gecko",
+    "libs/preact-xul",
+    "libs/solid-xul",
+    "libs/vite-plugin-gen-jarmn",
+    "bridge/*",
+    "browser-features/*"
+  ],
   "scripts": {
-    "dmg:insert": "deno run --allow-read --allow-write --allow-run ./tools/dmg.ts"
+    "feles-build": "ruby tools/feles-build.rb",
+    "launcher": "ruby tools/launcher.rb",
+    "test:tools": "ruby tools/test/dev_browser_test.rb && ruby tools/test/gecko_lock_test.rb && ruby tools/test/drops_spec_test.rb && ruby tools/test/injector_test.rb",
+    "spec:gen": "ruby tools/scripts/gen-spec.rb",
+    "test:spec": "node --test spec/spec_test.ts",
+    "drop:build": "ruby tools/scripts/build-drop.rb",
+    "gha:dev": "gaji dev",
+    "gha:build": "gaji build",
+    "check:tabbrowser": "ruby tools/scripts/check-tabbrowser-methods.rb",
+    "check:gecko": "ruby tools/scripts/check-gecko-lock.rb",
+    "test:tabbrowser": "ruby tools/scripts/tabbrowser-headless.rb"
+  },
+  "dependencies": {
+    "@freedomofpress/sigstore-browser": "^0.1.13",
+    "@mobily/ts-belt": "^3.13.1",
+    "@preact/signals-core": "^1.13.0",
+    "@std/cli": "npm:@jsr/std__cli@^1.0.28",
+    "@std/encoding": "npm:@jsr/std__encoding@^1.0.10",
+    "@std/fs": "npm:@jsr/std__fs@^1.0.23",
+    "@std/path": "npm:@jsr/std__path@^1.1.4",
+    "@std/streams": "npm:@jsr/std__streams@^1.0.17",
+    "@std/toml": "npm:@jsr/std__toml@^1.0.11",
+    "@swc/core": "^1.15.18",
+    "@tailwindcss/vite": "^4.2.1",
+    "i18next": "^25.8.14",
+    "solid-js": "^1.9.11",
+    "tailwindcss": "^4.2.1",
+    "unplugin-swc": "^1.5.9",
+    "vite-plugin-istanbul": "^7.2.1",
+    "vite-tsconfig-paths": "^6.1.1"
   },
   "devDependencies": {
     "@bytecodealliance/preview2-shim": "^0.17.8",
@@ -14,25 +55,19 @@
     "chalk": "^5.6.2",
     "chokidar": "^5.0.0",
     "fast-glob": "^3.3.3",
+    "gaji": "*",
     "lightningcss": "^1.31.1",
     "oxlint": "^1.51.0",
     "pathe": "^2.0.3",
     "prettier": "^3.8.1",
     "puppeteer-core": "^24.38.0",
+    "tsdown": "^0.21.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.1",
     "vite-plugin-solid": "^2.11.10"
   },
-  "dependencies": {
-    "@deno/vite-plugin": "^1.0.6",
-    "@freedomofpress/sigstore-browser": "^0.1.13",
-    "@swc/core": "^1.15.18",
-    "@tailwindcss/vite": "^4.2.1",
-    "i18next": "^25.8.14",
-    "solid-js": "^1.9.11",
-    "tailwindcss": "^4.2.1",
-    "unplugin-swc": "^1.5.9",
-    "vite-plugin-istanbul": "^7.2.1",
-    "vite-tsconfig-paths": "^6.1.1"
+  "overrides": {
+    "@noble/curves": "^2.0.1",
+    "@noble/hashes": "^2.0.1"
   }
 }

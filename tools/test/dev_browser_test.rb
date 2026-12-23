@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 #
-#   ruby tools/test/dev_browser_test.rb   (= deno task test:tools)
+#   ruby tools/test/dev_browser_test.rb   (= npm run test:tools)
 #
 # DevBrowser.ours? が、配った Noraneko を決して掴まないことを確かめる。
 # ここが緩むと人の使っているブラウザが落ちるので、緩めるときは必ずここに一本足すこと。

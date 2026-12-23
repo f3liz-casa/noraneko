@@ -1,6 +1,15 @@
 {
-  "dependencies": {
-    "@jsr/std__fs": "^1.0.23",
-    "pathe": "^2.0.3"
-  }
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "@std/fs": "npm:@jsr/std__fs@^1.0.23",
+    "birpc": "^4.0.0",
+    "oxlint": "^1.51.0",
+    "pathe": "^2.0.3",
+    "tsdown": "^0.21.0"
+  },
+  "//": "tsdown は dependencies を束ねずに外へ出す。ここは全部 browser に束ねて入れるので devDependencies に置く"
 }

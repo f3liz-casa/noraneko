@@ -1,0 +1,12 @@
+{
+  "name": "@nora/modules",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@freedomofpress/sigstore-browser": "^0.1.14",
+    "@jsr/std__fs": "^1.0.23",
+    "birpc": "^4.0.0",
+    "pathe": "^2.0.3",
+    "vite": "^7.3.1"
+  }
+}

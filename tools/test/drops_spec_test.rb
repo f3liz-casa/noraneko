@@ -32,6 +32,6 @@ class DropsSpecTest < Minitest::Test
 
   def test_generated_files_are_fresh
     ok = system("ruby", File.join(ROOT, "tools", "scripts", "gen-spec.rb"), "--check", out: File::NULL)
-    assert ok, "spec/drops.json と生成物がずれている。deno task spec:gen"
+    assert ok, "spec/drops.json と生成物がずれている。npm run spec:gen"
   end
 end

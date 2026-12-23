@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "lib": [
+      "ESNext"
+    ],
+    "types": [
+      "vite/client",
+      "@types/gecko"
+    ],
+    "skipLibCheck": true
+  }
+}

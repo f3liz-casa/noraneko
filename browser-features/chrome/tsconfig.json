@@ -1,18 +1,57 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-
 {
   "compilerOptions": {
     "target": "esnext",
     "module": "esnext",
-    "lib": ["ESNext", "DOM"],
+    "lib": [
+      "ESNext",
+      "DOM"
+    ],
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "jsxImportSource": "preact",
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "strict": true,
-    "strictNullChecks": true
+    "strictNullChecks": true,
+    "types": [
+      "vite/client",
+      "@types/gecko"
+    ],
+    "skipLibCheck": true,
+    "paths": {
+      "#features-chrome/*": [
+        "./*"
+      ],
+      "#libs/*": [
+        "../../libs/*"
+      ],
+      "#bridge-loader-features/*": [
+        "../../bridge/loader-features/*"
+      ],
+      "#i18n/*": [
+        "../../i18n/*"
+      ],
+      "@lib": [
+        "./lib/mod.ts"
+      ],
+      "@lib/std": [
+        "./lib/std/mod.ts"
+      ],
+      "@lib/core": [
+        "./lib/core/mod.ts"
+      ],
+      "@lib/ui": [
+        "./lib/ui/mod.ts"
+      ],
+      "@nora/preact-xul": [
+        "../../libs/preact-xul/index.ts"
+      ],
+      "@nora/shared/*": [
+        "../shared/*"
+      ],
+      "@nora/skin/*": [
+        "../skin/*"
+      ]
+    }
   }
 }

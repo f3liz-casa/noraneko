@@ -22,15 +22,15 @@ under `_dist/`, and deleting the folder undoes everything.
 ```sh
 git clone https://github.com/f3liz-casa/noraneko
 cd noraneko
-mise install                              # deno + ruby, pinned in mise.toml
-mise exec -- deno task feles-build dev
+mise install                              # node + ruby, pinned in mise.toml
+mise exec -- npm run feles-build -- dev
 ```
 
 The first run downloads a Firefox runtime (~66 MB) and builds the browser, so
 give it a few minutes; after that a Noraneko window opens with hot reload. Close
 the window and everything stops with it.
 
-Would rather not keep commands in your head? `mise exec -- deno task launcher`
+Would rather not keep commands in your head? `mise exec -- npm run launcher`
 opens a page that does the same from two buttons — see
 **[Launcher](docs/LAUNCHER.md)**.
 

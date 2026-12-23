@@ -1,7 +1,7 @@
 import { getAction, Job, Workflow } from "../generated/index.js";
 
 const checkout = getAction("actions/checkout@v5");
-const setupDeno = getAction("denoland/setup-deno@v2");
+const setupNode = getAction("actions/setup-node@v4");
 
 // This workflow only runs when its own file changes, so it references itself.
 const self = ".github/workflows/copilot-setup-steps.yml";
@@ -10,8 +10,8 @@ const copilotSetupSteps = new Job("ubuntu-latest", {
     permissions: { contents: "read" },
 }).steps(s => s
     .add(checkout({ name: "Checkout code" }))
-    .add(setupDeno({ with: { "deno-version": "v2.x" } }))
-    .add({ name: "Install Dependencies", run: "deno i --allow-scripts" })
+    .add(setupNode({ with: { "node-version": 24 } }))
+    .add({ name: "Install Dependencies", run: "npm ci" })
 );
 
 new Workflow({

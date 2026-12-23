@@ -175,7 +175,7 @@ module FelesBuild
       raise <<~MESSAGE
         HTTP #{result[:stdout].strip} for #{url}
           #{filename} (#{Defines::PLATFORM}/#{Defines::ARCH}) がどこにも見つからない。
-          持っている tag を指すなら: NORANEKO_RUNTIME_TAG=<tag> deno task feles-build dev
+          持っている tag を指すなら: NORANEKO_RUNTIME_TAG=<tag> npm run feles-build -- dev
           置いてあるものの一覧: https://github.com/#{REPO}/releases
           どの platform が今あるのかは docs/DEV.md
       MESSAGE

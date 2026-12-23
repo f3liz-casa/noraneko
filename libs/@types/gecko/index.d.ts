@@ -4,6 +4,7 @@
 
 /// <reference lib="es2024" />
 /// <reference lib="esnext.iterator" />
+/// <reference lib="esnext.collection" />
 
 /// <reference types="./lib.gecko.custom.d.ts" />
 /// <reference types="./generated/lib.gecko.dom.d.ts" />

@@ -36,7 +36,7 @@ module FelesBuild
       DevBrowser.running.each do |pid, _|
         LOGGER.warn "すでに開発用の noraneko が動いている (pid #{pid})。"
         LOGGER.warn "この profile は先客に渡るので、いま建てたものは映らない。"
-        LOGGER.warn "閉じてから起こすなら: deno task feles-build stop"
+        LOGGER.warn "閉じてから起こすなら: npm run feles-build -- stop"
       end
 
       # 162 から --remote-allow-system-access は command line では効かず、env で渡す(旗は古い版のために残す)

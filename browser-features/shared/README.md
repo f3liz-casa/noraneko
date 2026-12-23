@@ -22,7 +22,6 @@ browser-features/shared/
 │   ├── i18n.ts              # Internationalization support
 │   └── index.ts             # Public exports
 ├── package.json             # Package metadata
-├── deno.json                # Deno configuration
 └── tsconfig.json            # TypeScript configuration
 ```
 
@@ -55,9 +54,9 @@ The `@nora/shared` alias is configured in multiple locations for maximum compati
    { find: "@nora/shared", replacement: r("../shared") }
    ```
 
-2. **Deno** (`deno.json` and `browser-features/chrome/deno.json`):
+2. **TypeScript** (`browser-features/chrome/tsconfig.json`):
    ```json
-   "@nora/shared/": "./browser-features/shared/"
+   "paths": { "@nora/shared/*": ["../shared/*"] }
    ```
 
 ## Adding New Shared Code
@@ -87,8 +86,7 @@ Dependencies are managed in `browser-features/shared/package.json`.
 ## Editor Support
 
 Modern code editors (VS Code, WebStorm, Zed, etc.) should automatically resolve the `@nora/shared` alias thanks to:
-- Deno LSP configuration in `deno.json`
-- TypeScript path mapping (can be added to `tsconfig.json` if needed)
+- TypeScript path mapping in `browser-features/chrome/tsconfig.json`
 - Vite's module resolution during development
 
 The workspace structure ensures that "Go to Definition" and other IDE features work correctly.

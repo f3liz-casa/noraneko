@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "rolldown": "^1.0.0-rc.7",
+    "tsdown": "^0.21.0"
+  },
+  "//": "tsdown は dependencies を束ねずに外へ出す。ここは全部 browser に束ねて入れるので devDependencies に置く"
+}
