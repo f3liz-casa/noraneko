@@ -1,0 +1,30 @@
+/* コンテナー無しのタブに出す印。Firefox のコンテナーの印(#userContext-icons)と同じ場所・同じ大きさで、色だけ付けない */
+#nora-site-accounts {
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+
+  > label {
+    margin: 0;
+    max-width: 10em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: inherit;
+    opacity: 0.75;
+  }
+
+  &:hover {
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  &:hover:active,
+  &[open] {
+    background-color: color-mix(in srgb, currentColor 21%, transparent);
+  }
+}
+
+#urlbar[usertyping] #nora-site-accounts {
+  display: none;
+}
