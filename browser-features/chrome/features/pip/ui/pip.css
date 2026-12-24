@@ -254,8 +254,11 @@ body:not(:fullscreen) #controls:hover .control-item:not(:hover),
     display: none;
   }
 
+  /* 字の大きい書体や、長い訳でも、窓から出ないように。入りきらない分は、板の中で送る */
   .panel-controls-box {
     padding: 8px 10px;
+    max-height: calc(100vh - 2 * var(--resize-margin) - var(--controls-bottom-distance) - var(--nora-size) - 6px);
+    overflow-y: auto;
   }
 
   .panel .grey-line {
@@ -284,6 +287,20 @@ body:not(:fullscreen) #controls:hover .control-item:not(:hover),
     min-height: 28px;
     padding: 0 6px;
     font-size: 12px;
+  }
+}
+
+@media (height < 200px) {
+  .panel-controls-box {
+    padding: 6px 10px;
+  }
+
+  .panel .grey-line {
+    margin-block: 4px;
+  }
+
+  .font-size-selection::part(inputs) {
+    margin-top: 4px;
   }
 }
 

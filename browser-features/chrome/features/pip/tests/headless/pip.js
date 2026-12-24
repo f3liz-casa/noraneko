@@ -53,10 +53,15 @@ return (async () => {
       const p = get("playpause").getBoundingClientRect();
       check(`${width}x${height}: 止めるボタンは、まんなか`, Math.abs(p.left + p.width / 2 - w.innerWidth / 2) < 2 && Math.abs(p.top + p.height / 2 - w.innerHeight / 2) < 2, [p.left, p.top]);
       for (const id of ["settings", "playbackRateSettings"]) {
-        get(id).classList.remove("hide");
-        const box = get(id).querySelector(".panel-controls-box").getBoundingClientRect();
-        get(id).classList.add("hide");
-        check(`${width}x${height}: ${id} の板が窓に入る`, box.left >= 0 && box.top >= 0 && box.right <= w.innerWidth && box.bottom <= w.innerHeight, [box.left, box.top, box.right, box.bottom]);
+        // 字の幅と高さは、書体と OS で変わる。大きな字でも、窓から出ない
+        for (const font of ["", "22px"]) {
+          get(id).style.fontSize = font;
+          get(id).classList.remove("hide");
+          const box = get(id).querySelector(".panel-controls-box").getBoundingClientRect();
+          get(id).classList.add("hide");
+          check(`${width}x${height}: ${id} の板が窓に入る${font && `(字が ${font})`}`, box.left >= 0 && box.top >= 0 && box.right <= w.innerWidth && box.bottom <= w.innerHeight, [box.left, box.top, box.right, box.bottom]);
+        }
+        get(id).style.fontSize = "";
       }
     }
     await size(w, 220, 124);
