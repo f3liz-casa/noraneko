@@ -45,7 +45,9 @@ return (async () => {
     check(`「${q}」→ ${want}`, got.slice(0, 5).some((id) => id === want || id.startsWith(`${want}.`)), got);
   }
   check("探しているあいだ、どの章もいまの場所ではない", !doc().querySelector(".nu-rail-d1 [aria-current]"), null);
-  check("合った所に印", doc().querySelector(".nf-hit mark")?.textContent.length > 0, null);
+  // 印が付くのは題の字に合ったときだけ。言いかえや、もとの名前で合ったものには付かない
+  await find(ja ? "ねこ" : "cat");
+  check("合った所に印", row("noraneko.newtab.cat")?.querySelector("mark")?.textContent.length > 0, row("noraneko.newtab.cat")?.textContent);
 
   check("いま隠れているものは、出さない", !(await find(ja ? "コンテナー" : "container")).some((id) => id.startsWith("siteContainers")), rows());
 

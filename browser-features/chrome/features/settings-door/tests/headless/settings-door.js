@@ -35,7 +35,8 @@ return (async () => {
   if (gBrowser.selectedTab !== tab) throw new Error("もう開いているのに、二つめのタブが開いた");
   steps.push("もう開いていれば、そのタブの、見ていた所へ");
   window.openPreferences("privacy-permissions-block-popups");
-  await until("場所を決めて来るものは、Firefox へ", "about:preferences#privacy");
+  // 着く先の名前(#privacy か #permissionsData か)は Firefox が決める。通りすぎる途中のこともある
+  await until("場所を決めて来るものは、Firefox へ", "about:preferences#");
   Services.prefs.clearUserPref("noraneko.settings.menu");
   await blank();
   menu();
