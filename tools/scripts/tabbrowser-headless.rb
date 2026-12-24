@@ -8,6 +8,7 @@
 #   npm run test:tabbrowser                    # = ruby tools/scripts/tabbrowser-headless.rb
 #   npm run test:tabbrowser -- --only listener.js
 #   npm run test:tabbrowser -- --port             # 前の写し(gecko-compat)で(docs/decisions/0013)
+#   npm run test:tabbrowser -- --bin _dist/package/noraneko/noraneko   # 配る形(feles-build pack)で
 #   npm run test:tabbrowser -- --record           # 出た値を tests/headless/expect/ に控える
 #
 # 一つの試験ごとに、まっさらな profile で起こし直す(前の試験のタブが残ると数が合わない)。
@@ -79,7 +80,7 @@ settle = Integer(ENV.fetch("HEADLESS_SETTLE", "5"))
 native = !flag("--port")
 tests = only ? [only] : TESTS + FEATURE_TESTS.keys
 tests -= PORT_ONLY if native
-exe = Defines::BIN_PATH_EXE
+exe = File.expand_path(opt("--bin", Defines::BIN_PATH_EXE))
 
 abort "browser が無い: #{exe}\n先に `npm run feles-build -- prepare stage`" unless File.exist?(exe)
 FileUtils.mkdir_p(out_dir)

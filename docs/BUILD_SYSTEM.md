@@ -35,6 +35,7 @@ Arguments for the script go after `--`.)
 | `dev` | Development workflow - downloads binary, applies patches, builds in dev mode, starts dev servers, launches browser |
 | `stage` | Production build with dev-mode browser launch - useful for testing production assets |
 | `build --phase <phase>` | Production build for CI (phases: `before-mach`, `after-mach`) |
+| `pack` | Linux only: make what we hand out, a `tar.xz` and a `PKGBUILD` in `_dist/package/`. Starts from a clean runtime, not from `_dist/bin` |
 | `stop` | Close the dev browser started from this checkout |
 | `misc patch --action <action>` | Patch management (actions: `apply`, `create`, `init`) |
 | `misc writeVersion` | Write version files for Gecko |
@@ -314,6 +315,7 @@ tools/
 │   ├── initializer.rb      # Binary download / extraction / codesign
 │   ├── injector.rb         # chrome.manifest, built-in addons
 │   ├── omni.rb             # Unpack / seal browser/omni.ja
+│   ├── packer.rb           # Linux packages (pack)
 │   ├── patcher.rb          # Patch management (git apply)
 │   ├── symlinker.rb        # Symlink creation
 │   ├── update.rb           # Version / build id

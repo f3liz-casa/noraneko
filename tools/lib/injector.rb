@@ -27,7 +27,7 @@ module FelesBuild
       resource noraneko resource/ contentaccessible=yes
       resource noraneko-builtin resource-builtin/ contentaccessible=yes
       content noraneko-pages-aboutdialog aboutdialog/ contentaccessible=yes
-      override chrome://browser/content/aboutDialog.xhtml chrome://noraneko-pages-aboutdialog/content/aboutDialog.xhtml
+      override chrome://browser/content/aboutDialog.xhtml chrome://noraneko-pages-aboutdialog/content/aboutDialog.html
       content noraneko-settings settings/ contentaccessible=yes
       content noraneko-fonts fonts/ contentaccessible=yes
       category browser-window-domcontentloaded resource://noraneko/modules/NoranekoWindow.sys.mjs NoranekoWindow.onDOMContentLoaded

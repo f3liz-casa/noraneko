@@ -17,7 +17,7 @@
   "scripts": {
     "feles-build": "ruby tools/feles-build.rb",
     "launcher": "ruby tools/launcher.rb",
-    "test:tools": "ruby tools/test/dev_browser_test.rb && ruby tools/test/gecko_lock_test.rb && ruby tools/test/drops_spec_test.rb && ruby tools/test/injector_test.rb && ruby tools/test/language_test.rb",
+    "test:tools": "ruby tools/test/dev_browser_test.rb && ruby tools/test/gecko_lock_test.rb && ruby tools/test/drops_spec_test.rb && ruby tools/test/injector_test.rb && ruby tools/test/language_test.rb && ruby tools/test/packer_test.rb",
     "spec:gen": "ruby tools/scripts/gen-spec.rb",
     "readings:gen": "node tools/scripts/gen-readings.ts",
     "test:spec": "node --test spec/spec_test.ts",

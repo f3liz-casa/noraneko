@@ -25,6 +25,12 @@ class InjectorTest < Minitest::Test
     end
   end
 
+  # 「このブラウザーについて」の行き先が .xhtml のままで、flat 配置では開かなかった
+  def test_about_dialog_points_at_the_page_we_build
+    name = FelesBuild::Injector::FLAT_MANIFEST[%r{pages-aboutdialog/content/(\S+)$}, 1]
+    assert_path_exists FelesBuild::Defines.in_root("browser-features", "pages-aboutDialog", "public", name)
+  end
+
   def test_every_mount_has_a_manifest_line
     used = FelesBuild::Injector::FLAT_MANIFEST.lines.filter_map do |line|
       words = line.split
