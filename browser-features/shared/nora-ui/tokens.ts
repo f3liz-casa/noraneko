@@ -4,7 +4,7 @@
 // 決まり(docs/decisions/0009)は「伝わるデザイン」(tsutawarudesign.com)から:
 //
 //   色      一枚のページに 4 色まで: 紙(背景)・墨(文字)・ページの色・強調(桃)。
-//           赤と緑で意味を分けない。うまくいった = 水色と ✓ の絵、気をつけて = 桃と ! の絵(ICON)。言葉も必ず添える。
+//           赤と緑で意味を分けない。うまくいった = 水色と ✓ の絵、気をつけて = 桃と ! の絵、知らせ(新しい版など)= ページの色と ↑ の絵(ICON)。言葉も必ず添える。
 //           背景はほぼ無彩色。色の地が欲しいときは灰色(「裏」がそれ)。
 //   文字組み 日本語は行間 1.75・字間 0.04em。英語と pref の名前は字間 0。左揃え。語の途中で切らない。
 //   形      まとまりは薄い塗りと余白で。枠線・罫線・影は使わない。角丸は外 12px・内 8px の二つ。
@@ -68,6 +68,10 @@ export const ICON_OK = svg(
 );
 export const ICON_CAUTION = svg(
   "M8 .9c.52 0 1 .28 1.26.73l6.3 10.94c.56.97-.14 2.18-1.26 2.18H1.7c-1.12 0-1.82-1.21-1.26-2.18L6.74 1.63C7 1.18 7.48.9 8 .9Zm-.95 4.3.25 5.1h1.4l.25-5.1Zm.95 6.15a.95.95 0 1 0 0 1.9.95.95 0 0 0 0-1.9Z",
+);
+/** 新しい版がある、のような知らせ(危険ではない)。丸の中の上向きの矢 */
+export const ICON_NEWS = svg(
+  "M8 .5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15Zm0 3.6a.9.9 0 0 0-.64.26L4.6 7.12a.9.9 0 1 0 1.27 1.27L7.1 7.16v4.04a.9.9 0 0 0 1.8 0V7.16l1.23 1.23a.9.9 0 1 0 1.27-1.27L8.64 4.36A.9.9 0 0 0 8 4.1Z",
 );
 /** ::before に書く形。大きさは字に合わせる(1.05em)。字が無い印(絵だけ)は .bare で隙間を消す */
 export const ICON = `content: ""; display: inline-block; flex: none; width: 1.05em; height: 1.05em; margin-inline-end: 0.32em;
@@ -191,7 +195,8 @@ code, kbd, pre, .nu-latin { font-family: var(--mono); letter-spacing: 0; }
 .nu-mark { font-size: 0.84rem; font-weight: var(--bold); }
 .nu-mark.ok { color: var(--ok-ink); }
 .nu-mark.ok { --nu-icon: ${ICON_OK}; }
-.nu-mark.ok::before, .nu-mark.caution::before, .nu-caution::before { ${ICON} }
+.nu-mark.ok::before, .nu-mark.caution::before, .nu-mark.news::before, .nu-caution::before { ${ICON} }
+.nu-mark.news { color: var(--page-ink); --nu-icon: ${ICON_NEWS}; }
 .nu-mark.bare::before { margin-inline-end: 0; }
 .nu-mark.caution { color: var(--accent-ink); }
 .nu-mark.caution, .nu-caution { --nu-icon: ${ICON_CAUTION}; }

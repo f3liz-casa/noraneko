@@ -10,7 +10,27 @@ export function keyLabel(k: string): string {
   return k.replace(/\bAccel\b/g, mac ? "⌘" : "Ctrl").replace(/\+/g, mac ? "" : "+");
 }
 
-/** 組んだ側が「宣言した以外のことはできない」と印を押したか(全部の entry に) */
+/**
+ * どこまで約束できるか。
+ *
+ *   sealed   配ってくれる所の署名が通り、組んだ側の印(または sandbox の形)がある。宣言した行が天井だと言える
+ *   claimed  印や形はあるが、署名が確かめられない。印も殻も xpi の中にあるので、だれでも書ける ──
+ *            天井の約束はしない。「作った側はこう書いている。何でもできると思って読む」
+ *   open     自分の JS を窓の中で動かす。書いてあること全部ができる
+ *
+ * 印(actor.json の sandbox)を守らせるのは、build が着せた殻そのもの。殻も同じ xpi に入っているので、
+ * 署名が通らなければ、殻が本物かどうかも分からない。
+ */
+export type Bound = "sealed" | "claimed" | "open";
+
+export function boundOf(seen: DropInspection, sandboxShape: boolean): Bound {
+  const signed = seen.attestations.length > 0 && seen.attestations.every((a) => a.ok);
+  const shaped = stamped(seen) || sandboxShape;
+  if (!shaped) return "open";
+  return signed ? "sealed" : "claimed";
+}
+
+/** 組んだ側が「宣言した以外のことはできない」と印を押したか(全部の entry に)。**署名とは別**: 約束に使うのは boundOf */
 export const stamped = (seen: DropInspection): boolean =>
   (seen.entries ?? []).length > 0 && seen.entries.every((e) => !!e.stamp);
 

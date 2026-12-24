@@ -9,7 +9,7 @@
 //   about:nora:drops#sample=offline    registry に届かない
 //   about:nora:drops#sample=mismatch   入れる前の照合で、file が合わない
 //
-// 並ぶものは noraneko-registry の drop.toml から写した(一言・宣言した行・版)。「確認できない一枚」だけは作りもの。
+// 並ぶものは noraneko-registry の drop.toml から写した(一言・宣言した行・版)。「見本:」で始まる二枚だけは作りもの。
 
 import type { CatalogItem, DropInspection, DropStartupReport, DropsApi, InstalledDrop, Registry } from "./privileged.ts";
 
@@ -103,6 +103,15 @@ const FIX: Fixture[] = [
       { name: "commands", ja: "ブラウザの、この命令を実行します: 新しいタブ" },
       { name: "menu", ja: "ブラウザのこの menu に、行を混ぜます: タブの右クリック" },
     ],
+  },
+  {
+    // 署名は通らないのに、自分で「宣言した以外はできない」の印を書いている一枚。頁は天井の約束をしてはいけない
+    uuid: "00000000-0000-4000-8000-0000000c1a1d", name: "sample-claimed", version: "0.1.0",
+    note: "見本: 印はあるが確かめられない一枚(sandbox の印を自分で書いている。署名は合わない)",
+    matches: ["chrome://browser/content/browser.xhtml"],
+    permissions: { current_url: true },
+    grants: [{ name: "current_url", ja: "いま見ているタブの URL を知ります" }],
+    signed: false,
   },
   {
     uuid: "00000000-0000-4000-8000-00000000a11e", name: "sample-unchecked", version: "0.1.0",

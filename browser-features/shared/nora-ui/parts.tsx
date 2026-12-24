@@ -118,7 +118,7 @@ export function Switch({ checked, onChange, disabled, label }: {
 }
 
 /** 印。絵(✓ / !)は css の ::before。言葉を添えないときは label を渡す(読み上げのために) */
-export function Mark({ kind, children, label }: { kind: "ok" | "caution"; children?: ComponentChildren; label?: string }) {
+export function Mark({ kind, children, label }: { kind: "ok" | "caution" | "news"; children?: ComponentChildren; label?: string }) {
   if (children === undefined || children === null || children === "") {
     return <span class={`nu-mark ${kind} bare`} role="img" aria-label={label} />;
   }

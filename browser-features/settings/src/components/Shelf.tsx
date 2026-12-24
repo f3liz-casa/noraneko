@@ -43,7 +43,7 @@ export function Shelf({ items, installed, onOpen }: {
               {w.rest && <span class="desc">{w.rest}</span>}
               <span class="foot">
                 {have
-                  ? (update ? <Mark kind="caution">{t("drops.mark.update")}</Mark> : <Mark kind="ok">{t("drops.mark.installed")}</Mark>)
+                  ? (update ? <Mark kind="news">{t("drops.mark.update")}</Mark> : <Mark kind="ok">{t("drops.mark.installed")}</Mark>)
                   : (i.rekor === null ? <Mark kind="caution">{t("drops.mark.unchecked")}</Mark> : <span class="checked">{t("drops.mark.checked")}</span>)}
                 <span class="slug">{i.name}</span>
                 {w.other && <span class="slug">{t("drops.word.other")}</span>}

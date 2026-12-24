@@ -135,6 +135,7 @@ export function Drops() {
               onInstall={() => install(seen)}
               onRead={() => { setAsk(false); setReading(true); }}
               onRemove={v !== undefined ? () => remove(seen.uuid, name) : undefined}
+              onBack={() => { setSeen(null); task.clear(); }}
             />
           )}
       </Frame>
@@ -156,7 +157,7 @@ export function Drops() {
           {failed.map((f) => (
             <div class="nu-caution away" key={f.registry}>
               <p>{t("drops.shelf.failed", { registry: f.registry })}</p>
-              <p class="why">{f.reason}</p>
+              <details class="why"><summary>{t("drops.shelf.details")}</summary>{f.reason}</details>
               <button class="nu-btn" onClick={() => setTick(tick + 1)}>{t("drops.shelf.retry")}</button>
             </div>
           ))}
@@ -193,7 +194,7 @@ export function Drops() {
                       <button class="nu-link have-name" onClick={() => inspect(i.uuid, i.registry)}>{w.head}</button>
                       <span class="have-sub">
                         <span class="slug">{i.name}</span>
-                        {update && <Mark kind="caution">{t("drops.mark.update")}</Mark>}
+                        {update && <Mark kind="news">{t("drops.mark.update")}</Mark>}
                         <Woke report={startup} uuid={i.uuid} />
                       </span>
                       <code class="nu-key">{(installed[i.uuid]?.versions ?? []).join(", ")} · {i.registry}</code>
@@ -260,7 +261,7 @@ function Startup({ report }: { report: DropStartupReport | null }) {
     <p class="nu-msg">
       <Mark kind="ok">{t("drops.startup.woke", { n: all.length - bad.length })}</Mark>
       {bad.length > 0 && <> <Mark kind="caution">{t("drops.startup.fell", { n: bad.length })}</Mark></>}
-      {" "}<span class="nu-desc">({secs(report.ms)})</span>
+      {" "}<span class="nu-key">{secs(report.ms)}</span>
     </p>
   );
 }
@@ -270,7 +271,7 @@ function Woke({ report, uuid }: { report: DropStartupReport | null; uuid: string
   if (!report || resting) return null;
   const e = report.entries[uuid];
   if (!e) return <span class="nu-desc">{report.running ? t("drops.startup.running") : t("drops.startup.thisRun")}</span>;
-  if (e.ok) return <span class="nu-desc">{t("drops.startup.wokeOne", { s: secs(e.ms) })}</span>;
+  if (e.ok) return <span class="nu-desc">{t("drops.startup.wokeOne")} <span class="nu-key">{secs(e.ms)}</span></span>;
   return <Mark kind="caution"><span title={e.error}>{t("drops.startup.fellOne", { error: e.error ?? "" })}</span></Mark>;
 }
 

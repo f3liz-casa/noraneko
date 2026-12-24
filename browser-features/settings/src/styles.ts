@@ -21,6 +21,8 @@ input::placeholder { color: var(--muted); }
 /* 頭の一言。棚・入っている・配ってくれる所の、それぞれ最初の一行 */
 .lead { margin: 0 0 0.8rem; font-size: 0.98rem; max-width: 46rem; }
 .sample-note { margin: 0 0 1rem; padding: 0.55rem 0.9rem; border-radius: var(--r-in); background: var(--page); color: var(--page-ink); font-size: 0.88rem; font-weight: var(--bold); }
+/* 札の名前(rename-tab など)は正体。ふだんは名前の頭で足りるので、裏を見るときだけ */
+:root:not([data-ura="on"]) .slug { display: none; }
 .slug { font-family: var(--mono); letter-spacing: 0; font-size: 0.76rem; color: var(--muted); }
 .empty { padding: 1.6rem 1.2rem; border-radius: var(--r-out); background: var(--card); margin: 0.6rem 0 1.2rem; }
 .empty-head { margin: 0 0 0.3rem; font-weight: var(--bold); }
@@ -30,6 +32,7 @@ input::placeholder { color: var(--muted); }
 .nu-caution.away p:first-child { --nu-icon: ${ICON_CAUTION}; }
 .nu-caution.away p { margin: 0; }
 .nu-caution.away p:first-child::before { ${ICON} }
+.nu-caution.away .why summary { cursor: pointer; font-family: var(--font); font-size: 0.84rem; }
 .nu-caution.away .why { font-family: var(--mono); letter-spacing: 0; font-size: 0.78rem; opacity: 0.85; overflow-wrap: anywhere; }
 
 /* 棚: 一件が一枚の札(塗りだけ)。名前は一言の頭、札(name)は小さく正体として */
@@ -110,7 +113,8 @@ kbd { font-family: var(--mono); letter-spacing: 0; font-size: 0.78rem; padding: 
 /* できるようになること */
 .can-head { margin: 0 0 0.4rem; }
 .can-list { margin: 0 0 0.6rem; padding-inline-start: 1.2rem; display: grid; gap: 0.3rem; font-size: 0.92rem; line-height: 1.6; }
-.can .nu-desc { margin: 0; font-size: 0.84rem; }
+.can .nu-desc { margin: 0 0 0.5rem; font-size: 0.84rem; }
+.can-sub { margin: 0.4rem 0 0.3rem; font-size: 0.84rem; color: var(--muted); }
 
 /* 入れる前の、もう一度 */
 .spin { display: inline-block; width: 0.8em; height: 0.8em; margin-inline-end: 0.4em;
@@ -125,6 +129,10 @@ kbd { font-family: var(--mono); letter-spacing: 0; font-size: 0.78rem; padding: 
 .ask-list dt { font-size: 0.86rem; opacity: 0.8; padding-top: 0.1rem; }
 .ask-list dd { margin: 0; font-size: 0.92rem; }
 .ask .nu-mark.ok, .ask .nu-mark.caution { color: inherit; }
+.can-list li.strong, .ask-can li.strong { font-weight: var(--bold); }
+.ask-lead { margin: -0.3rem 0 0.9rem; font-size: 0.95rem; font-weight: var(--bold); }
+.nu-btn.risky { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 0.2em; font-weight: 400; }
+.ask .nu-btn.risky { color: inherit; }
 .ask-can { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.2rem; font-size: 0.88rem; line-height: 1.55; }
 .ask-files { font-family: var(--mono); letter-spacing: 0; font-size: 0.78rem; overflow-wrap: anywhere; }
 .ask .drop-actions { margin: 0; }

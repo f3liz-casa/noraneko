@@ -10,14 +10,17 @@
 //   読むところ      この drop 自身の字は何行か(残りは殻と build の産物と library)
 
 import type { DropInspection } from "../lib/privileged.ts";
+import { allAttested } from "../lib/privileged.ts";
 import { VOCABULARY, shapeOf } from "../lib/shape.ts";
-import { linesOf } from "../lib/grants.ts";
+import { boundOf, linesOf } from "../lib/grants.ts";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
 export function Summary({ seen }: { seen: DropInspection }) {
   const s = shapeOf(seen);
   // 宣言した行が読めれば、その drop の行だけ。古い xpi は殻の語彙ぜんぶ(天井)
   const lines = linesOf(seen);
+  // 天井の約束は、署名が通ったときだけ。印や形があっても、確かめられなければ「書いてある」と言うだけ
+  const bound = boundOf(seen, s.sandboxed);
   return (
     <div class="summary">
       <div class="sum-row">
@@ -33,7 +36,13 @@ export function Summary({ seen }: { seen: DropInspection }) {
       <div class="sum-row">
         <span class="sum-k">{t("drops.sum.can")}</span>
         <span class="sum-v">
-          {s.sandboxed
+          {bound === "claimed" && (
+            <>
+              <b>{t("drops.sum.claimed")}</b> — {t("drops.sum.claimedRest")}
+              {lines && lines.length > 0 && <ul class="sum-list">{lines.map((l) => <li key={l.text}>{l.text}</li>)}</ul>}
+            </>
+          )}
+          {bound === "claimed" ? null : bound === "sealed"
             ? (
               <>
                 <b>{lines ? t("drops.sum.declared") : t("drops.sum.allHere")}</b> — {t("drops.sum.allHereRest")}
@@ -64,7 +73,7 @@ export function Summary({ seen }: { seen: DropInspection }) {
         <span class="sum-v">
           <b>{t("drops.facts.readingText", { files: s.own.files, lines: s.own.lines })}</b>
           <span class="sum-sub">
-            {t("drops.sum.rest", { shell: s.shell.lines })}
+            {t(allAttested(seen) ? "drops.sum.rest" : "drops.sum.restUnsigned", { shell: s.shell.lines })}
             {s.shell.copies > 1 && t("drops.sum.copies", { n: s.shell.copies })}
             {" / "}{t("drops.sum.built", { n: s.built.lines })}
             {s.deps > 0 && ` / ${t("drops.sum.deps", { n: s.deps })}`}

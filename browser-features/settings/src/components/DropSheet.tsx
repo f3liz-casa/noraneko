@@ -24,7 +24,8 @@ function Stamp({ a, registry }: { a: AttestationCheck; registry: string }) {
   );
 }
 
-function Entry({ e, shell }: { e: InspectedEntry; shell: Set<string> }) {
+/** ok: 署名が通ったか。通らなければ、殻と組んだものも「読まなくていい」とは言わず、畳まない */
+function Entry({ e, shell, ok }: { e: InspectedEntry; shell: Set<string>; ok: boolean }) {
   const own = e.sources.filter((s) => !shell.has(s.text));
   const same = e.sources.filter((s) => shell.has(s.text));
   return (
@@ -36,9 +37,9 @@ function Entry({ e, shell }: { e: InspectedEntry; shell: Set<string> }) {
       <span class="fact">{t("drops.sheet.functions")}: {e.functions.join(", ") || t("drops.sheet.none")}</span>
       <Files title={t("drops.sheet.own")} note={t("drops.sheet.ownNote")}
         files={own.map((s) => ({ path: s.path, text: s.text }))} />
-      <Files fold title={t("drops.sheet.shell")} note={t("drops.sheet.shellNote")}
+      <Files fold={ok} title={t("drops.sheet.shell")} note={t(ok ? "drops.sheet.shellNote" : "drops.sheet.shellNoteUnsigned")}
         files={same.map((s) => ({ path: s.path, text: s.text }))} />
-      <Files fold title={t("drops.sheet.run")} note={t("drops.sheet.runNote")}
+      <Files fold={ok} title={t("drops.sheet.run")} note={t(ok ? "drops.sheet.runNote" : "drops.sheet.runNoteUnsigned")}
         files={e.files.map((f) => ({ path: f.path, text: f.text }))} />
     </div>
   );
@@ -91,7 +92,7 @@ export function DropSheet({ seen, busy, onInstall }: { seen: DropInspection; bus
         <span class="k">{seen.name}</span> <code class="code">{seen.uuid}</code> <span>· {seen.registry.name}</span></p>
       {seen.attestations.map((a) => <Stamp key={a.who} a={a} registry={seen.registry.name} />)}
       <Summary seen={seen} />
-      {seen.entries.map((e) => <Entry key={e.id} e={e} shell={shell} />)}
+      {seen.entries.map((e) => <Entry key={e.id} e={e} shell={shell} ok={ok} />)}
       {(seen.deps ?? []).map((d) => <Dep key={d.uuid} d={d} registry={seen.registry.name} />)}
       {!ok && <Caution />}
       <div class="actions">

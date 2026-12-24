@@ -11,7 +11,7 @@
 // 前は「動く場所 / できること / 読むところ / 作った人 / source」の五行が同じ重さで並んでいて、
 // 何から読めばいいか分からなかった。開発者の言葉(sha256、xpi、uuid、Rekor)は「中身を読む」と「裏」へ。
 //
-// 安全の知らせ(署名が無い・合わない、file が合わない、自分の JS で何でもできる)は、
+// 安全の知らせ(署名が無い・合わない、file が合わない、自分の JS で何でもできる、確かめられない印)は、
 // 言いかたをやわらかくしても、**意味は弱めない**。ボタンの字も、その知らせに合わせて変わる。
 //
 // ここに出ているものは全部、落として sha256 を確かめた xpi の中から読んだもの。まだ何も実行していない。
@@ -22,26 +22,29 @@ import { allAttested } from "../lib/privileged.ts";
 import { drops } from "../lib/api.ts";
 import { contactHref, contactList } from "../lib/contact.ts";
 import { VOCABULARY, shapeOf } from "../lib/shape.ts";
-import { areasOf, linesOf, stamped } from "../lib/grants.ts";
+import { areasOf, boundOf, linesOf, type Bound } from "../lib/grants.ts";
 import { wordsOf } from "../lib/words.ts";
 import { WindowMap } from "./WindowMap.tsx";
 import { Mark, Tile } from "@nora/shared/nora-ui/parts.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
-export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemove, ask }: {
+export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemove, onBack, ask }: {
   seen: DropInspection;
   installedVersion?: string;
   busy: boolean;
   onInstall: () => void | Promise<unknown>;
   onRead: () => void;
   onRemove?: () => void;
+  /** 棚へ戻る(確かめられないときは、これがいちばん押しやすいボタン) */
+  onBack: () => void;
   /** 「中身を読む」から戻ってきて、そのまま入れる前の確かめへ */
   ask?: boolean;
 }) {
   const ok = allAttested(seen);
   const s = shapeOf(seen);
   const lines = linesOf(seen);
-  const sealed = stamped(seen) || (lines === null && s.sandboxed);
+  // 天井の約束ができるのは、署名が通ったときだけ(lib/areas.ts の boundOf)
+  const bound = boundOf(seen, s.sandboxed);
   const w = wordsOf({ name: seen.name, note: seen.manifest.note, notes: seen.manifest.notes });
   const version = seen.entries[0]?.version ?? "?";
   const have = installedVersion !== undefined;
@@ -80,9 +83,12 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
           {w.rest && <p class="drop-rest">{w.rest}</p>}
           <p class="drop-meta">
             <span class="slug">{seen.name}</span>
-            {ok ? <Mark kind="ok">{t("drops.mark.checked")}</Mark> : <Mark kind="caution">{t("drops.mark.unchecked")}</Mark>}
+            {/* 照らして合わなかったら、署名の「確認ずみ」は出さない(判子はあるのに中身が違う、が一番まぎらわしかった) */}
+            {check && !check.ok
+              ? <Mark kind="caution">{t("drops.mark.mismatch")}</Mark>
+              : ok ? <Mark kind="ok">{t("drops.mark.checked")}</Mark> : <Mark kind="caution">{t("drops.mark.unchecked")}</Mark>}
             {have && (update
-              ? <Mark kind="caution">{t("drops.page.haveOlder", { v: installedVersion ?? "" })}</Mark>
+              ? <Mark kind="news">{t("drops.page.haveOlder", { v: installedVersion ?? "" })}</Mark>
               : <Mark kind="ok">{t("drops.mark.installed")}</Mark>)}
             {w.other && <span class="nu-desc">{t("drops.word.other")}</span>}
             <code class="nu-key">{version} · {seen.registry.name} · {seen.uuid}</code>
@@ -90,13 +96,25 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
         </div>
       </header>
 
-      {step === null && (
-        <div class="drop-actions">
-          <button class={`nu-btn big ${ok ? "primary" : "caution"}`} disabled={busy} onClick={press}>{label}</button>
-          {have && onRemove && <button class="nu-btn" disabled={busy} onClick={onRemove}>{t("drops.remove")}</button>}
-          <button class="nu-btn quiet" disabled={busy} onClick={onRead}>{t("drops.page.read")}</button>
-        </div>
-      )}
+      {/* 確かめられないものは、注意を先に読む。ボタンより上に */}
+      {!ok && step !== "ask" && <p class="nu-caution">{t("drops.page.uncheckedNote")}</p>}
+
+      {step === null && (ok
+        ? (
+          <div class="drop-actions">
+            <button class="nu-btn big primary" disabled={busy} onClick={press}>{label}</button>
+            {have && onRemove && <button class="nu-btn" disabled={busy} onClick={onRemove}>{t("drops.remove")}</button>}
+            <button class="nu-btn quiet" disabled={busy} onClick={onRead}>{t("drops.page.read")}</button>
+          </div>
+        )
+        : (
+          // 危ないときほど「入れる」が押しやすかった(読み手役三人とも)。いちばん押しやすいのは、戻るほう
+          <div class="drop-actions">
+            <button class="nu-btn big primary" disabled={busy} onClick={onBack}>{t("drops.page.back")}</button>
+            {have && onRemove && <button class="nu-btn" disabled={busy} onClick={onRemove}>{t("drops.remove")}</button>}
+            <button class="nu-btn quiet risky" disabled={busy} onClick={press}>{have ? label : t("drops.page.installUnchecked")}</button>
+          </div>
+        ))}
       {step === "checking" && (
         <div class="drop-actions"><button class="nu-btn primary big" disabled><span class="spin" /> {t("drops.page.checking")}</button></div>
       )}
@@ -105,7 +123,7 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
           title={w.head}
           signed={ok}
           check={check}
-          sealed={sealed}
+          bound={bound}
           lines={lines}
           busy={busy}
           onYes={async () => { await onInstall(); setStep(null); setCheck(null); }}
@@ -113,8 +131,6 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
           onRead={onRead}
         />
       )}
-
-      {!ok && <p class="nu-caution">{t("drops.page.uncheckedNote")}</p>}
 
       {seen.shots?.length ? (
         <div class="drop-shots">
@@ -127,15 +143,19 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
         <h3 class="act-k">{t("drops.act.when")}</h3>
         <div class="act-v">
           <div class="when">
-            <WindowMap a={areasOf(seen)} />
-            <Can lines={lines} sealed={sealed} webFrame={s.webFrame} onRead={onRead} />
+            <WindowMap a={areasOf(seen)} sure={bound === "sealed"} />
+            <Can lines={lines} bound={bound} webFrame={s.webFrame} onRead={onRead} />
           </div>
         </div>
       </section>
 
       <section class="act">
         <h3 class="act-k">{t("drops.act.undo")}</h3>
-        <div class="act-v"><p>{t("drops.act.undoText")}</p></div>
+        <div class="act-v">
+          {bound === "sealed"
+            ? <p>{t("drops.act.undoText")}</p>
+            : <><p>{t("drops.act.undoOff")}</p><p class="nu-desc">{t(bound === "open" ? "drops.act.undoOpen" : "drops.act.undoClaimed")}</p></>}
+        </div>
       </section>
 
       <section class="act">
@@ -143,8 +163,8 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
         <div class="act-v">
           <p>
             {ok
-              ? t("drops.act.fromChecked", { registry: seen.registry.name })
-              : t("drops.act.fromUnchecked", { registry: seen.registry.name })}
+              ? t("drops.act.fromChecked", { registry: seen.registry.name, who: seen.registry.name === "f3liz" ? t("drops.act.defaultWho") : "" })
+              : t("drops.act.fromUnchecked", { registry: seen.registry.name, who: seen.registry.name === "f3liz" ? t("drops.act.defaultWho") : "" })}
           </p>
           {contacts.length > 0 && (
             <p class="nu-desc">
@@ -158,50 +178,69 @@ export function Store({ seen, installedVersion, busy, onInstall, onRead, onRemov
         </div>
       </section>
 
-      <p class="drop-foot">{t("drops.page.foot")}</p>
+      <p class="drop-foot">{t(ok ? "drops.page.foot" : "drops.page.footUnsigned")}</p>
     </article>
   );
 }
 
 /**
- * 入れると、何ができるようになるか。宣言を読めた drop は **その drop の行だけ**。
+ * 入れると、何ができるようになるか。署名が通って印のある drop は **その drop の行だけ**(天井)。
  * 古い xpi(宣言が無い)は、前と同じく殻の語彙ぜんぶを天井として出す。
+ * 署名が確かめられない drop は、行があっても天井とは言わない ── 作った側が書いた行として見せ、
+ * 何でもできると思って読む、と言う。
  */
-function Can({ lines, sealed, webFrame, onRead }: {
+function Can({ lines, bound, webFrame, onRead }: {
   lines: ReturnType<typeof linesOf>;
-  sealed: boolean;
+  bound: Bound;
   webFrame: boolean;
   onRead: () => void;
 }) {
-  if (!sealed) {
+  if (bound === "open") {
     return (
       <div class="can">
         <p class="can-head"><b>{t("drops.can.ownJs")}</b></p>
-        <p class="nu-desc">{t("drops.can.ownJsRest")} <button class="nu-link" onClick={onRead}>{t("drops.page.read")}</button></p>
+        <p class="nu-desc">{t("drops.can.ownJsRest")}</p>
+        <p class="nu-desc"><button class="nu-link" onClick={onRead}>{t("drops.can.readCode")}</button></p>
       </div>
     );
   }
   const list = lines ?? VOCABULARY.map((v) => ({ name: v, text: t(`drops.vocab.${v}`), ja: false }));
+  const items = list.length > 0 && (
+    <ul class="can-list">
+      {list.map((l) => (
+        <li key={l.text} class={"strong" in l && l.strong ? "strong" : ""}>
+          {l.text}{l.ja && <span class="nu-desc"> {t("drops.word.jaLine")}</span>}
+        </li>
+      ))}
+      {!lines && webFrame && <li>{t("drops.facts.webFrame")}</li>}
+    </ul>
+  );
+  if (bound === "claimed") {
+    return (
+      <div class="can">
+        <p class="can-head"><b>{t("drops.can.claimed")}</b></p>
+        <p class="nu-desc">{t("drops.can.claimedRest")}</p>
+        <p class="nu-desc"><button class="nu-link" onClick={onRead}>{t("drops.can.readCode")}</button></p>
+        {items && <p class="can-sub">{t("drops.can.claimedList")}</p>}
+        {items}
+      </div>
+    );
+  }
   return (
     <div class="can">
       <p class="can-head">{lines && lines.length === 0 ? t("drops.can.nothing") : t("drops.can.head")}</p>
-      {list.length > 0 && (
-        <ul class="can-list">
-          {list.map((l) => <li key={l.text}>{l.text}{l.ja && <span class="nu-desc"> {t("drops.word.jaLine")}</span>}</li>)}
-          {!lines && webFrame && <li>{t("drops.facts.webFrame")}</li>}
-        </ul>
-      )}
+      {items}
       <p class="nu-desc">{lines ? t("drops.can.sealed") : t("drops.can.ceiling")}</p>
     </div>
   );
 }
 
 /** 入れる前の、もう一度。照らした結果・変わること・戻しかたを一つにまとめて、それから押す */
-function Ask({ title, signed, check, sealed, lines, busy, onYes, onNo, onRead }: {
+function Ask({ title, signed, check, bound, lines, busy, onYes, onNo, onRead }: {
   title: string;
   signed: boolean;
   check: { ok: boolean; checked: number; bad: string[] } | null;
-  sealed: boolean;
+  bound: Bound;
   lines: ReturnType<typeof linesOf>;
   busy: boolean;
   onYes: () => void;
@@ -209,37 +248,52 @@ function Ask({ title, signed, check, sealed, lines, busy, onYes, onNo, onRead }:
   onRead: () => void;
 }) {
   const matched = !!check?.ok;
-  const good = matched && signed && sealed;
+  // 署名が通り、照らして合った。自分の JS で動くものでも、ここは配る所のレビューを通っている
+  const good = matched && signed;
   const yes = !matched ? t("drops.ask.yesMismatch") : !signed ? t("drops.ask.yesUnchecked") : t("drops.ask.yes");
+  const bad = !(matched && signed);
   return (
     <div class={`ask ${matched && signed ? "" : "bad"}`} role="group" aria-label={t("drops.ask.title", { name: title })}>
-      <p class="ask-head">{t("drops.ask.title", { name: title })}</p>
+      <p class="ask-head">{bad ? t("drops.ask.titleBad") : t("drops.ask.title", { name: title })}</p>
+      {bad && <p class="ask-lead">{t(!matched ? "drops.ask.mismatch" : "drops.page.uncheckedNote")}</p>}
       <dl class="ask-list">
         <dt>{t("drops.ask.checked")}</dt>
         <dd>
           {matched
             ? (signed
               ? <Mark kind="ok">{t("drops.ask.match", { n: check?.checked ?? 0 })}</Mark>
-              : <span>{t("drops.ask.matchUnsigned", { n: check?.checked ?? 0 })}</span>)
-            : <><Mark kind="caution">{t("drops.ask.mismatch")}</Mark> <span class="ask-files">{check?.bad.join(", ")}</span></>}
-          {!signed && <><br /><Mark kind="caution">{t("drops.ask.unsigned")}</Mark></>}
+              : <Mark kind="caution">{t("drops.ask.matchUnsigned")}</Mark>)
+            : <><Mark kind="caution">{t("drops.mark.mismatch")}</Mark> <span class="ask-files nu-key">{check?.bad.join(", ")}</span></>}
+          {!signed && matched === false && <><br /><Mark kind="caution">{t("drops.ask.unsigned")}</Mark></>}
         </dd>
         <dt>{t("drops.ask.changes")}</dt>
         <dd>
-          {sealed
+          {bound === "sealed"
             ? (lines
               ? (lines.length
-                ? <ul class="ask-can">{lines.map((l) => <li key={l.text}>{l.text}</li>)}</ul>
+                ? <ul class="ask-can">{lines.map((l) => <li key={l.text} class={l.strong ? "strong" : ""}>{l.text}</li>)}</ul>
                 : t("drops.can.nothing"))
               : t("drops.can.ceilingShort"))
-            : <><b>{t("drops.can.ownJs")}</b> <button class="nu-link" onClick={onRead}>{t("drops.ask.readFirst")}</button></>}
+            : <b>{t(bound === "open" ? "drops.can.ownJs" : "drops.can.claimed")}</b>}
         </dd>
         <dt>{t("drops.act.undo")}</dt>
-        <dd>{t("drops.ask.undo")}</dd>
+        <dd>{bound === "sealed" && good ? t("drops.ask.undo") : t("drops.ask.undoOff")}</dd>
       </dl>
       <div class="drop-actions">
-        <button class={`nu-btn ${good ? "primary" : "caution"}`} disabled={busy} onClick={onYes}>{yes}</button>
-        <button class="nu-btn quiet" disabled={busy} onClick={onNo}>{t("drops.ask.no")}</button>
+        {!good
+          ? (
+            <>
+              <button class="nu-btn primary" disabled={busy} onClick={onNo}>{t("drops.ask.noBad")}</button>
+              <button class="nu-btn quiet risky" disabled={busy} onClick={onYes}>{yes}</button>
+              <button class="nu-btn quiet" disabled={busy} onClick={onRead}>{t("drops.can.readCode")}</button>
+            </>
+          )
+          : (
+            <>
+              <button class="nu-btn primary" disabled={busy} onClick={onYes}>{yes}</button>
+              <button class="nu-btn quiet" disabled={busy} onClick={onNo}>{t("drops.ask.no")}</button>
+            </>
+          )}
       </div>
     </div>
   );

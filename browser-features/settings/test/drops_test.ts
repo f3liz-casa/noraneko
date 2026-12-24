@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { split } from "../src/lib/split.ts";
-import { areasOf, keyLabel, stamped } from "../src/lib/areas.ts";
+import { areasOf, boundOf, keyLabel, stamped } from "../src/lib/areas.ts";
 import { sampleApi } from "../src/lib/sample.ts";
 
 test("一言の頭を名前にする。括弧の中は、残りへ", () => {
@@ -43,4 +43,17 @@ test("見本の棚: 確認できない一枚は、宣言も印も無い(読む�
   assert.equal(stamped(d), false);
   assert.equal(d.attestations.every((x) => x.ok), false);
   assert.equal((await sampleApi("mismatch").verifyDrop(d)).ok, false);
+});
+
+test("天井の約束は署名が通ったときだけ。印を自分で書いた署名なしの一枚は claimed", async () => {
+  const api = sampleApi("");
+  const sealed = await api.inspectDrop("ef4fa247-aeec-497c-8166-134af654cde9");
+  assert.equal(boundOf(sealed, true), "sealed");
+  const claimed = await api.inspectDrop("00000000-0000-4000-8000-0000000c1a1d");
+  assert.equal(stamped(claimed), true, "印はある");
+  assert.equal(boundOf(claimed, true), "claimed", "でも署名が通らないので、約束しない");
+  // sandbox の形(actor.ts の字)だけでも、署名なしなら同じ
+  assert.equal(boundOf({ ...claimed, entries: claimed.entries.map((e) => ({ ...e, stamp: null })) }, true), "claimed");
+  const open = await api.inspectDrop("00000000-0000-4000-8000-00000000a11e");
+  assert.equal(boundOf(open, false), "open");
 });

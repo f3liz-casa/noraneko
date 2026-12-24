@@ -11,7 +11,8 @@
 import type { Areas } from "../lib/grants.ts";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
-export function WindowMap({ a }: { a: Areas }) {
+/** sure: 宣言が署名で確かめられたか。確かめられなければ「これより広く触るかもしれない」と添える */
+export function WindowMap({ a, sure }: { a: Areas; sure: boolean }) {
   const lit = (on: boolean) => (on ? "wm-lit" : "wm-off");
   const legend: string[] = [];
   if (a.window && !a.tabs && !a.menu && !a.side && !a.looks) legend.push(t("drops.map.window"));
@@ -47,7 +48,7 @@ export function WindowMap({ a }: { a: Areas }) {
             {a.keys.length > 4 && <span class="nu-desc"> {t("drops.map.moreKeys", { n: a.keys.length - 4 })}</span>}
           </p>
         )}
-        <p class="wm-note">{t("drops.map.note")}</p>
+        <p class="wm-note">{t(sure ? "drops.map.note" : "drops.map.noteUnsure")}</p>
       </figcaption>
     </figure>
   );
