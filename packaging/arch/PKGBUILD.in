@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MPL-2.0
+# Arch と、その仲間(Manjaro など)向け。`feles-build pack` が @…@ を埋めて _dist/package/PKGBUILD に置く。
+# 中身はもう焼けているので、makepkg は並べるだけ。
+
+pkgname=noraneko-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="A quiet web browser based on Firefox"
+arch=('@ARCH@')
+url="https://github.com/f3liz-casa/noraneko"
+license=('MPL-2.0')
+depends=(
+  alsa-lib at-spi2-core cairo dbus fontconfig freetype2 gcc-libs gdk-pixbuf2 glib2 glibc gtk3
+  hicolor-icon-theme libx11 libxcb libxcomposite libxcursor libxdamage libxext libxfixes libxi libxrandr
+  libxrender pango shared-mime-info ttf-font
+)
+optdepends=(
+  'ffmpeg: H.264 and AAC playback'
+  'libpulse: sound through PulseAudio or PipeWire'
+  'speech-dispatcher: text to speech'
+  'xdg-desktop-portal: screen sharing on Wayland'
+)
+provides=('noraneko')
+conflicts=('noraneko')
+options=('!strip' '!debug')
+source=("noraneko-$pkgver-linux-$CARCH.tar.xz")
+sha256sums=('@SHA256@')
+
+package() {
+  install -d "$pkgdir/usr/lib" "$pkgdir/usr/bin"
+  cp -r --no-preserve=ownership noraneko "$pkgdir/usr/lib/noraneko"
+  ln -s ../lib/noraneko/noraneko "$pkgdir/usr/bin/noraneko"
+
+  cd "$pkgdir/usr/lib/noraneko"
+  install -Dm644 noraneko.desktop "$pkgdir/usr/share/applications/noraneko.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  rm noraneko.desktop LICENSE
+
+  local size
+  for size in 16 32 48 64 128; do
+    install -Dm644 "browser/chrome/icons/default/default$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/noraneko.png"
+  done
+}

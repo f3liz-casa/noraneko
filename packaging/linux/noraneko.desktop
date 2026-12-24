@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Noraneko
+GenericName=Web Browser
+GenericName[ja]=ウェブブラウザー
+Comment=Browse the web
+Comment[ja]=ウェブを見る
+Exec=noraneko %u
+Icon=noraneko
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;application/vnd.mozilla.xul+xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupNotify=true
+StartupWMClass=noraneko-alpha
+Actions=new-window;new-private-window;
+
+[Desktop Action new-window]
+Name=New Window
+Name[ja]=新しいウィンドウ
+Exec=noraneko --new-window %u
+
+[Desktop Action new-private-window]
+Name=New Private Window
+Name[ja]=新しいプライベートウィンドウ
+Exec=noraneko --private-window %u

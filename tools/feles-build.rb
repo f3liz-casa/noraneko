@@ -18,6 +18,7 @@ require_relative "lib/initializer"
 require_relative "lib/injector"
 require_relative "lib/language"
 require_relative "lib/omni"
+require_relative "lib/packer"
 require_relative "lib/patcher"
 require_relative "lib/symlinker"
 require_relative "lib/update"
@@ -35,6 +36,7 @@ module FelesBuild
       stage      Build production assets and run browser in dev mode
       prepare    Only build and mount (dev|stage, default stage); no servers, no browser. For CI
       build      Run the production build workflow (--phase before-mach|after-mach)
+      pack       Make what we hand out on Linux: a tar.xz and a PKGBUILD in _dist/package
       stop       Close the dev browser started from this checkout
       misc       Misc commands (e.g. 'misc patch --action apply', 'misc writeVersion')
   TXT
@@ -131,6 +133,7 @@ module FelesBuild
       prepare(mode)
       LOGGER.success "Prepared: #{Defines::BIN_PATH_EXE}"
     when "build" then run_build(flag(argv, "--phase"))
+    when "pack" then Packer.run
     when "stop" then DevBrowser.stop
     when "misc" then run_misc(argv)
     when "--help", "-h", nil then puts USAGE
