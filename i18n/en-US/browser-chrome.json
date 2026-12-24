@@ -107,5 +107,9 @@
       "no": "Keep asking",
       "done": "You won’t be asked to save passwords."
     }
+  },
+  "pip": {
+    "close": "This also pauses the video",
+    "unpip": "The video keeps going"
   }
 }

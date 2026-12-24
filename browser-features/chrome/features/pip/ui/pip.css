@@ -1,0 +1,407 @@
+/* SPDX-License-Identifier: MPL-2.0
+ *
+ * 小窓の見た目(docs/decisions/0027)。Firefox の player.css の上に重ねる。
+ * 要素は動かさない(Tab の順も、読み上げも Firefox のまま)。置き場所だけを変える:
+ *   まんなか  止める・5 秒戻る・5 秒進む
+ *   下        時間と、音・速さ・字幕・全画面
+ *   上        タブに戻す、閉じる(Firefox と同じ角)
+ */
+
+:root {
+  --nora-size: 32px;
+  --nora-play: clamp(40px, 20vmin, 64px);
+  --nora-seek: clamp(32px, 14vmin, 44px);
+  --nora-chip: rgba(0, 0, 0, 0.6);
+  --nora-chip-on: rgba(0, 0, 0, 0.85);
+  --nora-momo: #eba992;
+  /* player.css の計算(下の影、札の位置)にも同じ大きさを使わせる */
+  --player-control-item-height: var(--nora-size);
+  --controls-bottom-distance: 4px;
+  --controls-bottom-upper-height: 20px;
+  --scrubber-vertical-margin: 0px;
+}
+
+/* 下の一段 */
+#controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  isolation: isolate;
+}
+
+#controls-bottom {
+  position: static;
+  padding-bottom: var(--controls-bottom-distance);
+}
+
+#controls-bottom-gradient {
+  z-index: -1;
+  height: 88px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.65) 62%, transparent);
+}
+
+.controls-bottom-upper {
+  width: auto;
+  margin: 0 10px;
+}
+
+.scrubber-no-drag {
+  display: grid;
+}
+
+.controls-bottom-lower {
+  display: flex;
+  align-items: center;
+  margin: 0 6px;
+}
+
+.start-controls {
+  display: block;
+  margin-inline: 6px auto;
+}
+
+.end-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+#timestamp:not([hidden]) {
+  display: block;
+  width: auto;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.control-button {
+  width: var(--nora-size);
+  height: var(--nora-size);
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  flex: none;
+}
+
+/* 窓が小さいと Firefox が下げるボタンを、下げない。まんなかを空けたので、入る */
+#closed-caption:not([hidden]),
+#playbackRate:not([hidden]),
+#fullscreen:not([hidden]),
+#seekBackward:not([hidden]),
+#seekForward:not([hidden]) {
+  display: inline-block;
+}
+
+#scrubber {
+  --scrubber-thumb-background-color: #fff;
+
+  &::-moz-range-track,
+  &::-moz-range-progress {
+    height: 4px;
+  }
+
+  &::-moz-range-track {
+    background-color: rgba(255, 255, 255, 0.45);
+  }
+
+  &::-moz-range-progress {
+    background-color: var(--nora-momo);
+  }
+}
+
+/* まんなかの三つ。丸い地を敷いて、白い絵でも見えるように */
+body:not(:fullscreen) .center-controls {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+/* 全画面では広いので、Firefox と同じく下の段のまんなかに。絵のまんなかは空けておく */
+body:fullscreen .controls-bottom-lower {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+
+  .end-controls {
+    justify-self: end;
+  }
+}
+
+.center-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.center-controls .control-button {
+  width: var(--nora-seek);
+  height: var(--nora-seek);
+  border-radius: 50%;
+  background-color: var(--nora-chip);
+}
+
+.center-controls #playpause {
+  width: var(--nora-play);
+  height: var(--nora-play);
+  background-size: 46%;
+}
+
+#close,
+#unpip {
+  --close-btn-fill-color: #fff;
+  background-color: var(--nora-chip);
+  border-radius: 8px;
+  top: 6px;
+}
+
+#close {
+  inset-inline: auto 6px;
+}
+
+#unpip {
+  inset-inline: 6px auto;
+}
+
+#close[mac="true"] {
+  inset-inline: 6px auto;
+}
+
+#unpip[mac="true"] {
+  inset-inline: auto 6px;
+}
+
+.center-controls .control-button:hover:enabled,
+#close:is(:hover, :focus-visible),
+#unpip:is(:hover, :focus-visible) {
+  background-color: var(--nora-chip-on);
+}
+
+/* ボタンは薄くしない。薄い白は、明るい絵の上で消える */
+body:not(:fullscreen) #controls:hover .control-item:not(:hover),
+#controls[donthide] .control-item {
+  opacity: 1;
+}
+
+/* 札。どのボタンでも、窓の中に収まる所に出す */
+.control-button:is(:hover, :focus-visible)::after {
+  position: absolute;
+  inset: auto;
+  float: none;
+  transform: none;
+  translate: none;
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.9);
+  font: 12px/1.5 system-ui;
+  text-align: start;
+  white-space: pre-line;
+}
+
+.center-controls .control-button {
+  position: static;
+}
+
+.center-controls .control-button:is(:hover, :focus-visible)::after {
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50%;
+}
+
+.end-controls .control-button:is(:hover, :focus-visible)::after {
+  bottom: calc(100% + 6px);
+  right: 0;
+}
+
+:is(#close, #unpip):is(:hover, :focus-visible)::after {
+  top: calc(100% + 6px);
+  transform: none !important;
+}
+
+:is(#close, #unpip)[nora-more]:is(:hover, :focus-visible)::after {
+  content: attr(tooltip) "\A" attr(nora-more);
+}
+
+#close:not([mac="true"])::after,
+#unpip[mac="true"]::after,
+:root:dir(rtl) #unpip:not([mac="true"])::after {
+  right: 0 !important;
+}
+
+#unpip:not([mac="true"])::after,
+#close[mac="true"]::after,
+:root:dir(rtl) #unpip[mac="true"]::after {
+  left: 0 !important;
+}
+
+/* 速さと字幕の板。Firefox の板は高さ 330 の窓に合わせてあるので、小さな窓でも入る形にする */
+.panel {
+  z-index: 2;
+  right: 0;
+  width: max-content;
+  bottom: calc(100% + 2px);
+}
+
+.panel-controls-box {
+  box-sizing: border-box;
+  min-width: min(186px, 100vw - 20px);
+  max-width: calc(100vw - 20px);
+}
+
+@media (height < 330px) or (width < 330px) {
+  .panel .arrow {
+    display: none;
+  }
+
+  .panel-controls-box {
+    padding: 8px 10px;
+  }
+
+  .panel .grey-line {
+    margin-block: 8px;
+  }
+
+  /* 大きさの三つは、横に並べる */
+  .font-size-selection::part(inputs) {
+    flex-flow: row wrap;
+    gap: 4px 14px;
+    margin-top: 6px;
+  }
+
+  #playback-rate-slider {
+    margin-block: 6px;
+  }
+
+  .playback-rate-presets {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .playback-rate-preset {
+    flex: 1 0 auto;
+    min-width: 0;
+    min-height: 28px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+}
+
+/* 止めて、手を離したら: 絵の上をあける。残すのは、下のふちの線だけ */
+#nora-line {
+  position: absolute;
+  inset: auto calc(-1 * var(--resize-margin)) calc(-1 * var(--resize-margin));
+  height: 4px;
+  background:
+    linear-gradient(var(--nora-momo), var(--nora-momo)) 0 / calc(var(--at, 0) * 100%) 100% no-repeat,
+    rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms linear;
+
+  &.endless {
+    background: none;
+  }
+}
+
+.nora-cat {
+  position: absolute;
+  bottom: 0;
+  left: clamp(4px, calc(var(--at, 0) * 100% - 20px), calc(100% - 44px));
+  width: 40px;
+  overflow: visible;
+  /* 絵の y=26 が、寝ている線の上のふち */
+  translate: 0 calc(10 / 36 * 100% - 4px);
+
+  .nora-cat-body {
+    fill: #fbf7ef;
+    stroke: #23262d;
+    stroke-width: 2;
+    paint-order: stroke;
+  }
+
+  .nora-cat-tail {
+    fill: none;
+    stroke: #fbf7ef;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+  }
+
+  .nora-cat-eyes {
+    fill: none;
+    stroke: #23262d;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+}
+
+body:not(:fullscreen) #controls[showing]:not(.playing, :hover, [keying], [donthide]) {
+  .control-item {
+    opacity: 0 !important;
+  }
+
+  #nora-line {
+    opacity: 1;
+  }
+}
+
+/* 小さくなったら、しまう順: 音の大きさ → 時間 → 5 秒 → 速さと字幕(板の入る高さが無い) */
+@media (width >= 400px) {
+  #audio-scrubber:not([hidden]) {
+    display: inline-block;
+    width: 56px;
+  }
+}
+
+@media (width < 400px) {
+  #audio-scrubber {
+    display: none;
+  }
+}
+
+@media (width < 290px) {
+  #timestamp:not([hidden]) {
+    display: none;
+  }
+}
+
+@media (width < 190px) {
+  #seekBackward:not([hidden]),
+  #seekForward:not([hidden]) {
+    display: none;
+  }
+
+  .controls-bottom-lower {
+    margin: 0;
+    justify-content: center;
+  }
+
+  .start-controls {
+    display: none;
+  }
+
+  .end-controls {
+    gap: 0;
+  }
+}
+
+@media (height < 150px) {
+  :root {
+    --nora-size: 24px;
+    --nora-play: 32px;
+    --nora-seek: 26px;
+  }
+
+  #closed-caption:not([hidden]),
+  #playbackRate:not([hidden]) {
+    display: none;
+  }
+
+  .scrubber-no-drag {
+    display: none;
+  }
+
+  .controls-bottom-upper {
+    height: 0;
+  }
+}

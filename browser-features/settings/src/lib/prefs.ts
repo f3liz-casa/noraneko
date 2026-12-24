@@ -23,6 +23,8 @@ export const OWN_PREFS: BoolPref[] = [
   // 新しいタブの縁側。new tab の actor が読んで、ページに渡す
   { key: "noraneko.newtab.light", fallback: true, text: "settings.pref.light" },
   { key: "noraneko.newtab.cat", fallback: true, text: "settings.pref.cat" },
+  // 動画の小窓(chrome/features/pip)
+  { key: "noraneko.pip.enabled", fallback: true, text: "settings.pref.pip" },
   { key: "browser.tabs.insertAfterCurrent", fallback: false, text: "settings.pref.insertAfterCurrent" },
   { key: "browser.tabs.insertRelatedAfterCurrent", fallback: true, text: "settings.pref.insertRelatedAfterCurrent" },
   { key: "browser.tabs.selectOwnerOnClose", fallback: true, text: "settings.pref.selectOwnerOnClose" },

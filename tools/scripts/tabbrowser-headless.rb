@@ -56,6 +56,7 @@ FEATURE_TESTS = {
   "quiet-old-profile.js" => Defines.in_root("browser-features/modules/test/headless/quiet-old-profile.js"),
   "same-answer.js" => File.join(FEATURES, "same-answer/tests/headless/same-answer.js"),
   "app-menu.js" => File.join(FEATURES, "app-menu/tests/headless/app-menu.js"),
+  "pip.js" => File.join(FEATURES, "pip/tests/headless/pip.js"),
   "settings-door.js" => File.join(FEATURES, "settings-door/tests/headless/settings-door.js"),
   "settings-chapters.js" => Defines.in_root("browser-features/settings/test/headless/chapters.js"),
   "settings-rail.js" => Defines.in_root("browser-features/settings/test/headless/rail.js"),

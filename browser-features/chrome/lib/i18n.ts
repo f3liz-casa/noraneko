@@ -17,3 +17,9 @@ export const t = (key: string, vars?: Record<string, string | number>): string =
   const { requestedLocales, appLocalesAsBCP47 } = Services.locale;
   return makeT(chainFor([...requestedLocales, ...appLocalesAsBCP47], tables, fallbacks), tables)(key, vars);
 };
+
+/** いま画面に出ている言語の言葉を持っているか。Firefox の文に一言だけ足すとき、そこだけ英語になるのを避けたいときに */
+export const knowsAppLanguage = (): boolean => {
+  const lang = (tag: string) => tag.split("-")[0];
+  return Object.keys(tables).some((name) => lang(name) === lang(Services.locale.appLocaleAsBCP47));
+};
