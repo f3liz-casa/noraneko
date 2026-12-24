@@ -345,108 +345,181 @@
     }
   },
   "drops": {
-    "title": "Drops",
-    "question": "What did you add? What could you add?",
+    "title": "Things to add",
+    "question": "Add useful things to the browser, one at a time. Take them off anytime.",
+    "sample": "This is a sample shelf. Adding or removing here downloads nothing and changes nothing.",
     "rail": {
-      "shelf": "Shelf",
+      "shelf": "Browse",
       "installed": "Added",
-      "registries": "Registries"
+      "registries": "Where they come from"
     },
     "back": {
       "shelf": "Back to the shelf",
-      "front": "Front"
+      "installed": "Back to what's added",
+      "registries": "Back to where they come from",
+      "page": "Back to “{name}”"
     },
-    "remove": "Put it back",
+    "remove": "Remove",
     "seconds": "{s} s",
     "msg": {
-      "seen": "Looked at {uuid} (not added yet)",
-      "installed": "The cat has it: {name}",
-      "removed": "Put back: {uuid}"
+      "installed": "Added: {name}. To undo, press “Remove”.",
+      "removed": "Removed: {name}. Things are back to how they were.",
+      "failed": "That didn't work. {reason}"
     },
     "shelf": {
-      "hint": "Pressing one first shows what is inside, without running anything. Adding it replaces the built-in; putting it back restores it.",
-      "search": "Search the shelf (name or note)",
-      "reading": "Reading the shelf…",
-      "failed": "Can't read the shelf of {registry}: {reason}",
-      "notFound": "Nothing found",
-      "empty": "The shelf is empty (the registry returned nothing)",
-      "libs": "{n} more libraries (they come with the drops that use them, so they are not on the shelf)"
+      "lead": "Pressing one opens its page first. Nothing is added yet.",
+      "search": "Search by what you want to do, or by name",
+      "reading": "Looking at the shelf…",
+      "failed": "The shelf list from {registry} didn't arrive. Check that you're connected to the internet, then press “Try again”.",
+      "retry": "Try again",
+      "notFound": "Nothing on the shelf matches “{q}”",
+      "empty": "Nothing on the shelf yet",
+      "emptyRest": "The place that hands them out hasn't put anything up yet. What you've added keeps working.",
+      "libs": "There are also {n} parts that come along with other things (they aren't added on their own, so they aren't on the shelf)",
+      "details": "Details"
     },
     "installed": {
-      "hint": "What this profile has. Putting one back returns to the built-in. No restart needed.",
-      "none": "Nothing here yet",
-      "orphans": "Added, but no longer on the shelf",
-      "removeTitle": "Put back"
+      "lead": "What this browser has added. Removing one puts things back right away. No restart needed.",
+      "none": "Nothing added yet",
+      "noneRest": "You can add things one at a time from “Browse”.",
+      "orphan": "No longer on the shelf"
     },
     "registries": {
-      "hint": "Where drops come from. Add more besides the default, or remove them. Trust rests on who reviews that registry's main branch.",
-      "byUuid": "Something not on the shelf, by uuid",
-      "uuidPlaceholder": "uuid (e.g. ec4dfa7c-9e5a-4c1d-8d0d-771e3ee81030)",
-      "look": "Look",
-      "summary": "Registries ({n}). The default is {name}. You can add your own or a friend's (each has its own URL and storage, like npm and jsr)",
-      "drop": "Remove",
+      "lead": "Things to add come from the places listed here. They can be checked because each place reviews and signs what it hands out.",
+      "default": "Comes built in",
+      "signer": "Signed by",
+      "more": "Adding another place, and looking one up by uuid, are for people who make these, so they only show when “Show the back” is on.",
+      "addTitle": "Add a place",
+      "addHint": "You can add your own or a friend's (each has its own URL and storage, like npm and jsr). Trust rests on who reviews that place's main branch.",
       "name": "name (lowercase letters and digits)",
       "base": "base URL (https://…/drop)",
       "identity": "identity (URL of the workflow that signs)",
-      "add": "Add registry"
+      "add": "Add",
+      "drop": "Remove",
+      "byUuid": "Look up something not on the shelf, by uuid",
+      "uuidPlaceholder": "uuid (e.g. ec4dfa7c-9e5a-4c1d-8d0d-771e3ee81030)",
+      "look": "Look"
     },
     "startup": {
-      "running": "Reinstalling at startup…",
-      "woke": "{n} woke up",
-      "fell": "{n} tripped",
-      "thisRun": "Added this session",
-      "wokeOne": "Woke up at startup ({s})",
-      "fellOne": "Tripped at startup: {error}"
+      "running": "Setting things up after startup…",
+      "woke": "{n} started up fine",
+      "fell": "{n} didn't start",
+      "thisRun": "Added after this startup",
+      "wokeOne": "Started fine",
+      "fellOne": "Didn't start: {error}"
     },
     "mark": {
       "installed": "Added",
-      "update": "New version",
-      "signed": "Signed",
-      "unsigned": "Not signed"
+      "update": "Update available",
+      "checked": "Checked",
+      "unchecked": "Not checked",
+      "mismatch": "Files don't match"
     },
-    "store": {
-      "signed": "Signed by the registry",
-      "unsigned": "Not signed / doesn't match",
-      "haveOlder": "You have {v}",
-      "install": "Let the cat have it",
-      "installNew": "Let the cat have the new one",
+    "word": {
+      "other": "Description in Japanese only",
+      "jaLine": "(this line is in Japanese only)"
+    },
+    "page": {
+      "install": "Try it",
+      "installNew": "Update",
       "reinstall": "Add again",
-      "installUnsigned": "Let the cat have it anyway",
-      "checking": "Checking what was downloaded…",
-      "read": "Read what's inside",
-      "noPrivilege": "(no privileges)",
-      "unsignedNote": "This registry's signature is missing or doesn't match, so there's no telling whether it passed review. Read what's inside, and add it only if you still want to.",
-      "foot": "Everything here was read from the xpi after checking its sha256. Nothing was fetched from elsewhere, and nothing has run yet."
+      "installUnchecked": "Add it anyway (not recommended)",
+      "checking": "Checking the downloaded files…",
+      "read": "Read the code",
+      "haveOlder": "You have {v}",
+      "noPrivilege": "(this page can't check files)",
+      "uncheckedNote": "The place that hands this out can't say it checked it. Nobody has checked what's inside. If you're not sure, don't add it.",
+      "foot": "Nothing has been added and nothing has run yet. What you see here was read from the files that arrived.",
+      "footUnsigned": "Nothing has been added and nothing has run yet. What you see here was read from the files that arrived. But nobody has checked those contents.",
+      "back": "Back out to the shelf"
     },
-    "grant": {
-      "ask": "Allow {name} to do this?",
-      "match": "All {n} downloaded files match the sha256 in the signed manifest",
-      "mismatch": "Some files don't match: {files} — better not to add it",
-      "yes": "Allow, and let the cat have it",
-      "no": "Cancel"
+    "act": {
+      "when": "If you add it",
+      "undo": "To undo",
+      "undoText": "Press “Remove” and things go back to how they were right away. It tidies up what it added. No restart needed.",
+      "from": "Where it's from",
+      "fromChecked": "{registry}{who} checked what's inside, and its mark (a signature) is on it.",
+      "fromUnchecked": "This came from {registry}{who}, but it doesn't carry {registry}'s mark (a signature) saying it was checked. There's no telling whether it really came from there.",
+      "author": "Made by:",
+      "undoOff": "Press “Remove” and it comes off. No restart needed.",
+      "undoOpen": "But it runs its own program, so removing it may not undo settings or other things it changed.",
+      "undoClaimed": "But nobody has checked that it behaved the way its maker says. Removing it may not undo what it changed.",
+      "defaultWho": " (the place noraneko uses from the start)"
+    },
+    "can": {
+      "head": "Once added, it can do only these things (the ones worth a closer look come first):",
+      "nothing": "It declares nothing that touches the browser",
+      "sealed": "It's built so it can't do anything beyond this list (the place that hands it out checked that).",
+      "ceiling": "It can't do more than this (everything the shell can do).",
+      "ceilingShort": "Only things from a fixed set",
+      "ownJs": "There's no telling what it does (it can do anything)",
+      "ownJsRest": "It runs its own program, so what it does can't be known ahead of time. If you're not sure, don't add it.",
+      "prefs": "Looks at and changes these settings of yours: {names}",
+      "current_url": "Can see the address (URL) of the page you're looking at",
+      "open_url": "Opens web pages in a new tab",
+      "web_frame": "Makes a spot in the browser that shows another web page",
+      "chrome_style": "Can change how the rest of the browser looks too, not just what it added",
+      "keys": "Uses these keys: {names} (pressing them makes it do something)",
+      "commands": "Uses these browser actions: {names}",
+      "browser_pages": "Shows these pages of the browser itself in its own spot: {names}",
+      "tabs_read": "Sees your open tabs (their names, whether they're playing sound, and so on), and knows when you open, close or switch tabs",
+      "tabs_write": "Sees your open tabs, and can switch between them, hide them from the tab row for a while, and show them again",
+      "tab_marks": "Puts its own mark on tabs (and may change how marked tabs look)",
+      "tab_values": "Keeps a note for each tab (like a name you gave it) inside the browser. It stays even if you close and reopen the tab",
+      "window_values": "Keeps a note for this window inside the browser. It stays even if you close and bring back the window",
+      "prompt": "Opens a small box to type in. While it's open, what you type goes into that box",
+      "menu": "Adds its own items to these menus: {names}",
+      "claimed": "It might be able to do anything",
+      "claimedRest": "Its maker says it only does a few set things. But nobody has checked that this is true. If you're not sure, don't add it.",
+      "claimedList": "What its maker says (not checked):",
+      "readCode": "For people who read code: read the code"
+    },
+    "name": {
+      "menu": {
+        "tabContextMenu": "the tab's right-click menu"
+      }
+    },
+    "map": {
+      "window": "The browser window",
+      "tabs": "The row of tabs",
+      "menu": "A right-click menu",
+      "side": "A panel beside the tabs",
+      "page": "Inside web pages",
+      "newtab": "The new tab page",
+      "looks": "How the browser looks",
+      "settings": "A card in Settings too",
+      "keys": "Keys:",
+      "moreKeys": "and {n} more",
+      "note": "The picture shows roughly where things change. The list next to it has the details.",
+      "noteUnsure": "Drawn from what its maker says. It may actually reach further than this."
+    },
+    "ask": {
+      "title": "Before adding “{name}”, one more look",
+      "checked": "What was checked",
+      "match": "All {n} files that arrived are exactly what the place that hands it out signed for",
+      "matchUnsigned": "There's no way to check whether the files that arrived are genuine",
+      "mismatch": "The contents differ from the signed list. Please don't add it.",
+      "unsigned": "It doesn't carry the place's “we checked it” mark (a signature)",
+      "changes": "What changes",
+      "lines": "Only the {n} lines above",
+      "readFirst": "Read it before deciding",
+      "undo": "“Remove” puts everything back right away",
+      "yes": "Looks good, add it",
+      "yesUnchecked": "Add it anyway (not recommended)",
+      "yesMismatch": "Add it anyway (not recommended)",
+      "no": "Cancel",
+      "undoOff": "“Remove” takes it off. But what it changed may not go back",
+      "titleBad": "Before adding this, please read",
+      "noBad": "Don't add it (recommended)"
     },
     "facts": {
-      "where": "Runs in",
-      "chrome": "The browser window itself (can reshape tabs and the screen)",
-      "page": "Only inside pages",
-      "can": "Can do",
       "webFrame": "Place a frame that loads pages",
-      "undecided": "Not decided",
-      "ownJs": "It runs its own JS in the window, so it can do whatever it says.",
-      "readFirst": "Read before deciding",
-      "parent": "Parent process",
-      "undo": "To undo",
-      "undoText": "\"Put it back\" returns to the built-in. It cleans up after itself. No restart needed.",
-      "sandboxed": "It decides inside a sandbox, and only the shell touches the window. It can do {n} set things.",
-      "readList": "Read the list",
-      "ownJsShort": "It runs its own JS in the window. What it can do is clear only after reading it.",
       "reading": "To read",
-      "readingText": "This drop's own code: {files} files · {lines} lines",
-      "author": "Made by"
+      "readingText": "This drop's own code: {files} files · {lines} lines"
     },
     "sheet": {
-      "stampOk": "Signed",
-      "stampNg": "Not signed / doesn't match",
+      "stampOk": "Confirmed by {registry}'s signature",
+      "stampNg": "Couldn't confirm with {registry}'s signature",
       "matches": "Pages it runs on",
       "none": "(none)",
       "chrome": "Acts on the browser window itself (can rework tabs and the screen)",
@@ -463,10 +536,12 @@
       "wasm": "Starts wasm (the Tsubaki runtime) in a sandbox",
       "depRunNote": "This library's contents. It is a card of its own on the registry, signed there",
       "cautionHead": "Take extra care before adding this.",
-      "caution": "This registry's signature is missing or doesn't match. From here there's no way to tell whether the contents passed the registry's review. Read \"This drop's own code\" and \"What actually runs\" above yourself, and press only if you still want it.",
-      "install": "Add",
-      "installUnsigned": "Add without a signature",
-      "copy": "Copy (one sheet to show an AI or a person)"
+      "caution": "The place's signature is missing or doesn't match, so there's no telling whether the contents were checked. Have someone who can read code look at it before adding it. If you're not sure, don't add it.",
+      "install": "Go to the check before adding",
+      "installUnchecked": "Go to the check before adding, unchecked",
+      "copy": "Copy (one sheet to show an AI or a person)",
+      "shellNoteUnsigned": "The same bytes are in other xpis, but without a confirmed signature, read this too",
+      "runNoteUnsigned": "Said to be built from the source above. Without a confirmed signature, read this too"
     },
     "sum": {
       "where": "Where it runs",
@@ -475,18 +550,22 @@
       "page": "Inside pages only",
       "unwritten": "(not stated)",
       "can": "What it can do",
+      "declared": "These declared lines are everything",
       "allHere": "This list is everything",
       "allHereRest": "The decisions happen inside a sandbox (a worker), and only the shell touches the window. Neither the DOM nor Services reach in there.",
       "webFrameRest": " (this drop declares this too)",
       "wiring": "The wiring that makes this true is {path} ({n} lines). It's short, so you can read it below as is.",
       "ownJs": "Depends on its JS",
-      "ownJsRest": "This drop runs its own JS in the window. What it can do is decided by reading \"What actually runs\" below.",
+      "ownJsRest": "This drop runs its own JS in the window. What it can do is decided by reading “What actually runs” below.",
       "rest": "Only this was written for this drop. The rest is folded: the shell every drop shares, {shell} lines",
       "copies": " (the same bytes are in {n} xpis)",
       "built": "built output, {n} lines",
       "deps": "{n} libraries used",
       "depsHead": "Libraries used:",
-      "depsNote": "each is a card of its own on the registry, signed there"
+      "depsNote": "each is a card of its own on the registry, signed there",
+      "claimed": "Can’t be confirmed",
+      "claimedRest": "Its maker says it stays inside a sandbox and does only a fixed set of things, but with no valid signature, neither that mark nor the shell can be trusted. Assume it can do whatever its code says, and read the shell and the built files too.",
+      "restUnsigned": "Without a confirmed signature, the rest (the shell that should be shared, {shell} lines, and the built output) is shown unfolded too. This is not the only part to read"
     },
     "vocab": {
       "elements": "Place a fixed set of elements in the window (boxes, labels, buttons, menu items)",
@@ -500,7 +579,11 @@
     "copy": {
       "attest": "Signature",
       "contact": "Contact",
-      "written": "as written"
+      "written": "as written",
+      "bound": "What it can do",
+      "bound_sealed": "Confirmed by signature. It can do nothing beyond the declared lines below",
+      "bound_claimed": "Not confirmed by signature. It declares the lines below, but read it as if it can do anything",
+      "bound_open": "Runs its own JS in the window. It can do whatever its code says"
     }
   },
   "newtab": {

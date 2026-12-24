@@ -103,6 +103,30 @@ async function checkAttestations(reg: Registry, uuid: string, manifestBytes: Uin
   return [await verifyKeylessBundle("registry", await r.json(), manifestBytes, reg.identity, reg.issuer)];
 }
 
+/**
+ * 入れる人の画面に出す行(actor.json の permissions)。この drop が宣言した分だけで、
+ * 殻の語彙ぜんぶではない。字は registry から来たものなので、描くときはテキストとして
+ */
+function grantsOf(raw: unknown): { name: string; ja: string }[] | null {
+  if (!Array.isArray(raw)) return null;
+  return raw
+    .filter((g): g is { name: string; ja: string } => typeof g?.name === "string" && typeof g?.ja === "string")
+    .map((g) => ({ name: g.name, ja: g.ja }));
+}
+
+/**
+ * 「宣言した以外のことはできない」の印(actor.json の sandbox)。組んだ側が押すもので、
+ * こちらは読むだけ。permissions は drop.toml の [permissions] そのまま(名前を訳すのに使う)
+ */
+function stampOf(raw: unknown): { logic: string; permissions: Record<string, unknown> } | null {
+  const s = raw as { logic?: unknown; permissions?: unknown } | null | undefined;
+  if (!s || typeof s.logic !== "string") return null;
+  const p = s.permissions && typeof s.permissions === "object" && !Array.isArray(s.permissions)
+    ? (s.permissions as Record<string, unknown>)
+    : {};
+  return { logic: s.logic, permissions: p };
+}
+
 /** entry の xpi を落として確かめ、中を読む。実行はしない */
 async function inspectEntry(reg: Registry, uuid: string, e: DropEntry, dropName: string): Promise<DropInspection["entries"][number]> {
   if (!FILE_RE.test(e.file)) throw new Error(`bad file name: ${e.file}`);
@@ -114,7 +138,16 @@ async function inspectEntry(reg: Registry, uuid: string, e: DropEntry, dropName:
   const files = readZipEntries(path);
   console.log(`[noraneko-drops] inspect ${dropName}: ${e.file} ${files.size} entries`);
   const wm = JSON.parse(files.get("manifest.json") ?? "{}");
-  let actor: { matches?: string[]; methods?: string[]; includeChrome?: boolean; webFrame?: boolean } = {};
+  let actor: {
+    matches?: string[];
+    methods?: string[];
+    includeChrome?: boolean;
+    webFrame?: boolean;
+    // registry の build が書く(noraneko-registry tooling/webext-actors/build.ts の genActorJson)。
+    // 古い xpi には無い。無ければ、settings は前の読みかた(actor.ts の形)に戻る
+    permissions?: unknown;
+    sandbox?: unknown;
+  } = {};
   try {
     actor = JSON.parse(files.get("actor.json") ?? "{}");
   } catch {
@@ -130,6 +163,8 @@ async function inspectEntry(reg: Registry, uuid: string, e: DropEntry, dropName:
     chrome: actor.includeChrome === true,
     webFrame: actor.webFrame === true,
     permissions: wm.permissions ?? [],
+    grants: grantsOf(actor.permissions),
+    stamp: stampOf(actor.sandbox),
     functions: actor.methods ?? [],
     sources: [...files.entries()]
       .filter(([n]) => n.startsWith("source/"))

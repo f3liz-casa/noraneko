@@ -106,7 +106,9 @@ function Drift({ ff }: { ff: FirefoxHost | null | undefined }) {
   return (
     <>
       <Row label={r.followed ? t("settings.drift.followed") : t("settings.drift.fallback")} desc={t("settings.drift.followedDesc")}>
-        {r.followed ? <Mark kind="ok">✓</Mark> : <Mark kind="caution">!</Mark>}
+        {r.followed
+          ? <Mark kind="ok" label={t("settings.drift.followed")} />
+          : <Mark kind="caution" label={t("settings.drift.fallback")} />}
       </Row>
       {list("loaded", r.loaded)}
       <Row label={t("settings.drift.failed", { n: r.failed.length })} desc={t("settings.drift.failedDesc")}>

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
-// 設定と Drops の頁が使う形(Drops の棚・一枚の表と裏・許すときの紙、設定の中の Firefox の部品)。色・文字組み・部品は nora-ui(tokens.ts)。
-// 決まりは docs/decisions/0009: 一枚に 4 色、赤と緑で意味を分けない(✓ と ! と言葉)、
+// 設定と Drops の頁が使う形(Drops の棚・一枚の頁と奥・入れる前の紙、設定の中の Firefox の部品)。色・文字組み・部品は nora-ui(tokens.ts)。
+// 決まりは docs/decisions/0009: 一枚に 4 色、赤と緑で意味を分けない(✓ と ! の絵と言葉。絵は nora-ui の ICON)、
 // まとまりは薄い塗りと余白(枠線・罫線・影は使わない)、角丸は var(--r-out) と var(--r-in) の二つ。
 //
 // 裏の一枚(DropSheet / Summary / Files / Registries)はまだ古い class 名のままなので、ここで同じ決まりに寄せる。
+
+import { ICON, ICON_CAUTION, ICON_OK } from "@nora/shared/nora-ui/tokens.ts";
 
 export const css = `
 .panel { min-height: 20rem; }
@@ -16,45 +18,129 @@ input, select { font: inherit; font-size: 1rem; padding: 0.55rem 0.8rem; border-
 input::placeholder { color: var(--muted); }
 .drop-input input { flex: 1; }
 
-/* 棚: 一件が一枚の札(塗りだけ)。押すとその drop のパネルへ */
-.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.8rem; margin: 0.6rem 0 1.4rem; }
-.tile-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.15rem 0.8rem; text-align: start;
-  background: var(--card); border: 0; border-radius: var(--r-out); padding: 0.9rem 1rem; cursor: pointer;
-  color: var(--ink); font: inherit; }
-.tile-card:hover { background: var(--page); }
+/* 頭の一言。棚・入っている・配ってくれる所の、それぞれ最初の一行 */
+.lead { margin: 0 0 0.8rem; font-size: 0.98rem; max-width: 46rem; }
+.sample-note { margin: 0 0 1rem; padding: 0.55rem 0.9rem; border-radius: var(--r-in); background: var(--page); color: var(--page-ink); font-size: 0.88rem; font-weight: var(--bold); }
+/* 札の名前(rename-tab など)は正体。ふだんは名前の頭で足りるので、裏を見るときだけ */
+:root:not([data-ura="on"]) .slug { display: none; }
+.slug { font-family: var(--mono); letter-spacing: 0; font-size: 0.76rem; color: var(--muted); }
+.empty { padding: 1.6rem 1.2rem; border-radius: var(--r-out); background: var(--card); margin: 0.6rem 0 1.2rem; }
+.empty-head { margin: 0 0 0.3rem; font-weight: var(--bold); }
+.empty .nu-desc { margin: 0; }
+.nu-caution.away { display: grid; gap: 0.4rem; justify-items: start; margin: 0.4rem 0 1rem; }
+.nu-caution.away::before { display: none; }
+.nu-caution.away p:first-child { --nu-icon: ${ICON_CAUTION}; }
+.nu-caution.away p { margin: 0; }
+.nu-caution.away p:first-child::before { ${ICON} }
+.nu-caution.away .why summary { cursor: pointer; font-family: var(--font); font-size: 0.84rem; }
+.nu-caution.away .why { font-family: var(--mono); letter-spacing: 0; font-size: 0.78rem; opacity: 0.85; overflow-wrap: anywhere; }
+
+/* 棚: 一件が一枚の札(塗りだけ)。名前は一言の頭、札(name)は小さく正体として */
+.shelf { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.8rem; margin: 0.6rem 0 1.4rem; }
+.tile-card { width: 100%; height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto;
+  gap: 0.2rem 0.9rem; text-align: start; background: var(--card); border: 0; border-radius: var(--r-out); padding: 1rem 1.05rem 0.85rem;
+  cursor: pointer; color: var(--ink); font: inherit; }
+.tile-card:hover, .tile-card:focus-visible { background: var(--page); }
 .tile-card .nu-tile { grid-row: 1 / 3; }
-.tile-card .name { font-weight: var(--bold); align-self: center; letter-spacing: 0; }
-.tile-card .desc { color: var(--muted); font-size: 0.86rem; align-self: start;
+.tile-card .name { font-weight: var(--bold); line-height: 1.45; letter-spacing: 0.01em;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tile-card .foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.tile-card .desc { color: var(--muted); font-size: 0.84rem; line-height: 1.55; align-self: start;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile-card .foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.55rem; }
+.tile-card .checked { font-size: 0.8rem; color: var(--muted); }
+.tile-card .checked { --nu-icon: ${ICON_OK}; }
+.tile-card .checked::before { ${ICON} }
 
-/* 一枚の表: 絵、説明、スクリーンショット、そして「ねこにいれる」 */
-.store-head { display: flex; gap: 1.1rem; align-items: flex-start; }
-.store-head .nu-tile { font-size: 2rem; border-radius: var(--r-out); }
-.store-title h2 { margin: 0 0 0.2rem; font-size: 1.4rem; letter-spacing: 0; }
-.store-note { margin: 0 0 0.4rem; font-size: 0.95rem; }
-.store-meta { margin: 0; display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; font-size: 0.86rem; }
-.store-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin: 1.2rem 0 0.6rem; }
-.nu-btn.big { font-size: 1rem; padding: 0.6rem 1.4rem; }
-.store-shots { display: flex; gap: 0.7rem; overflow-x: auto; margin: 1.2rem 0 0.4rem; padding-bottom: 0.4rem; }
-.store-shots img { max-height: 17rem; border-radius: var(--r-in); }
-.store-facts, .grant-list { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0.5rem 1rem; margin: 1.4rem 0 0; }
-.store-facts dt, .grant-list dt { color: var(--muted); font-size: 0.86rem; }
-.store-facts dd, .grant-list dd { margin: 0; font-size: 0.92rem; }
-.store-foot { color: var(--muted); font-size: 0.84rem; margin-top: 1.4rem; }
-@media (max-width: 40rem) { .store-facts, .grant-list { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; } }
+/* 入っている: 一行に一つ。名前を押すと、その一枚の頁へ */
+.have-list { list-style: none; padding: 0; margin: 0.6rem 0 1.4rem; display: grid; gap: 0.5rem; }
+.have-row { display: flex; gap: 0.9rem; align-items: center; padding: 0.75rem 0.9rem; border-radius: var(--r-out); background: var(--card); }
+.have-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.have-name { font-weight: var(--bold); text-align: start; padding: 0; color: var(--ink); }
+.have-sub { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; font-size: 0.84rem; }
 
-/* 押してから入るまで: 確かめる → 何を許すのかを見せる → 許されたら入れる */
+/* 配ってくれる所 */
+.reg-list { list-style: none; padding: 0; margin: 0.6rem 0 1rem; display: grid; gap: 0.5rem; }
+.reg-row { display: flex; gap: 0.9rem; align-items: center; padding: 0.75rem 0.9rem; border-radius: var(--r-out); background: var(--card); }
+.reg-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.reg-name { font-weight: var(--bold); }
+.reg-form { display: grid; gap: 0.5rem; max-width: 34rem; }
+
+/* 一枚の頁: 頭(これは)→ ボタン → 入れると → 戻すときは → どこから */
+.drop-head { display: flex; gap: 1.1rem; align-items: flex-start; }
+.drop-head .nu-tile { font-size: 2rem; border-radius: var(--r-out); flex: none; }
+.drop-title { min-width: 0; }
+.drop-title h2 { margin: 0.1rem 0 0.35rem; font-size: 1.45rem; line-height: 1.4; letter-spacing: 0.01em; text-wrap: balance; word-break: auto-phrase; }
+.drop-rest { margin: 0 0 0.5rem; color: var(--muted); font-size: 0.92rem; max-width: 40rem; }
+.drop-meta { margin: 0; display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; font-size: 0.86rem; }
+.drop-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin: 1.2rem 0 0.8rem; }
+.nu-btn.big { font-size: 1rem; padding: 0.62rem 1.5rem; }
+.drop-shots { display: flex; gap: 0.7rem; overflow-x: auto; margin: 1.2rem 0 0.4rem; padding-bottom: 0.4rem; }
+.drop-shots img { max-height: 17rem; border-radius: var(--r-in); }
+.drop .nu-caution { margin: 0.6rem 0 0; max-width: 46rem; }
+.drop-foot { color: var(--muted); font-size: 0.82rem; margin-top: 1.6rem; max-width: 46rem; }
+
+/* 三つの段。左に「入れると」「戻すときは」「どこから」を、書き込みのように */
+.act { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.4rem 1.2rem; margin-top: 1.6rem; }
+.act-k { margin: 0; font-size: 1rem; font-weight: var(--bold); color: var(--page-ink); padding-top: 0.15rem; }
+.act-v > p { margin: 0 0 0.4rem; max-width: 44rem; }
+.act-v > p:last-child { margin-bottom: 0; }
+.when { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 1rem 1.4rem; align-items: start; }
+@media (max-width: 52rem) {
+  .act { grid-template-columns: minmax(0, 1fr); }
+  .when { grid-template-columns: minmax(0, 1fr); }
+  .wmap { max-width: 18rem; }
+}
+
+/* 窓の絵。灯っているところが、入れると変わるところ */
+.wmap { margin: 0; padding: 0.8rem; border-radius: var(--r-out); background: var(--card); }
+.wmap svg { display: block; width: 100%; height: auto; }
+.wm-frame { fill: var(--paper); }
+.wm-frame.on { stroke: var(--page-ink); stroke-width: 2; }
+.wm-frame.looks { stroke: var(--accent-ink); stroke-width: 2; stroke-dasharray: 5 4; }
+.wm-off { fill: var(--line); }
+.wm-lit { fill: var(--page); stroke: var(--page-ink); stroke-width: 1.5; }
+.wm-menu rect { fill: var(--card); stroke: var(--page-ink); stroke-width: 1.5; }
+.wm-menu line { stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
+.wm-menu line.wm-new { stroke: var(--page-ink); }
+.wmap figcaption { margin-top: 0.6rem; font-size: 0.84rem; }
+.wm-legend { list-style: none; padding: 0; margin: 0 0 0.4rem; display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; font-weight: var(--bold); }
+.wm-legend li::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 3px; margin-inline-end: 0.35rem;
+  background: var(--page); outline: 1.5px solid var(--page-ink); outline-offset: -1.5px; vertical-align: 0; }
+.wm-keys { margin: 0 0 0.4rem; display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+kbd { font-family: var(--mono); letter-spacing: 0; font-size: 0.78rem; padding: 0.08rem 0.45rem; border-radius: 6px; background: var(--page); color: var(--page-ink); }
+.wm-note { margin: 0; color: var(--muted); font-size: 0.76rem; }
+
+/* できるようになること */
+.can-head { margin: 0 0 0.4rem; }
+.can-list { margin: 0 0 0.6rem; padding-inline-start: 1.2rem; display: grid; gap: 0.3rem; font-size: 0.92rem; line-height: 1.6; }
+.can .nu-desc { margin: 0 0 0.5rem; font-size: 0.84rem; }
+.can-sub { margin: 0.4rem 0 0.3rem; font-size: 0.84rem; color: var(--muted); }
+
+/* 入れる前の、もう一度 */
 .spin { display: inline-block; width: 0.8em; height: 0.8em; margin-inline-end: 0.4em;
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
   animation: spin 0.7s linear infinite; vertical-align: -0.05em; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.grant { border-radius: var(--r-out); padding: 1rem 1.2rem; margin-top: 0.8rem; background: var(--page); }
-.grant.bad { background: var(--accent); }
-.grant-head { margin: 0 0 0.8rem; font-size: 1rem; font-weight: var(--bold); }
-.grant-sub { display: block; margin-top: 0.3rem; font-weight: 400; }
-.grant .grant-list { margin: 0 0 1rem; }
-.grant .store-actions { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+.ask { border-radius: var(--r-out); padding: 1.1rem 1.25rem; margin: 1rem 0 0.8rem; background: var(--page); color: var(--page-ink); max-width: 46rem; }
+.ask.bad { background: var(--accent); color: var(--accent-ink); }
+.ask-head { margin: 0 0 0.8rem; font-size: 1.05rem; font-weight: var(--bold); }
+.ask-list { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.55rem 1rem; margin: 0 0 1rem; }
+.ask-list dt { font-size: 0.86rem; opacity: 0.8; padding-top: 0.1rem; }
+.ask-list dd { margin: 0; font-size: 0.92rem; }
+.ask .nu-mark.ok, .ask .nu-mark.caution { color: inherit; }
+.can-list li.strong, .ask-can li.strong { font-weight: var(--bold); }
+.ask-lead { margin: -0.3rem 0 0.9rem; font-size: 0.95rem; font-weight: var(--bold); }
+.nu-btn.risky { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 0.2em; font-weight: 400; }
+.ask .nu-btn.risky { color: inherit; }
+.ask-can { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.2rem; font-size: 0.88rem; line-height: 1.55; }
+.ask-files { font-family: var(--mono); letter-spacing: 0; font-size: 0.78rem; overflow-wrap: anywhere; }
+.ask .drop-actions { margin: 0; }
+.ask .nu-btn.primary { background: var(--card); color: var(--page-ink); }
+.ask .nu-btn.caution { background: var(--card); color: var(--accent-ink); }
+.ask .nu-btn.quiet { color: inherit; }
+.ask .nu-link { color: inherit; text-decoration: underline; }
+@media (max-width: 40rem) { .ask-list { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; } .ask-list dd { margin-bottom: 0.5rem; } }
 .sum-list { margin: 0.3rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: 0.15rem; font-size: 0.9rem; }
 
 /* ---- 裏の一枚(中身を読む)。古い class 名のまま、同じ決まりに寄せる ---- */
@@ -83,17 +169,19 @@ details.fold { margin-bottom: 0.8rem; }
   border-radius: var(--r-in); font-size: 0.88rem; background: var(--paper); }
 .sheet .stamp .who { font-weight: var(--bold); }
 .sheet .stamp.ok .who { color: var(--ok-ink); }
-.sheet .stamp.ok .who::before { content: "✓ "; }
+.sheet .stamp.ok .who { --nu-icon: ${ICON_OK}; }
+.sheet .stamp .who::before { ${ICON} }
 .sheet .stamp.ng { background: var(--accent); color: var(--accent-ink); }
-.sheet .stamp.ng .who::before { content: "! "; }
+.sheet .stamp.ng .who { --nu-icon: ${ICON_CAUTION}; }
 .sheet .stamp .id { font-size: 0.8rem; opacity: 0.85; overflow-wrap: anywhere; font-family: var(--mono); letter-spacing: 0; }
 .sheet .meta { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.88rem; }
 .sheet .meta + .meta { margin-top: 0.2rem; }
 .sheet .meta .k { color: var(--ink); font-weight: var(--bold); }
 .sheet .icon { width: 1.5rem; height: 1.5rem; border-radius: var(--r-in); vertical-align: -0.35rem; margin-inline-end: 0.35rem; }
 .sheet .actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
-.caution { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--r-in); background: var(--accent); color: var(--accent-ink); font-size: 0.9rem; }
-.caution::before { content: "! "; font-weight: var(--bold); }
+div.caution { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--r-in); background: var(--accent); color: var(--accent-ink); font-size: 0.9rem; }
+div.caution { --nu-icon: ${ICON_CAUTION}; }
+div.caution::before { ${ICON} }
 
 .summary { border-radius: var(--r-out); padding: 1rem 1.2rem; margin: 0.9rem 0 1.2rem; background: var(--paper); display: grid; gap: 0.9rem; }
 .sum-row { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1rem; align-items: baseline; }
@@ -129,9 +217,10 @@ details.fold { margin-bottom: 0.8rem; }
 .files.fold > summary .n, .entry.fold > summary .n, .files.fold > summary .note { color: var(--muted); font-size: 0.82rem; }
 .entry.fold > summary .mark { font-size: 0.8rem; font-weight: var(--bold); }
 .entry.fold > summary .mark.ok { color: var(--ok-ink); }
-.entry.fold > summary .mark.ok::before { content: "✓ "; }
+.entry.fold > summary .mark.ok { --nu-icon: ${ICON_OK}; }
+.entry.fold > summary .mark::before { ${ICON} }
 .entry.fold > summary .mark.ng { color: var(--accent-ink); }
-.entry.fold > summary .mark.ng::before { content: "! "; }
+.entry.fold > summary .mark.ng { --nu-icon: ${ICON_CAUTION}; }
 .files.fold[open] > .filegrid, .entry.fold[open] { margin-top: 0.5rem; }
 /* Firefox の設定(<setting-group class="nf">)。部品は Firefox のもの、色と角は nora-ui の値に置き換える。
    Firefox の色の名前(design tokens)は :root に @layer で置かれているので、ここで上書きすれば中の部品まで届く */

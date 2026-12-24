@@ -5,7 +5,7 @@
 //   Group       まとまり。薄い塗りと余白だけ。ura なら「裏」にだけ出る(灰色の地)
 //   Row         一行: 名前・説明・(裏で)pref の名前、右に操作
 //   Switch      on/off(role=switch)
-//   Mark        ✓ と !。色だけに頼らない
+//   Mark        ✓ と ! の絵(tokens.ts の ICON)。色だけに頼らない
 //   Icon        話題の絵。Firefox の絵を、字の色で
 //   Tile        絵の無いものの頭文字(六色から名前で決める)
 
@@ -117,7 +117,11 @@ export function Switch({ checked, onChange, disabled, label }: {
   );
 }
 
-export function Mark({ kind, children }: { kind: "ok" | "caution"; children: ComponentChildren }) {
+/** 印。絵(✓ / !)は css の ::before。言葉を添えないときは label を渡す(読み上げのために) */
+export function Mark({ kind, children, label }: { kind: "ok" | "caution" | "news"; children?: ComponentChildren; label?: string }) {
+  if (children === undefined || children === null || children === "") {
+    return <span class={`nu-mark ${kind} bare`} role="img" aria-label={label} />;
+  }
   return <span class={`nu-mark ${kind}`}>{children}</span>;
 }
 
