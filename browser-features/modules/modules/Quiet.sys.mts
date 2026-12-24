@@ -12,7 +12,7 @@
 // なぜ: docs/decisions/0012、0024
 
 /** unlisted: Firefox の既定値の表(firefox.js)に載っていない pref。無くても置く */
-export type QuietPref = { pref: string; value: boolean | string; why: string; unlisted?: true };
+export type QuietPref = { pref: string; value: boolean | string | number; why: string; unlisted?: true };
 
 export const QUIET: readonly QuietPref[] = [
   // 吹き出し・帯・点
@@ -33,6 +33,14 @@ export const QUIET: readonly QuietPref[] = [
   { pref: "browser.promo.relay.enabled", value: false, why: "Relay の紹介" },
   { pref: "identity.fxaccounts.toolbar.pxiToolbarEnabled", value: false, why: "アカウントの板の中の製品紹介" },
   { pref: "identity.fxaccounts.toolbar.appMenuSignInPromo.dismissed", value: true, why: "メニューの上の、ログインのお願い", unlisted: true },
+  { pref: "signon.firefoxRelay.feature", value: "disabled", why: "会員登録の欄に出る、メールマスクの紹介。パスワードの設定で入れられる。使っている人はそのまま" },
+  // 頼まれていない手伝い
+  { pref: "browser.shell.checkDefaultBrowser", value: false, why: "起動のたびの「既定のブラウザーに設定しますか?」。既定にするのは、設定の画面から" },
+  { pref: "browser.bookmarks.addedImportButton", value: true, why: "ブックマークバーの「インポートする...」。もう置いた、と言っておくと、新しい profile に置かない", unlisted: true },
+  { pref: "signon.showAutoCompleteImport", value: "", why: "ログインの欄に出る、ほかのブラウザーから取り込むお願い" },
+  { pref: "media.videocontrols.picture-in-picture.video-toggle.has-used", value: true, why: "動画の上の、ポップアウトの宣伝文。小さな絵は残る" },
+  { pref: "pdfjs.enableNewBadge", value: false, why: "PDF のページ一覧の「新機能」の札" },
+  { pref: "pdfjs.featuresNotificationImpressionLimit", value: 0, why: "PDF の上の「簡単に扱えるようになりました」の帯。見せる回数を 0 に", unlisted: true },
   // 使っている人にだけ出す(Firefox がもともと持っている切り替え)
   { pref: "browser.ml.chat.menu", value: false, why: "AI の行。提供元を選んだ人には出る" },
   { pref: "identity.fxaccounts.toolbar.defaultVisible", value: false, why: "アカウントの印。サインインした人には出る" },
@@ -72,14 +80,35 @@ export function closedProvider(json: string): string | null {
   }
 }
 
+const IMPORT_ADDED = "browser.bookmarks.addedImportButton";
+
+/**
+ * 前に Firefox がブックマークバーに置いた「インポートする...」を、一度だけ片づける。人が動かしたもの(端に無いもの)は、そのまま。
+ * 窓ができてからなのは、並びがそれまで決まらないため(Sidebar.sys.mts の letGo と同じ)
+ */
+function takeBackImportButton(): void {
+  const done = () => {
+    Services.obs.removeObserver(done, "browser-delayed-startup-finished");
+    const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs" as any) as any;
+    const { area, position } = CustomizableUI.getPlacementOfWidget("import-button") ?? {};
+    if (area === CustomizableUI.AREA_BOOKMARKS && position === 0) CustomizableUI.removeWidgetFromArea("import-button");
+    Services.prefs.clearUserPref(IMPORT_ADDED);
+  };
+  Services.obs.addObserver(done, "browser-delayed-startup-finished");
+}
+
 /** 最初の窓が開く前に一度だけ(NoranekoStartup)。この Firefox に無い pref は飛ばして、名前を返す */
 export function applyQuiet(): string[] {
   const defaults = Services.prefs.getDefaultBranch("");
   const gone: string[] = [];
+  // 人の値として残っているのは、Firefox が自分で置いた印。既定値を置くと見分けられなくなるので、先に見る
+  if (Services.prefs.prefHasUserValue(IMPORT_ADDED)) takeBackImportButton();
+  const { PREF_BOOL, PREF_INT, PREF_STRING } = Ci.nsIPrefBranch;
   for (const { pref, value, unlisted } of [...QUIET, ...AI_OFF]) {
-    const kind = typeof value === "string" ? Ci.nsIPrefBranch.PREF_STRING : Ci.nsIPrefBranch.PREF_BOOL;
+    const kind = { boolean: PREF_BOOL, number: PREF_INT, string: PREF_STRING }[typeof value as "boolean" | "number" | "string"];
     if (!unlisted && defaults.getPrefType(pref) !== kind) gone.push(pref);
     else if (typeof value === "string") defaults.setStringPref(pref, value);
+    else if (typeof value === "number") defaults.setIntPref(pref, value);
     else defaults.setBoolPref(pref, value);
   }
   for (const name of QUIET_PROVIDERS) {

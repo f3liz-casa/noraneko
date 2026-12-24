@@ -7,6 +7,7 @@ One directory per feature. The loader (`bridge/loader-features`) finds every
 features/
 ├── demo/           # plays a script with its own cursor and captions, driving the real UI
 ├── desk/           # gathers tabs by errand; the rest wait under "Later" (ADR 0014)
+├── quiet/         # hides the "New" / "Beta" badges in menus, and the bookmarks bar while it has nothing in it (ADR 0012)
 ├── same-answer/    # after the same answer on three sites, asks once, in a small popup, about the other sites too (ADR 0022)
 ├── settings-door/  # opt-in: "Settings" in the menu opens about:nora:settings (ADR 0023)
 ├── site-accounts/  # switch between containers for the current site (ADR 0010)

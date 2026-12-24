@@ -1,0 +1,12 @@
+/* メニューの行に付く「新機能」「Beta」の札。行はそのまま */
+menuitem[badge]::after {
+  content: none;
+}
+
+/* 中身の無いブックマークバー。Firefox はここに「配置すると、すばやくアクセスできます」と書く。
+   「新しいタブのときだけ」(はじめの値)なら、帯ごと出さない。「いつも出す」を選んだ人には、そのまま */
+@media -moz-pref("browser.toolbars.bookmarks.visibility", "newtab") {
+  #PersonalToolbar[initialized]:not([customizing]):has(> #personal-toolbar-empty:not([hidden])) {
+    display: none;
+  }
+}
