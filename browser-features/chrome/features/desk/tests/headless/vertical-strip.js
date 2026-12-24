@@ -74,7 +74,7 @@ return (async () => {
   check("つまんで広げられる", Math.abs(wide - 320) < 12, wide);
   await twice();
   check("二度押すと細くなる", box(strip).width < 70, box(strip).width);
-  check("細くても「続き」の字が収まる", box(button.querySelector(".toolbarbutton-text")).right <= box(strip).right && box(button.querySelector(".toolbarbutton-text")).left >= 0, box(button.querySelector(".toolbarbutton-text")));
+  check("細くても、しまったタブの数まで字が収まる", box(button.querySelector(".toolbarbutton-text")).right <= box(strip).right && box(button.querySelector(".toolbarbutton-text")).left >= 0, box(button.querySelector(".toolbarbutton-text")));
   await twice();
   check("もう一度で元の幅", Math.abs(box(strip).width - wide) < 2, box(strip).width);
   await drag(60);

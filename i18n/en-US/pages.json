@@ -206,8 +206,8 @@
     },
     "pref": {
       "desk": {
-        "label": "Desk and Later",
-        "desc": "Tabs gather by what you are doing. On a new day, all but the one you were on wait under Later. Turning this off brings every tab back."
+        "label": "Put tabs away",
+        "desc": "Tabs you open together stay together. On a new day, all but the ones you were on are put away. They are not closed, so you can bring them back any time. Turning this off brings every tab back."
       },
       "swipe": {
         "label": "Swipe back to the opening tab",

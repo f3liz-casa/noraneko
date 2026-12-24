@@ -52,6 +52,7 @@ return (async () => {
   check("いまの用事だけ残る(開いた元も一緒に)", seen(), ["旅", "宿"]);
   check("閉じてはいない", recipe.isConnected && !recipe.closing, true);
   check("ボタンの字が見える", button.getBoundingClientRect().width > 40, true);
+  check("しまったタブの数が出る", button.getAttribute("label").match(/\d+/)?.[0], "1");
   check("続きに名前で出る", await later(), ["ゆず茶"]);
   await press(".nora-desk-open", "ゆず茶");
   check("戻すと机に加わり、そのタブになる", [seen(), gb.selectedTab === recipe], [["旅", "宿", "ゆず茶"], true]);

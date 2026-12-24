@@ -34,7 +34,7 @@ return (async () => {
   check("はじめは、ふたつの用事が並ぶ", two.tabs, names);
   check("アドレスバーに data: を出さない", seen.map((s) => s.url).join(""), "");
   check("旅だけ残り、閉じてはいない", [kept.tabs, kept.all], [names.slice(0, 3), 5]);
-  check("「続き」の札に、枚数が出る", kept.label === two.label || !kept.label.includes("1"), false);
+  check("ボタンに、しまったタブの枚数が出る", [/\d/.test(two.label), kept.label.match(/\d+/)?.[0]], [false, "2"]);
   check("用事ごと戻り、さっき見ていたタブになる", [together.tabs, together.on], [names, names[3]]);
   check("窓も、閉じた窓の控えも、もとの窓のタブも変わらない", [windows().length, SessionStore.getClosedWindowCount() - closedBefore, gb.tabs.length, gb.selectedTab === mine], [1, 0, 1, true]);
 
