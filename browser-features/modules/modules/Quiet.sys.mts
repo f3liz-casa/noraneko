@@ -21,6 +21,7 @@ export const QUIET: readonly QuietPref[] = [
   { pref: "browser.aboutwelcome.enabled", value: false, why: "最初の案内の頁" },
   { pref: "browser.uitour.enabled", value: false, why: "サイトがブラウザの部品を指して案内する仕組み" },
   { pref: "browser.urlbar.suggest.trending", value: false, why: "アドレスバーを押しただけで出る、いま話題の検索" },
+  { pref: "browser.translations.automaticallyPopup", value: false, why: "外国語の頁で、ひとりでに開く翻訳の一枚。アドレスバーの印と、いつも訳すと決めた言葉はそのまま" },
   { pref: "sidebar.verticalTabs.dragToPinPromo.dismissed", value: true, why: "縦のタブの上の、固定のしかたの札" },
   { pref: "browser.tabs.firefox-view.importHistory.dismissed", value: true, why: "履歴の一枚の、ほかのブラウザから取り込むお願い", unlisted: true },
   // ほかの製品
