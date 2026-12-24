@@ -11,10 +11,13 @@
 
 import type { DropInspection } from "../lib/privileged.ts";
 import { VOCABULARY, shapeOf } from "../lib/shape.ts";
+import { linesOf } from "../lib/grants.ts";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 
 export function Summary({ seen }: { seen: DropInspection }) {
   const s = shapeOf(seen);
+  // 宣言した行が読めれば、その drop の行だけ。古い xpi は殻の語彙ぜんぶ(天井)
+  const lines = linesOf(seen);
   return (
     <div class="summary">
       <div class="sum-row">
@@ -33,14 +36,18 @@ export function Summary({ seen }: { seen: DropInspection }) {
           {s.sandboxed
             ? (
               <>
-                <b>{t("drops.sum.allHere")}</b> — {t("drops.sum.allHereRest")}
+                <b>{lines ? t("drops.sum.declared") : t("drops.sum.allHere")}</b> — {t("drops.sum.allHereRest")}
                 <ul class="sum-list">
-                  {VOCABULARY.map((v) => <li key={v}>{t(`drops.vocab.${v}`)}</li>)}
-                  {s.webFrame && <li><b>{t("drops.facts.webFrame")}</b>{t("drops.sum.webFrameRest")}</li>}
+                  {lines
+                    ? lines.map((l) => <li key={l.text}>{l.text}</li>)
+                    : VOCABULARY.map((v) => <li key={v}>{t(`drops.vocab.${v}`)}</li>)}
+                  {!lines && s.webFrame && <li><b>{t("drops.facts.webFrame")}</b>{t("drops.sum.webFrameRest")}</li>}
                 </ul>
-                <span class="sum-sub">
-                  {t("drops.sum.wiring", { path: s.wiring?.path ?? "", n: s.wiring ? s.wiring.text.split("\n").length : 0 })}
-                </span>
+                {s.wiring && (
+                  <span class="sum-sub">
+                    {t("drops.sum.wiring", { path: s.wiring.path, n: s.wiring.text.split("\n").length })}
+                  </span>
+                )}
               </>
             )
             : (

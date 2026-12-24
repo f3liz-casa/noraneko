@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
-// 一枚の裏 ── **中身を読むところ**。絵と説明と「ねこにいれる」は表(Store.tsx)にあって、
-// ここには読むためのものだけが並ぶ: 要約(どこで動く / できること / 読むところ)、
+// 一枚の奥 ── **中身(コード)を読むところ**。説明と「入れてみる」は一枚の頁(Store.tsx)にあって、
+// ここには読むためのものだけが並ぶ: 署名、要約(どこで動く / できること / 読むところ)、
 // この drop 自身の字、そして畳んである残り。
+// ここの「入れる」は、そのまま入れずに、頁の「入れる前の、もう一度」へ戻る ── 照らす段を飛ばさない。
 // ここに出ているものは全部「読んだだけ」で、まだ何も実行していない
 
 import type { AttestationCheck, DropInspection, InspectedDep, InspectedEntry } from "../lib/privileged.ts";
@@ -15,7 +16,7 @@ import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 function Stamp({ a, registry }: { a: AttestationCheck; registry: string }) {
   return (
     <div class={`stamp ${a.ok ? "ok" : "ng"}`}>
-      <span class="who">{a.ok ? t("drops.sheet.stampOk") : t("drops.sheet.stampNg")} · {a.who}({registry})</span>
+      <span class="who">{a.ok ? t("drops.sheet.stampOk", { registry }) : t("drops.sheet.stampNg", { registry })}</span>
       <span class="id">{a.identity}</span>
       {a.rekorUrl && <a href={a.rekorUrl} target="_blank">Rekor</a>}
       {!a.ok && a.reason && <span class="id">{a.reason}</span>}
@@ -53,7 +54,7 @@ function Dep({ d, registry }: { d: InspectedDep; registry: string }) {
       <summary>
         <span class="name">{t("drops.sheet.uses", { name: d.name })}</span>
         <code class="code">{d.version}</code>
-        <span class={`mark ${ok ? "ok" : "ng"}`}>{ok ? t("drops.mark.signed") : t("drops.mark.unsigned")}</span>
+        <span class={`mark ${ok ? "ok" : "ng"}`}>{ok ? t("drops.mark.checked") : t("drops.mark.unchecked")}</span>
         <span class="n">{d.manifest.note ?? ""}</span>
       </summary>
       <span class="fact">
@@ -94,10 +95,10 @@ export function DropSheet({ seen, busy, onInstall }: { seen: DropInspection; bus
       {(seen.deps ?? []).map((d) => <Dep key={d.uuid} d={d} registry={seen.registry.name} />)}
       {!ok && <Caution />}
       <div class="actions">
-        <button class={ok ? "primary" : "danger"} disabled={busy} onClick={onInstall}>
-          {ok ? t("drops.sheet.install") : t("drops.sheet.installUnsigned")}
+        <button class={`nu-btn ${ok ? "primary" : "caution"}`} disabled={busy} onClick={onInstall}>
+          {ok ? t("drops.sheet.install") : t("drops.sheet.installUnchecked")}
         </button>
-        <button class="quiet" disabled={busy} onClick={() => navigator.clipboard.writeText(sheetText(seen))}>
+        <button class="nu-btn quiet" disabled={busy} onClick={() => navigator.clipboard.writeText(sheetText(seen))}>
           {t("drops.sheet.copy")}
         </button>
       </div>

@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: MPL-2.0
-// 棚: drop を面に並べる。一件が一枚の札で、押すとその drop のパネルへ。
+// 棚: 足せるものを面に並べる。一件が一枚の札で、押すとその一枚の頁へ。
 //
-// 前は一列の行だった。数が増えると、上から下へ読むしかない ── 名前も一言も
-// 端に押しやられて、絵の意味も無くなる。GNOME Software と同じ形にした:
-// 面に並べて、選んだ一つは**別のパネル**で開く。
+// 札の名前は、registry の一言の頭(lib/words.ts)。「rename-tab」のような札(name)は、正体として小さく。
+// 言葉の確かめで、六人とも札の名前では何のことか分からず、「判あり」は「訳あり品」に読まれた。
+// 印は「確認ずみ」「確認できない」と言う。意味は前と同じ(registry の署名がある / 無いか合わない)。
 //
 // 並ぶ字(名前・一言)は registry から来たもの。**必ずテキストとして描く**。
 
 import type { CatalogItem, InstalledDrop } from "../lib/privileged.ts";
+import { wordsOf } from "../lib/words.ts";
 import { Mark, Tile } from "@nora/shared/nora-ui/parts.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
-
-// 絵が無い drop の頭文字は nora-ui の Tile(六色から名前で決める。サイト noraneko.f3liz.casa と同じ六色)
 
 /** 1.3.0 と 1.10.0 を数で比べる(字で比べると 10 < 3 になる) */
 export function newer(a: string | null | undefined, b: string | null | undefined): boolean {
@@ -31,29 +30,29 @@ export function Shelf({ items, installed, onOpen }: {
   onOpen: (i: CatalogItem) => void;
 }) {
   return (
-    <div class="shelf">
+    <ul class="shelf">
       {items.map((i) => {
         const have = installed[i.uuid];
         const update = have && newer(i.version, have?.versions?.[0]);
+        const w = wordsOf(i);
         return (
-          <button
-            class="tile-card"
-            key={`${i.registry}:${i.uuid}`}
-            onClick={() => onOpen(i)}
-            title={i.uuid}
-          >
-            <Tile name={i.name} icon={i.icon} />
-            <span class="name">{i.name}</span>
-            <span class="desc">{i.note}</span>
-            <span class="foot">
-              {have
-                ? (update ? <Mark kind="caution">{t("drops.mark.update")}</Mark> : <Mark kind="ok">{t("drops.mark.installed")}</Mark>)
-                : (i.rekor === null ? <Mark kind="caution">{t("drops.mark.unsigned")}</Mark> : <span class="nu-desc">{t("drops.mark.signed")}</span>)}
-              <code class="nu-key">{i.version ?? "?"} · {i.uuid}</code>
-            </span>
-          </button>
+          <li key={`${i.registry}:${i.uuid}`}>
+            <button class={`tile-card ${have ? "have" : ""}`} onClick={() => onOpen(i)} title={i.name}>
+              <Tile name={i.name} icon={i.icon} />
+              <span class="name">{w.head}</span>
+              {w.rest && <span class="desc">{w.rest}</span>}
+              <span class="foot">
+                {have
+                  ? (update ? <Mark kind="caution">{t("drops.mark.update")}</Mark> : <Mark kind="ok">{t("drops.mark.installed")}</Mark>)
+                  : (i.rekor === null ? <Mark kind="caution">{t("drops.mark.unchecked")}</Mark> : <span class="checked">{t("drops.mark.checked")}</span>)}
+                <span class="slug">{i.name}</span>
+                {w.other && <span class="slug">{t("drops.word.other")}</span>}
+                <code class="nu-key">{i.version ?? "?"} · {i.uuid}</code>
+              </span>
+            </button>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

@@ -14,29 +14,29 @@
     }
   },
   "drops": {
-    "remove": "戻しとく",
+    "title": "足せるもん",
+    "remove": "外す",
     "msg": {
-      "installed": "ねこに入ったで: {name}",
-      "removed": "戻しといた: {uuid}"
+      "installed": "入れたで: {name}。戻すときは「外す」押してな。",
+      "removed": "外したで: {name}。入れる前に戻ったわ。"
     },
     "shelf": {
-      "reading": "棚読んでるとこ…",
-      "notFound": "見つからへん"
+      "reading": "棚見に行ってるとこ…",
+      "empty": "棚には、まだなんも並んでへん"
     },
     "installed": {
       "none": "まだなんも入ってへん"
     },
     "startup": {
-      "fell": "{n} 個 こけた",
-      "fellOne": "起動のときにこけた: {error}"
+      "fell": "{n} 個、起動のときに動かへんかった",
+      "fellOne": "起動のときに動かへんかった: {error}"
     },
-    "store": {
-      "install": "ねこにいれたる",
-      "installNew": "新しいの、ねこにいれたる"
+    "page": {
+      "install": "入れてみる"
     },
-    "grant": {
-      "ask": "{name} に、これ許してええ?",
-      "yes": "許して、ねこにいれたる",
+    "ask": {
+      "title": "「{name}」入れる前に、もういっぺん",
+      "yes": "これでええわ、入れる",
       "no": "やめとく"
     },
     "sheet": {

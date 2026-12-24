@@ -15,6 +15,16 @@ function iconUrlOf(reg: Registry, uuid: string, icon: unknown): string | null {
   return `${reg.base}/${uuid}/${i.file}`;
 }
 
+/** 言葉ごとの一言。鍵は言葉の名前(en, ja, ja-JP-x-kansai …)、値は字だけを採る */
+function notesOf(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (/^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(k) && typeof v === "string") out[k] = v;
+  }
+  return out;
+}
+
 /**
  * 店の棚: registry の一覧に順に `<base>/index.json` を訊いて、並べられるものを集める。
  *
@@ -55,6 +65,7 @@ export async function listCatalog(): Promise<{ items: CatalogItem[]; failed: { r
         uuid,
         name: d.name as string,
         note: typeof d.note === "string" ? d.note : "",
+        notes: notesOf((raw as { notes?: unknown }).notes),
         lib: d.lib === true,
         // 棚は xpi を落とす前なので、絵は manifest の隣の一枚を指す。file の名前だけ見てから
         // 組み立てる(sha256 を照らすのは配る側。ここは URL を作るだけ)

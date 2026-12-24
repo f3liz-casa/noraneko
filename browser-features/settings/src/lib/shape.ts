@@ -102,7 +102,10 @@ export function shapeOf(seen: DropInspection): Shape {
   }
   // 配線(actor.ts)が build の書いた殻への受け渡しだけかどうか。短いので、読む人も見て確かめられる
   const wiring = entries.flatMap((e) => e.sources).find((s) => /(^|\/)actor\.ts$/.test(s.path)) ?? null;
-  const sandboxed = !!wiring && /runTsubakiActor\(/.test(wiring.text) && lines(wiring.text) < 40;
+  // 組んだ側が押した印(actor.json の sandbox)があれば、それを読むだけ。無い古い xpi は、前の読みかたで当てる
+  const sandboxed = entries.length > 0 && entries.every((e) => !!e.stamp)
+    ? true
+    : !!wiring && /runTsubakiActor\(/.test(wiring.text) && lines(wiring.text) < 40;
 
   return {
     own, shell, built, deps: deps.length, sandboxed, wiring,

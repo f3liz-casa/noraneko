@@ -40,6 +40,8 @@ export interface DropManifest {
   uuid: string;
   name: string; // 札(registry の中の dir の名前)
   note?: string;
+  /** 言葉ごとの一言({ en: "...", ja: "..." })。まだ registry は書かない(提案)。無ければ note */
+  notes?: Record<string, string>;
   contact?: string[]; // 作者の連絡先。"gh/<user>" "mail/<addr>" "social/<@user@host か URL>" か URL(drop.toml から CI が写す)
   source?: { repo?: string; commit?: string; commit_time?: string; path?: string };
   entries: DropEntry[];
@@ -121,6 +123,10 @@ export interface DropInspection {
     chrome: boolean; // ブラウザの窓そのもの(browser.xhtml)にも効く(actor.json の includeChrome)
     webFrame: boolean; // view に <browser> を置ける = ページを読み込む窓(actor.json の webFrame)
     permissions: string[]; // (xpi の manifest に permissions があれば。いまの actor には無い)
+    /** 入れる人に見せる行(actor.json の permissions。registry の build が abi の表から書く)。古い xpi は null */
+    grants?: { name: string; ja: string }[] | null;
+    /** 「宣言した以外のことはできない」と、組んだ側が押した印(actor.json の sandbox)。無ければ null */
+    stamp?: { logic: string; permissions: Record<string, unknown> } | null;
     functions: string[]; // 親プロセスで呼べる関数(actor.json の methods)
     sources: { path: string; text: string }[]; // 書いたもの(source/)
     files: { path: string; text: string }[]; // 実際に実行される・読まれるもの(xpi の中の JS と JSON、source/ 以外)
@@ -133,6 +139,8 @@ export interface CatalogItem {
   uuid: string;
   name: string;
   note: string;
+  /** 言葉ごとの一言(index.json に notes があれば)。無ければ空で、note を使う */
+  notes: Record<string, string>;
   contact: string[];
   /** library(ほかの drop が使うもの)。棚には並べない */
   lib: boolean;
