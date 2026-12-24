@@ -1,0 +1,19 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- タブが左に縦に並ぶ窓。tabs-across.svg と同じ窓で、違うのはタブの所だけ。色が付くのもタブだけ(fill = 色、stroke = 墨) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="96" viewBox="0 0 144 96">
+  <rect y="18" width="52" height="78" fill="context-fill #3d6491" fill-opacity="0.16"/>
+  <g fill="context-fill #3d6491">
+    <rect x="6" y="24" width="40" height="13" rx="4"/>
+    <rect x="6" y="41" width="40" height="13" rx="4" fill-opacity="0.38"/>
+    <rect x="6" y="58" width="40" height="13" rx="4" fill-opacity="0.38"/>
+  </g>
+  <g fill="context-stroke #646977">
+    <rect x="6" y="5" width="132" height="8" rx="4" fill-opacity="0.24"/>
+    <rect x="62" y="28" width="46" height="6" rx="3" fill-opacity="0.36"/>
+    <g fill-opacity="0.18">
+      <rect x="62" y="41" width="70" height="4" rx="2"/>
+      <rect x="62" y="50" width="70" height="4" rx="2"/>
+      <rect x="62" y="59" width="48" height="4" rx="2"/>
+    </g>
+  </g>
+</svg>

@@ -17,7 +17,8 @@
 // system principal の親 process で開く頁なので(NoranekoStartup の CustomAboutPage)、
 // ChromeUtils / Services / topChromeWindow に触れる。無い環境(vite で単体表示)では何もしない。
 
-import { HIDDEN, PLACED, SKIP_MODULES } from "./groups.ts";
+import { DRAWN, HIDDEN, HIDDEN_ROWS, SKIP_MODULES } from "./groups.ts";
+import { type FirefoxPart, PLACED, TAKEN } from "../chapters.ts";
 
 declare const ChromeUtils: any;
 declare const Services: any;
@@ -76,7 +77,7 @@ export interface FirefoxReport {
   followed: boolean;
   /** 読み込んで、置き場の決まっていない group(上流で増えたもの) */
   unplaced: string[];
-  /** 置き場はあるのに、見つからない group(上流で名前が変わった・消えたもの) */
+  /** 置き場はあるのに、見つからない group と、group.行(上流で名前が変わった・消えたもの) */
   missing: string[];
   /** 作り直し中(inProgress)で、今の Firefox では出さない group */
   inProgress: string[];
@@ -95,13 +96,15 @@ export interface FirefoxItem {
 export interface FirefoxHost {
   /** その group を描けるか(登録されていて、作り直し中でない) */
   has(id: string): boolean;
-  /** <setting-group> に渡すもの */
-  configOf(id: string): unknown;
+  /** <setting-group> に渡すもの。bare なら Firefox の見出しを外す(題はこちらで付ける) */
+  configOf(part: FirefoxPart, bare?: boolean): unknown;
   getSetting(id: string): unknown;
+  /** pref でない所から値を読む行(既定のズームなど)は、よそで変わっても気づかない。読み直させる */
+  refresh(id: string): void;
   /** group の見出し(Firefox の訳)。見出しの無い group は null。レールの「いまどこ」に使う */
   labelOf(id: string): Promise<string | null>;
-  /** group の説明と選べるもの、中の行。いま隠れている行は出さない。さがすときに使う(find/features.ts) */
-  itemsOf(id: string): Promise<{ desc: string; options: string[]; items: FirefoxItem[] }>;
+  /** その分の説明と選べるもの、中の行。いま隠れている行は出さず、一つも見えなければ null。さがすときに使う(find/features.ts) */
+  itemsOf(part: FirefoxPart): Promise<{ desc: string; options: string[]; items: FirefoxItem[] } | null>;
   report: FirefoxReport;
 }
 
@@ -130,6 +133,25 @@ export function rowsOf(config: any, visible: (id: string) => boolean): { rows: a
   };
   walk(config, options);
   return { rows, options };
+}
+
+/** group の config から、その一枚に載せる行だけを残す。rows が無ければ、よその一枚が取った行(taken)を除いた残り */
+export function pickRows(config: any, rows: string[] | undefined, taken: string[], hidden: string[] = HIDDEN_ROWS): any {
+  const drawn = (o: any) => (DRAWN[o.id] ? { ...o, controlAttrs: { ...o.controlAttrs, imagesrc: DRAWN[o.id] } } : o);
+  const prune = (c: any): any => ({
+    ...c,
+    ...(c.items && { items: c.items.filter((i: any) => !hidden.includes(i.id)).map(prune) }),
+    ...(c.options && { options: c.options.map(drawn) }),
+  });
+  const items = (config.items ?? []).filter((i: any) => (rows ? rows.includes(i.id) : !taken.includes(i.id)));
+  return prune({ ...config, items });
+}
+
+/** こちらで題を付けるときに、Firefox の見出しを外す。中身が見出しの付いた一まとまりだけなら、その見出しも */
+export function untitled(config: any): any {
+  const { l10nId: _name, headingLevel: _level, iconSrc: _icon, supportPage: _help, ...body } = config;
+  const [only, ...others] = body.items;
+  return only?.control === "moz-fieldset" && !others.length ? { ...body, items: only.items } : body;
 }
 
 const short = (uri: string) => uri.slice(uri.lastIndexOf("/") + 1);
@@ -381,10 +403,27 @@ async function load(): Promise<FirefoxHost | null> {
   const inProgress = registered.filter((id) => (SettingGroupManager.get(id) as any)?.inProgress && !redesign);
   const can = (id: string) => SettingGroupManager.has(id) && !inProgress.includes(id);
 
+  const visible = async (sid: string): Promise<boolean> => {
+    try {
+      const setting = Preferences.getSetting(sid);
+      // あとから決まるもの(AsyncSetting)は、決まるまで「見える」と答えるので、じかに聞く
+      const later = setting?.config?.asyncSetting;
+      return later ? (await later.visible()) !== false : setting?.visible !== false;
+    } catch {
+      return false; // 見えるかどうかを決められないものは、連れていけない
+    }
+  };
+  const configOf = ({ group, rows }: FirefoxPart, bare = false): any => {
+    const config = pickRows(SettingGroupManager.get(group), rows, TAKEN[group] ?? []);
+    if (!bare) return config;
+    return untitled(config);
+  };
+
   return {
     has: can,
-    configOf: (id) => SettingGroupManager.get(id),
+    configOf,
     getSetting: (id) => Preferences.getSetting(id),
+    refresh: (id) => Preferences.getSetting(id)?.config?.refresh?.(),
     labelOf: async (id) => {
       const config = SettingGroupManager.get(id) as any;
       const first = config?.items?.[0];
@@ -398,16 +437,13 @@ async function load(): Promise<FirefoxHost | null> {
         return null;
       }
     },
-    itemsOf: async (id) => {
-      const config = SettingGroupManager.get(id) as any;
-      const visible = (sid: string) => {
-        try {
-          return Preferences.getSetting(sid)?.visible !== false;
-        } catch {
-          return false; // 見えるかどうかを決められないものは、連れていけない
-        }
-      };
-      const { rows, options } = rowsOf(config, visible);
+    itemsOf: async (part) => {
+      const config = configOf(part);
+      const all = rowsOf(config, () => true);
+      const ids = [...all.rows.map((r) => r.config), ...all.rows.flatMap((r) => r.options), ...all.options].map((c) => c.id).filter(Boolean);
+      const seen = new Set((await Promise.all(ids.map(async (id) => ((await visible(id)) ? id : null)))).filter(Boolean));
+      const { rows, options } = rowsOf(config, (id) => seen.has(id));
+      if (config.hidden || !rows.length) return null;
       const read = async (configs: any[]): Promise<Text[]> => {
         const ids = configs.map((c) => (c.l10nId ? { id: c.l10nId, args: c.l10nArgs } : null));
         const found = await (document as any).l10n.formatMessages(ids.filter(Boolean));
@@ -427,7 +463,13 @@ async function load(): Promise<FirefoxHost | null> {
       failed,
       followed,
       unplaced: registered.filter((id) => !PLACED.includes(id) && !HIDDEN.includes(id)),
-      missing: PLACED.filter((id) => !SettingGroupManager.has(id)),
+      missing: [
+        ...PLACED.filter((id) => !SettingGroupManager.has(id)),
+        ...Object.entries(TAKEN).filter(([g]) => SettingGroupManager.has(g)).flatMap(([g, rows]) => {
+          const there = (SettingGroupManager.get(g) as any).items.map((i: any) => i.id);
+          return rows.filter((r) => !there.includes(r)).map((r) => `${g}.${r}`);
+        }),
+      ],
       inProgress,
     },
   };

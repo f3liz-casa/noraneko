@@ -159,16 +159,24 @@ details.fold { margin-bottom: 0.8rem; }
   color: var(--ink);
 }
 .nf input, .nf select { background: var(--paper); }
-/* 節の題が、いちばん大きい字(Firefox の見出しより上) */
+/* 絵で選ぶ札。幅を字の長さに任せず、一つの問いの中では同じ大きさに。選んだ札は、ふちだけでなく地も塗る */
+.nf moz-visual-picker-item { flex: 0 1 8rem; min-width: 0; -moz-context-properties: fill, stroke; fill: var(--page-ink); stroke: var(--ink); }
+.nf[data-ff-group="browserLayout"] moz-visual-picker-item { flex-basis: 16rem; }
+/* 絵は札の上の端から。説明の行の数が違っても、絵の高さはそろう。地は紙のまま、札の塗りを染みこませない */
+.nf moz-visual-picker-item::part(image) { margin-block-end: auto; background: var(--paper); }
+.nf moz-visual-picker-item[checked] { --background-color-box: var(--page); }
+/* 章の題が、いちばん大きい字(Firefox の見出しより上) */
 .nf-title { font-size: 1.35rem; margin: 0.1rem 0 0.9rem; }
 .nf-hint { margin: -0.5rem 0 1rem; color: var(--muted); font-size: 0.9rem; }
 /* Firefox のまとまりは一つずつ一枚に。見出しは Firefox の部品が持つ */
 .nf-card { padding-top: 1.1rem; scroll-margin-top: 1.2rem; }
 .nf-card > .nf { margin: 0; }
-.nf-cardtitle { font-size: 1.1rem; margin: 0 0 0.4rem; }
+.nf-card > .nf-cardtitle { font-size: 1.1rem; margin: 0 0 0.4rem; }
 .nu-group[id] { scroll-margin-top: 1.2rem; }
 /* 中身が全部隠れたまとまりは、一枚ごと隠す(Firefox が見せない条件のとき) */
-.nf-card:has(> setting-group[data-hidden-by-setting-group]) { display: none; }
+.nf-card:not(:has(> .nu-row, > setting-group:not([data-hidden-by-setting-group]))) { display: none; }
+/* 三つそろった同じ答え。することは、右に縦に並べる */
+.nf-same-do { display: flex; flex-direction: column; align-items: stretch; gap: 0.2rem; flex: none; }
 .nf-more { display: inline-block; margin: 0.2rem 0 0.4rem; font-size: 0.88rem; }
 .nf-wait { color: var(--muted); font-size: 0.88rem; margin: 0 0 1rem; }
 .nf-list { margin: 0.2rem 0 0.6rem; padding-inline-start: 1.2rem; font-size: 0.86rem; }

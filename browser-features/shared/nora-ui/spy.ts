@@ -6,19 +6,22 @@ import { useEffect, useState } from "preact/hooks";
 /** これより少ししか見えていないものは、まだ「見えている」に入れない(余白や、ふちだけのとき) */
 const ENOUGH = 28;
 
-export function useInView(ids: string[]): string[] {
+/** there は中身のあるもの(隠れていても、まだ描けていなくても入らない)、seen はそのうち画面に見えているもの */
+export function useInView(ids: string[]): { there: string[]; seen: string[] } {
   const key = ids.join(" ");
-  const [seen, setSeen] = useState(""); // 並びが同じなら描き直さないように、字で持つ
+  // 並びが同じなら描き直さないように、字で持つ
+  const [there, setThere] = useState("");
+  const [seen, setSeen] = useState("");
   useEffect(() => {
     let raf = 0;
     const look = () => {
       raf = 0;
-      setSeen(ids.filter((id) => {
-        const box = document.getElementById(id)?.getBoundingClientRect();
-        if (!box?.height) return false; // 隠れているか、まだ無い
-        const shown = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
-        return shown >= Math.min(ENOUGH, box.height);
-      }).join(" "));
+      const boxes = ids.map((id) => [id, document.getElementById(id)?.getBoundingClientRect()] as const).filter(([, box]) => box?.height);
+      setThere(boxes.map(([id]) => id).join(" "));
+      setSeen(boxes.filter(([, box]) => {
+        const shown = Math.min(box!.bottom, window.innerHeight) - Math.max(box!.top, 0);
+        return shown >= Math.min(ENOUGH, box!.height);
+      }).map(([id]) => id).join(" "));
     };
     const later = () => { raf ||= requestAnimationFrame(look); };
     look();
@@ -34,5 +37,6 @@ export function useInView(ids: string[]): string[] {
       if (raf) cancelAnimationFrame(raf);
     };
   }, [key]);
-  return seen ? seen.split(" ") : [];
+  const list = (s: string) => (s ? s.split(" ") : []);
+  return { there: list(there), seen: list(seen) };
 }

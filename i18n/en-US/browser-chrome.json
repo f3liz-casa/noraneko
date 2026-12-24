@@ -55,5 +55,33 @@
       "back": "When you want it again, it's here",
       "together": "The tabs you had open with it come back too"
     }
+  },
+  "same": {
+    "why": "Shown once, because you gave {n} sites the same answer ({sites}). Leave it, and nothing changes",
+    "undo": "Click to undo",
+    "zoom": {
+      "ask": "Use {percent}% on every site",
+      "done": "{percent}% everywhere now · Undo"
+    },
+    "notifications": {
+      "ask": "Block notifications on every site",
+      "done": "Sites can’t ask now · Undo"
+    },
+    "geo": {
+      "ask": "Block location on every site",
+      "done": "Sites can’t ask now · Undo"
+    },
+    "camera": {
+      "ask": "Block the camera on every site",
+      "done": "Sites can’t ask now · Undo"
+    },
+    "microphone": {
+      "ask": "Block the microphone on every site",
+      "done": "Sites can’t ask now · Undo"
+    },
+    "passwords": {
+      "ask": "Stop asking to save passwords",
+      "done": "No more asking · Undo"
+    }
   }
 }

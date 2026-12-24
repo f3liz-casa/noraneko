@@ -22,5 +22,5 @@ if (root) {
   document.title = t(drops ? "drops.title" : "settings.title");
   mountStyles();
   render(drops ? <Drops /> : <Settings />, root);
-  // about:nora:settings#newtab のように節の名前で来たら、その節だけを出す(Settings.tsx が # を読む)
+  // about:nora:settings#newtab のように一枚の名前で来たら、そこまで行く(Settings.tsx が # を読む)
 }

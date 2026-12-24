@@ -3,7 +3,7 @@
 // ページの言葉。i18n/<言葉>/pages.json を束ねるときに読み込み、人の望む言葉で引く。
 //
 //   import { t, lang } from "@nora/shared/nora-ui/i18n/mod.ts";
-//   t("settings.tabs.title")
+//   t("settings.chapter.first.title")
 //
 // 言葉の決め方: Gecko の requestedLocales(intl.locale.requested)→ アプリの言葉 → navigator.languages。
 // 関西弁で見たいときは intl.locale.requested を "ja-JP-x-kansai,ja" にする。

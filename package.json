@@ -22,7 +22,7 @@
     "readings:gen": "node tools/scripts/gen-readings.ts",
     "test:spec": "node --test spec/spec_test.ts",
     "test:ui": "node --test browser-features/shared/nora-ui/test/i18n_test.ts browser-features/settings/test/firefox_test.ts browser-features/settings/test/find_test.ts",
-    "test:chrome": "node --test browser-features/chrome/features/site-accounts/tests/accounts_test.ts browser-features/chrome/features/desk/tests/errands_test.ts browser-features/chrome/features/demo/tests/demo_test.ts browser-features/chrome/tests/shape_test.ts browser-features/modules/test/desk_keeper_test.ts",
+    "test:chrome": "node --test browser-features/chrome/features/site-accounts/tests/accounts_test.ts browser-features/chrome/features/desk/tests/errands_test.ts browser-features/chrome/features/demo/tests/demo_test.ts browser-features/chrome/tests/shape_test.ts browser-features/modules/test/desk_keeper_test.ts browser-features/modules/test/same_answers_test.ts",
     "drop:build": "ruby tools/scripts/build-drop.rb",
     "gha:dev": "gaji dev",
     "gha:build": "gaji build",

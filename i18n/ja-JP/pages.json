@@ -29,9 +29,7 @@
         "tabs": "閉じる 確認 切り替え まとめる 多すぎる 順番",
         "pageNavigation": "文字カーソル 矢印キーで動かす ページの中を探す",
         "keyboardShortcuts": "ショートカットキー キーの割り当て キー操作",
-        "browsing": "動画 小窓",
-        "media": "動画 小窓 ビデオ 音 ながら見",
-        "drm": "動画が見られない 再生できない 有料の動画 配信",
+        "media": "動画 小窓 ビデオ 音 ながら見 動画が見られない 再生できない 有料の動画 配信",
         "performance": "重い 遅い 速い 軽くする メモリ 固まる ハードウェアアクセラレーション",
         "startupHome": "起動したとき 立ち上げたとき 前のタブ 続き 復元 いつも使うブラウザー",
         "homepage": "最初に出るページ 開くページ 立ち上げたとき スタートページ",
@@ -79,11 +77,47 @@
         "menu_newPrivateWindow": "シークレットモード 履歴を残さない",
         "sanitizeItem": "履歴を消す",
         "menu_customizeToolbars": "ボタンを足す 並べかえ",
-        "menu_sendLink": "共有"
+        "menu_sendLink": "共有",
+        "links": "新しいタブで開く 新しいウィンドウ すぐ切り替える 裏で開く",
+        "savedPasswords": "ログイン 保存したパスワード 見る 忘れた",
+        "passwordSafety": "マスターパスワード 鍵をかける 漏れた",
+        "requests": "拡張機能 インストール アプリで開く 勝手に開く"
       }
     },
-    "tabs": {
-      "title": "タブとページ",
+    "chapter": {
+      "first": {
+        "title": "はじめに決める",
+        "hint": "一度決めたら、しばらく触らないもの。"
+      },
+      "often": {
+        "title": "ときどき変える",
+        "hint": "使っているうちに、変えたくなるもの。"
+      },
+      "also": {
+        "title": "こんなこともできる",
+        "hint": "知らなくても困らない。気が向いたときに、眺めるところ。"
+      },
+      "deep": {
+        "title": "奥のほう",
+        "hint": "めったに触らない。困って調べているときや、だれかに言われたときに。"
+      }
+    },
+    "card": {
+      "links": "リンクの開きかた",
+      "passwords": "パスワードを覚えるか",
+      "translations": "翻訳",
+      "savedPasswords": "覚えたパスワード",
+      "containers": "コンテナー",
+      "cat": "ねこの手つだい",
+      "newtab": "新しいタブの景色",
+      "tabs": "タブの動き",
+      "passwordSafety": "パスワードの守り",
+      "requests": "サイトからのお願い"
+    },
+    "newtab": {
+      "hint": "見せるまとまりと壁紙は、新しいタブの歯車から変える。"
+    },
+    "pref": {
       "desk": {
         "label": "机と続き",
         "desc": "タブが用事ごとにまとまる。日が変わって開くと、見ていた用事のほかは帯の端の「続き」に。切ると全部戻る。"
@@ -107,24 +141,15 @@
       "closeWindowWithLastTab": {
         "label": "最後のタブを閉じたら、窓も閉じる",
         "desc": "切ると、空の新しいタブが残る。"
-      }
-    },
-    "downloads": {
-      "title": "ダウンロード",
+      },
       "bar": {
         "label": "ダウンロードバー",
         "desc": "窓の下に、落としているものを並べる。"
-      }
-    },
-    "check": {
-      "title": "特権の確認",
-      "privileged": "特権で読めている",
-      "readOnly": "特権が無い",
-      "desc": "Firefox 本体の pref を一つ読んで見せる。"
-    },
-    "newtab": {
-      "title": "新しいタブと起動",
-      "hint": "見せるまとまりと壁紙は、新しいタブの歯車から変える。",
+      },
+      "same": {
+        "label": "同じ答えが三つそろったら、アドレスバーで聞く",
+        "desc": "三つのサイトで同じ大きさにしたり、同じお願いを断ったりしたとき、一度だけ。切っても、設定の頭には出る。"
+      },
       "light": {
         "label": "縁側の光",
         "desc": "時刻で、地の色温度が少しだけ変わる。壁紙を置いたときは止まる。"
@@ -132,32 +157,65 @@
       "cat": {
         "label": "昼寝するねこ",
         "desc": "いちばん最近開いた行き先の札の上で、ねこが寝ている。"
+      },
+      "offerTranslation": {
+        "label": "外国語のページを開いたら、訳すか聞く",
+        "desc": "切ってあっても、アドレスバーの印から、いつでも訳せる。"
       }
     },
-    "look": {
-      "title": "見た目と読みやすさ"
-    },
-    "search": {
-      "title": "さがす"
-    },
-    "lang": {
-      "title": "ことば"
-    },
-    "privacy": {
-      "title": "プライバシーと安全"
-    },
-    "containers": {
-      "title": "コンテナ"
+    "same": {
+      "title": "いくつものサイトで、同じ答えでした",
+      "more": "{names} と、ほか {n} サイト",
+      "leave": "このままでいい",
+      "undo": "もとに戻す",
+      "zoom": {
+        "now": "大きさを {percent}% にしている",
+        "do": "どのサイトも {percent}% に",
+        "done": "どのサイトも {percent}% にした"
+      },
+      "notifications": {
+        "now": "通知のお願いを断っている",
+        "do": "はじめから断る",
+        "done": "通知のお願いは、もう出ない"
+      },
+      "geo": {
+        "now": "位置情報のお願いを断っている",
+        "do": "はじめから断る",
+        "done": "位置情報のお願いは、もう出ない"
+      },
+      "camera": {
+        "now": "カメラのお願いを断っている",
+        "do": "はじめから断る",
+        "done": "カメラのお願いは、もう出ない"
+      },
+      "microphone": {
+        "now": "マイクのお願いを断っている",
+        "do": "はじめから断る",
+        "done": "マイクのお願いは、もう出ない"
+      },
+      "passwords": {
+        "now": "パスワードを保存しないと答えている",
+        "do": "もう聞かない",
+        "done": "パスワードを保存するか、もう聞かない"
+      }
     },
     "more": {
       "title": "ほかの Firefox の設定",
       "label": "ここに無い設定は、Firefox の設定画面に全部ある",
       "desc": "パスワード、同期、更新など。新しいタブで開く。",
-      "open": "Firefox の設定を開く",
-      "inFirefox": "Firefox の設定画面で、この続きを見る"
+      "open": "Firefox の設定を開く"
     },
     "ff": {
       "loading": "Firefox の設定を読んでいる…"
+    },
+    "group": {
+      "dataCollection": "データの収集"
+    },
+    "check": {
+      "title": "特権の確認",
+      "privileged": "特権で読めている",
+      "readOnly": "特権が無い",
+      "desc": "Firefox 本体の pref を一つ読んで見せる。"
     },
     "drift": {
       "title": "Firefox の設定との差",
@@ -169,20 +227,11 @@
       "failed": "読めなかったもの: {n} 個",
       "failedDesc": "中の group は出ない。理由は Console にも出ている。",
       "unplaced": "置き場の無い Firefox の設定: {n} 個",
-      "unplacedDesc": "Firefox で増えた group。firefox/groups.ts で、節に足すか HIDDEN に足す。",
-      "missing": "見つからない group: {n} 個",
-      "missingDesc": "名前が変わったか消えた。firefox/groups.ts を直す。",
+      "unplacedDesc": "Firefox で増えた group。chapters.ts に置くか、firefox/groups.ts の HIDDEN に足す。",
+      "missing": "見つからないもの: {n} 個",
+      "missingDesc": "group か行の名前が変わったか、消えた。chapters.ts を直す。",
       "inProgress": "作り直し中で出していない group: {n} 個",
       "inProgressDesc": "Firefox 側で作り直し中(inProgress)。出来たら自動で出る。"
-    },
-    "autofill": {
-      "title": "パスワードと自動入力"
-    },
-    "own": {
-      "title": "noraneko のもの"
-    },
-    "group": {
-      "dataCollection": "データの収集"
     }
   },
   "drops": {

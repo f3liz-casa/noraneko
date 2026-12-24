@@ -8,6 +8,8 @@ declare const ChromeUtils: any;
 export interface PrefsApi {
   getBoolPref(key: string, fallback?: boolean): boolean;
   setBoolPref(key: string, value: boolean): void;
+  getStringPref(key: string, fallback?: string): string;
+  setStringPref(key: string, value: string): void;
 }
 
 export const prefsApi: PrefsApi | null =
@@ -15,6 +17,24 @@ export const prefsApi: PrefsApi | null =
 
 export const readBool = (key: string, fallback = false): boolean =>
   prefsApi ? prefsApi.getBoolPref(key, fallback) : fallback;
+
+export const readString = (key: string, fallback = ""): string =>
+  prefsApi ? prefsApi.getStringPref(key, fallback) : fallback;
+
+// ---- 三つそろった同じ答え(modules/SameAnswers.sys.mts、docs/decisions/0022) ----
+export interface Same {
+  id: string;
+  kind: "zoom" | "notifications" | "geo" | "camera" | "microphone" | "passwords";
+  value: number;
+  sites: string[];
+}
+export interface SameApi {
+  lookAll(): Promise<Same[]>;
+  everywhere(same: Same): Promise<() => Promise<void>>;
+  leave(same: Same): void;
+}
+export const sameApi: SameApi | null =
+  typeof ChromeUtils !== "undefined" ? ChromeUtils.importESModule("resource://noraneko/modules/SameAnswers.sys.mjs") : null;
 
 /** トラブルシューティングモードか。猫の機能と drops は休んでいる(docs/decisions/0021) */
 export const resting: boolean = typeof Services !== "undefined" && !!Services?.appinfo?.inSafeMode;

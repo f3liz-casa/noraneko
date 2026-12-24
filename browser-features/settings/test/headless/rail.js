@@ -6,7 +6,7 @@ return (async () => {
     if (!ok) throw new Error(`${name}: ${JSON.stringify(seen)}`);
     steps.push(name);
   };
-  const tab = gBrowser.addTab("about:nora:settings#look", { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+  const tab = gBrowser.addTab("about:nora:settings#first", { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
   gBrowser.selectedTab = tab;
   const doc = () => tab.linkedBrowser.contentDocument;
   const rows = () => [...(doc()?.querySelectorAll(".nu-rail-d2 .nu-rail-item") ?? [])];
