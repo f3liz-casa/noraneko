@@ -38,8 +38,8 @@ return (async () => {
 
   // 1. 言葉で見つかる。読みでも、困りごとの言葉でも
   const asks = ja
-    ? [["もじ", "zoom"], ["文字を大きくしたい", "zoom"], ["ダークモード", "appearance"], ["りれき", "history"], ["ほぞんさき", "downloads"], ["ウインドウ", "windowDensity"], ["トラッキング防止", "etpStatus"], ["コントラスト", "contrast"], ["ぷろきしー", "networkProxy"], ["たてたぶ", "browserLayout"], ["コンテナー", "containers"], ["ほんやく", "translations"], ["AI", "door-ai"], ["チャット", "door-ai"], ["拡張機能", "requests"], ["ねこ", "noraneko.newtab.cat"]]
-    : [["text size", "zoom"], ["dark mode", "appearance"], ["too many tabs", "noraneko.desk.enabled"], ["vertical tabs", "browserLayout"], ["AI", "door-ai"], ["chatbot", "door-ai"], ["cat", "noraneko.newtab.cat"], ["tracking protection", "etpStatus"]];
+    ? [["もじ", "zoom"], ["文字を大きくしたい", "zoom"], ["ダークモード", "appearance"], ["りれき", "history"], ["ほぞんさき", "downloads"], ["ウインドウ", "windowDensity"], ["トラッキング防止", "etpStatus"], ["コントラスト", "contrast"], ["ぷろきしー", "networkProxy"], ["たてたぶ", "browserLayout"], ["コンテナー", "containers"], ["ほんやく", "translations"], ["AI", "door-ai"], ["チャット", "door-ai"], ["同期", "door-sync"], ["スマホ", "door-sync"], ["拡張機能", "requests"], ["ねこ", "noraneko.newtab.cat"]]
+    : [["text size", "zoom"], ["dark mode", "appearance"], ["too many tabs", "noraneko.desk.enabled"], ["vertical tabs", "browserLayout"], ["AI", "door-ai"], ["chatbot", "door-ai"], ["sync", "door-sync"], ["phone", "door-sync"], ["cat", "noraneko.newtab.cat"], ["tracking protection", "etpStatus"]];
   for (const [q, want] of asks) {
     const got = await find(q);
     check(`「${q}」→ ${want}`, got.slice(0, 5).some((id) => id === want || id.startsWith(`${want}.`)), got);

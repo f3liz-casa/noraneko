@@ -19,7 +19,7 @@ export const OWN_PREFS: BoolPref[] = [
   { key: "noraneko.downloadbar.enable", fallback: false, text: "settings.pref.bar" },
   { key: "noraneko.same.ask", fallback: true, text: "settings.pref.same" },
   // メニューの「設定」の行き先(chrome/features/settings-door)
-  { key: "noraneko.settings.menu", fallback: false, text: "settings.pref.menu" },
+  { key: "noraneko.settings.menu", fallback: true, text: "settings.pref.menu" },
   // 新しいタブの縁側。new tab の actor が読んで、ページに渡す
   { key: "noraneko.newtab.light", fallback: true, text: "settings.pref.light" },
   { key: "noraneko.newtab.cat", fallback: true, text: "settings.pref.cat" },

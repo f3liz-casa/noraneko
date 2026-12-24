@@ -39,7 +39,7 @@ export const TOPICS = {
 export type TopicId = keyof typeof TOPICS;
 
 /** Firefox の設定画面への入口と、着く頁(空なら、いちばん上) */
-export const DOORS = { ai: "ai", firefox: "" };
+export const DOORS = { ai: "ai", sync: "sync", firefox: "" };
 export type DoorId = keyof typeof DOORS;
 
 /** 一枚に載せるもの。own は noraneko の行(lib/prefs.ts)、group は Firefox の group(rows が無ければ残り全部)、door は入口の行 */
@@ -82,7 +82,7 @@ export const CHAPTERS: Chapter[] = [
     on("words", "browserLanguage"),
     on("files", card("downloads", rest("downloads"), own("noraneko.downloadbar.enable"))),
     on("safe", "etpStatus"),
-    on("keep", card("passwords", rest("passwords"))),
+    on("keep", card("passwords", rest("passwords")), card("devices", doors("sync"))),
     on("here", card("here", own("noraneko.settings.menu", "noraneko.same.ask"))),
   ),
   chapter(

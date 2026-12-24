@@ -5,11 +5,12 @@ One directory per feature. The loader (`bridge/loader-features`) finds every
 
 ```
 features/
+├── app-menu/       # the ☰ menu: a row to reopen the closed tab; "Tab groups" only when there are some (ADR 0026)
 ├── demo/           # plays a script with its own cursor and captions, driving the real UI
 ├── desk/           # gathers tabs by errand; the rest wait under "Later" (ADR 0014)
-├── quiet/         # hides the "New" / "Beta" badges in menus, and the bookmarks bar while it has nothing in it (ADR 0012)
+├── quiet/         # hides the "New" / "Beta" badges and the sign-in row in menus, and the bookmarks bar while it has nothing in it (ADR 0012, 0026)
 ├── same-answer/    # after the same answer on three sites, asks once, in a small popup, about the other sites too (ADR 0022)
-├── settings-door/  # opt-in: "Settings" in the menu opens about:nora:settings (ADR 0023)
+├── settings-door/  # "Settings" in the menu opens about:nora:settings; can be turned off (ADR 0026)
 ├── site-accounts/  # switch between containers for the current site (ADR 0010)
 ├── trackpad/       # inertia for the tab strip, swipe back to the opening tab (ADR 0017)
 ├── web-apps/       # open a page as an app, on Firefox's taskbar tabs (ADR 0016)
