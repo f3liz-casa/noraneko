@@ -15,7 +15,8 @@ the host that receives them, plus the parts that still live in the browser itsel
 
 Start from the trouble someone had, not from a feature. If something Firefox
 already has can solve it, use that and add nothing. The browser does not speak
-first: `modules/Quiet.sys.mts` is the one table of prompts we silence. The map of
+first: `modules/Quiet.sys.mts` is the one table of prompts we silence, and of the AI features that
+stay off until someone turns them on ([ADR 0024](./decisions/0024-ai-off-until-wanted.md)). The map of
 troubles is in [ADR 0012](./decisions/0012-solve-the-trouble-not-add-the-feature.md).
 
 ## Three repositories
