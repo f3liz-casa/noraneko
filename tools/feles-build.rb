@@ -16,6 +16,7 @@ require_relative "lib/dev_env_manager"
 require_relative "lib/dev_server"
 require_relative "lib/initializer"
 require_relative "lib/injector"
+require_relative "lib/language"
 require_relative "lib/omni"
 require_relative "lib/patcher"
 require_relative "lib/symlinker"
@@ -48,6 +49,7 @@ module FelesBuild
   def self.prepare(mode)
     Initializer.run
     Omni.open
+    Language.run
     Patcher.run("apply")
     Symlinker.run
     Builder.run(mode, build_id)

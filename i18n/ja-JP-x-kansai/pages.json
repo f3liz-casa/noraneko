@@ -4,8 +4,10 @@
   },
   "settings": {
     "question": "ねこにどないしてほしい?",
-    "more": {
-      "label": "ここに無い設定は、Firefox の設定画面に全部あるで"
+    "door": {
+      "firefox": {
+        "label": "ここに無い設定は、Firefox の設定画面に全部あるで"
+      }
     },
     "ff": {
       "loading": "Firefox の設定を読んでるとこ…"

@@ -4,12 +4,215 @@
     "hint": "どの Noraneko の頁でも、pref の名前と開発者向けのまとまりを出す",
     "label": "裏"
   },
+  "resting": "トラブルシューティングモードで起動しているので、猫の機能と drops は休んでいる。ふつうに起動し直すと、元に戻る。",
   "settings": {
     "title": "設定",
     "question": "ねこにどう振る舞ってほしい?",
     "readOnly": "特権が無いので、見るだけ(変えられない)",
-    "tabs": {
-      "title": "タブとページ",
+    "lobby": {
+      "drops": "猫に何かを足す(Drops)"
+    },
+    "find": {
+      "label": "機能をさがす",
+      "title": "「{q}」に合うもの",
+      "reading": "集めている…",
+      "none": "合うものが無かった。困っていることを、別の言葉で書いてみて。",
+      "inFirefox": "Firefox の設定画面を開く",
+      "menu": "メニュー",
+      "words": {
+        "appearance": "ダークモード ナイトモード 暗い 明るい 黒い 白い 夜 まぶしい 目が疲れる 配色",
+        "windowDensity": "大きさ 広い 狭い 詰める 余白 すきま ツールバーを小さく タブの高さ",
+        "browserTheme": "着せ替え 色 見た目 模様",
+        "zoom": "拡大 縮小 倍率 文字の大きさ 字が小さい 大きい",
+        "fonts": "文字の大きさ 字体 書体 字が小さい 読みにくい 明朝 ゴシック 目が疲れる",
+        "contrast": "色 見やすい 見えにくい 薄い 濃い 背景 目が疲れる",
+        "motionAndLink": "動き アニメーション ぬるぬる なめらか 酔う 下線",
+        "keyboardAndScrolling": "マウス スクロールバー メディアキー 矢印キー",
+        "browserLayout": "縦タブ 横タブ 縦のタブ 左に並べる 横に並べる サイドバー",
+        "tabs": "閉じる 確認 切り替え まとめる 多すぎる 順番",
+        "pageNavigation": "文字カーソル 矢印キーで動かす ページの中を探す",
+        "keyboardShortcuts": "ショートカットキー キーの割り当て キー操作",
+        "media": "動画 小窓 ビデオ 音 ながら見 動画が見られない 再生できない 有料の動画 配信",
+        "performance": "重い 遅い 速い 軽くする メモリ 固まる ハードウェアアクセラレーション",
+        "startupHome": "起動したとき 立ち上げたとき 前のタブ 続き 復元 いつも使うブラウザー",
+        "homepage": "最初に出るページ 開くページ 立ち上げたとき スタートページ",
+        "defaultEngine": "グーグル Google 検索エンジンを変える 検索サイト",
+        "searchSuggestions": "予測 候補を出さない おすすめ",
+        "searchShortcuts": "検索エンジンを足す 検索サイト グーグル以外",
+        "addressBarNavigation": "URL",
+        "firefoxSuggest": "URL 予測 候補を出さない 履歴を出さない",
+        "downloads": "保存先 保存する場所 落とす 毎回聞く",
+        "applications": "開くアプリ PDF 関連付け",
+        "browserLanguage": "日本語 英語 メニューの言葉 言語を変える",
+        "websiteLanguage": "日本語 英語 ページの言葉",
+        "translations": "英語 日本語にする 訳す",
+        "spellCheck": "つづり 赤い波線 間違い",
+        "etpStatus": "広告 追跡 トラッカー ブロック",
+        "cookiesAndSiteData": "Cookie クッキー キャッシュ 消す 削除 ログアウト 容量",
+        "history": "閲覧履歴 残さない 残したくない 消す 見たページ",
+        "httpsOnly": "暗号化 安全な接続 鍵",
+        "dnsOverHttps": "名前解決 暗号化",
+        "browsingProtection": "ウイルス 詐欺サイト フィッシング 危ないサイト",
+        "nonTechnicalPrivacy": "売らない 販売 共有 追跡しないで",
+        "permissions": "許可 音 勝手に再生 ポップアップ",
+        "notificationsEntry": "お知らせ うるさい 止める プッシュ通知",
+        "dataCollection": "送信 送らない テレメトリー 統計 利用状況",
+        "certificates": "電子証明書 認証局",
+        "networkProxy": "接続 会社のネットワーク 学校",
+        "passwords": "ログイン 覚える 覚えさせない 暗証番号",
+        "payments": "クレジットカード",
+        "addresses": "氏名 電話番号 自動入力",
+        "personalInfo": "名前 自動入力",
+        "containers": "アカウントを分ける 使い分け 仕事用 別のアカウント",
+        "siteContainers": "アカウントを分ける 使い分け 仕事用",
+        "desk": "タブが多すぎる まとめる 片づける 整理",
+        "menu_openAddons": "アドオン プラグイン 機能を足す 着せ替え",
+        "historyRestoreLastSession": "閉じたタブを戻す 前回のタブ",
+        "menu_historySidebar": "前に見たページ",
+        "menu_bookmarksSidebar": "栞 お気に入り",
+        "bookmarksShowAll": "栞 お気に入り 整理",
+        "menu_bookmarkThisPage": "栞 お気に入りに足す",
+        "menu_openHelp": "困ったとき 使いかた",
+        "fullScreenItem": "画面いっぱい フルスクリーン",
+        "menu_taskManager": "重い メモリ 固まる",
+        "helpSafeMode": "動かない 調子が悪い セーフモード",
+        "menu_print": "プリント",
+        "menu_newPrivateWindow": "シークレットモード 履歴を残さない",
+        "sanitizeItem": "履歴を消す",
+        "menu_customizeToolbars": "ボタンを足す 並べかえ",
+        "menu_sendLink": "共有",
+        "links": "新しいタブで開く 新しいウィンドウ すぐ切り替える 裏で開く",
+        "savedPasswords": "ログイン 保存したパスワード 見る 忘れた",
+        "passwordSafety": "マスターパスワード 鍵をかける 漏れた",
+        "requests": "拡張機能 インストール アプリで開く 勝手に開く",
+        "here": "設定画面 入口",
+        "ai": "人工知能 チャット 要約 生成 ChatGPT Claude Gemini 使わない 切る"
+      }
+    },
+    "chapter": {
+      "first": {
+        "title": "はじめに決める",
+        "hint": "一度決めたら、しばらく触らないもの。"
+      },
+      "often": {
+        "title": "ときどき変える",
+        "hint": "使っているうちに、変えたくなるもの。"
+      },
+      "also": {
+        "title": "こんなこともできる",
+        "hint": "知らなくても困らない。気が向いたときに、眺めるところ。"
+      },
+      "deep": {
+        "title": "奥のほう",
+        "hint": "めったに触らない。困って調べているときや、だれかに言われたときに。"
+      }
+    },
+    "card": {
+      "links": "リンクの開きかた",
+      "passwords": "パスワードを覚えるか",
+      "translations": "翻訳",
+      "savedPasswords": "覚えたパスワード",
+      "containers": "アカウントを使い分ける",
+      "newtab": "新しいタブの景色",
+      "tabs": "タブの動き",
+      "passwordSafety": "パスワードの守り",
+      "requests": "サイトからのお願い",
+      "downloads": "保存する場所",
+      "here": "この頁のこと",
+      "more": "ほかの Firefox の設定"
+    },
+    "plain": {
+      "appearance": {
+        "label": "明るい色か、暗い色か"
+      },
+      "windowDensity": {
+        "label": "ツールバーの詰めかた"
+      },
+      "browserLayout": {
+        "label": "タブを並べる場所"
+      },
+      "homepage": {
+        "label": "最初に出るページ"
+      },
+      "defaultEngine": {
+        "label": "いつもの検索エンジン"
+      },
+      "etpStatus": {
+        "label": "追いかけてくる広告を止める",
+        "desc": "見たものをサイトをまたいで記録する仕掛けを、止める。Firefox では「{name}」。"
+      },
+      "zoom": {
+        "label": "ページの大きさ"
+      },
+      "searchSuggestions": {
+        "label": "打っている途中の、検索の候補"
+      },
+      "firefoxSuggest": {
+        "label": "アドレスバーに出すもの"
+      },
+      "permissions": {
+        "label": "サイトに許すこと"
+      },
+      "cookiesAndSiteData": {
+        "label": "サイトが残していったもの",
+        "desc": "ログインの印(Cookie)や、早く開くための写し(キャッシュ)。消すと、ログインし直しになる所がある。"
+      },
+      "siteContainers": {
+        "label": "いつも決まったコンテナーで開くサイト"
+      },
+      "motionAndLink": {
+        "label": "動きと下線"
+      },
+      "contrast": {
+        "label": "文字と背景の色"
+      },
+      "media": {
+        "label": "動画を見ながら、ほかのことをする"
+      },
+      "pageNavigation": {
+        "label": "キーでページの中を動く"
+      },
+      "searchShortcuts": {
+        "label": "検索のしかたを足す"
+      },
+      "addressBarNavigation": {
+        "label": "アドレスバーでの Tab キー"
+      },
+      "applications": {
+        "label": "ファイルを開くアプリ"
+      },
+      "httpsOnly": {
+        "label": "暗号化していないサイトの前で止まる",
+        "desc": "途中で読まれるかもしれないサイトを開く前に、聞く。Firefox では「{name}」。"
+      },
+      "browsingProtection": {
+        "label": "あぶないサイトとファイルを止める"
+      },
+      "dataCollection": {
+        "label": "データの収集"
+      },
+      "dnsOverHttps": {
+        "label": "どのサイトへ行くかを、回線の会社に見せない",
+        "desc": "サイトの場所を調べるやりとりを、暗号化する。Firefox では「{name}」。"
+      },
+      "networkProxy": {
+        "label": "会社や学校の回線を通る",
+        "desc": "そう言われたときだけ。Firefox では「{name}」。"
+      }
+    },
+    "hint": {
+      "newtab": "見せるまとまりと壁紙は、新しいタブの歯車から変える。",
+      "containers": "同じサイトに、仕事用と自分用のように、二つで入っていられる。「コンテナー」ごとに分かれる。"
+    },
+    "pref": {
+      "desk": {
+        "label": "机と続き",
+        "desc": "タブが用事ごとにまとまる。日が変わって開くと、見ていた用事のほかは帯の端の「続き」に。切ると全部戻る。"
+      },
+      "swipe": {
+        "label": "二本指で、開いた元のタブへ",
+        "desc": "戻る先の無いタブで二本指で戻ると、そのタブを開いたタブへ移る。いまのタブは閉じない。"
+      },
       "insertAfterCurrent": {
         "label": "新しいタブを、いまのタブの隣に開く",
         "desc": "+ や Ctrl+T で開くタブを、列の端ではなく隣に置く。"
@@ -25,24 +228,15 @@
       "closeWindowWithLastTab": {
         "label": "最後のタブを閉じたら、窓も閉じる",
         "desc": "切ると、空の新しいタブが残る。"
-      }
-    },
-    "downloads": {
-      "title": "ダウンロード",
+      },
       "bar": {
         "label": "ダウンロードバー",
         "desc": "窓の下に、落としているものを並べる。"
-      }
-    },
-    "check": {
-      "title": "特権の確認",
-      "privileged": "特権で読めている",
-      "readOnly": "特権が無い",
-      "desc": "Firefox 本体の pref を一つ読んで見せる。"
-    },
-    "newtab": {
-      "title": "新しいタブと起動",
-      "hint": "見せるまとまりと壁紙は、新しいタブの歯車から変える。",
+      },
+      "same": {
+        "label": "同じ答えが三つそろったら、ほかのサイトもそうするか聞く",
+        "desc": "三つのサイトで同じ大きさにしたり、同じお願いを断ったりしたとき、小さな吹き出しで一度だけ。切っても、設定を開いたところには出る。"
+      },
       "light": {
         "label": "縁側の光",
         "desc": "時刻で、地の色温度が少しだけ変わる。壁紙を置いたときは止まる。"
@@ -50,32 +244,77 @@
       "cat": {
         "label": "昼寝するねこ",
         "desc": "いちばん最近開いた行き先の札の上で、ねこが寝ている。"
+      },
+      "offerTranslation": {
+        "label": "外国語のページを開いたら、訳すか聞く",
+        "desc": "切ってあっても、アドレスバーの印から、いつでも訳せる。"
+      },
+      "menu": {
+        "label": "メニューの「設定」で、この頁を開く",
+        "desc": "切ってあれば、いままでどおり Firefox の設定画面が開く。"
       }
     },
-    "look": {
-      "title": "見た目と読みやすさ"
-    },
-    "search": {
-      "title": "さがす"
-    },
-    "lang": {
-      "title": "ことば"
-    },
-    "privacy": {
-      "title": "プライバシーと安全"
-    },
-    "containers": {
-      "title": "コンテナ"
-    },
-    "more": {
-      "title": "ほかの Firefox の設定",
-      "label": "ここに無い設定は、Firefox の設定画面に全部ある",
-      "desc": "パスワード、同期、更新など。新しいタブで開く。",
-      "open": "Firefox の設定を開く",
-      "inFirefox": "Firefox の設定画面で、この続きを見る"
+    "same": {
+      "title": "いくつものサイトで、同じ答えでした",
+      "more": "{names} と、ほか {n} サイト",
+      "undo": "もとに戻す",
+      "zoom": {
+        "ask": "ほかのサイトも、{percent}% で開く?",
+        "seen": "{names} で {percent}% にしています。",
+        "now": "ほかのサイトは、いま {now}% です。",
+        "yes": "{percent}% で開く",
+        "no": "{now}% のまま",
+        "done": "ほかのサイトも、{percent}% で開きます。"
+      },
+      "notifications": {
+        "ask": "ほかのサイトの通知も、はじめから断る?",
+        "seen": "{names} で断っています。",
+        "now": "ほかのサイトは、いま、そのつど聞いてきます。",
+        "yes": "はじめから断る",
+        "no": "そのつど聞く",
+        "done": "通知のお願いは、もう出ません。"
+      },
+      "geo": {
+        "ask": "ほかのサイトの位置情報も、はじめから断る?",
+        "seen": "{names} で断っています。",
+        "now": "ほかのサイトは、いま、そのつど聞いてきます。",
+        "yes": "はじめから断る",
+        "no": "そのつど聞く",
+        "done": "位置情報のお願いは、もう出ません。"
+      },
+      "camera": {
+        "ask": "ほかのサイトのカメラも、はじめから断る?",
+        "seen": "{names} で断っています。",
+        "now": "ほかのサイトは、いま、そのつど聞いてきます。",
+        "yes": "はじめから断る",
+        "no": "そのつど聞く",
+        "done": "カメラのお願いは、もう出ません。"
+      },
+      "microphone": {
+        "ask": "ほかのサイトのマイクも、はじめから断る?",
+        "seen": "{names} で断っています。",
+        "now": "ほかのサイトは、いま、そのつど聞いてきます。",
+        "yes": "はじめから断る",
+        "no": "そのつど聞く",
+        "done": "マイクのお願いは、もう出ません。"
+      },
+      "passwords": {
+        "ask": "パスワードを保存するか、もう聞かない?",
+        "seen": "{names} で「保存しない」と答えています。",
+        "now": "ほかのサイトでは、いま、そのつど聞いています。",
+        "yes": "もう聞かない",
+        "no": "そのつど聞く",
+        "done": "パスワードを保存するか、もう聞きません。"
+      }
     },
     "ff": {
       "loading": "Firefox の設定を読んでいる…"
+    },
+    "check": {
+      "title": "特権の確認",
+      "privileged": "特権で読めている",
+      "readOnly": "特権が無い",
+      "desc": "Firefox 本体の pref を一つ読んで見せる。"
     },
     "drift": {
       "title": "Firefox の設定との差",
@@ -87,20 +326,22 @@
       "failed": "読めなかったもの: {n} 個",
       "failedDesc": "中の group は出ない。理由は Console にも出ている。",
       "unplaced": "置き場の無い Firefox の設定: {n} 個",
-      "unplacedDesc": "Firefox で増えた group。firefox/groups.ts で、節に足すか HIDDEN に足す。",
-      "missing": "見つからない group: {n} 個",
-      "missingDesc": "名前が変わったか消えた。firefox/groups.ts を直す。",
+      "unplacedDesc": "Firefox で増えた group。chapters.ts に置くか、firefox/groups.ts の HIDDEN に足す。",
+      "missing": "見つからないもの: {n} 個",
+      "missingDesc": "group か行の名前が変わったか、消えた。chapters.ts を直す。",
       "inProgress": "作り直し中で出していない group: {n} 個",
       "inProgressDesc": "Firefox 側で作り直し中(inProgress)。出来たら自動で出る。"
     },
-    "autofill": {
-      "title": "パスワードと自動入力"
-    },
-    "own": {
-      "title": "noraneko のもの"
-    },
-    "group": {
-      "dataCollection": "データの収集"
+    "door": {
+      "open": "Firefox で開く",
+      "ai": {
+        "label": "AI の機能",
+        "desc": "はじめから切ってある。使えるのは、翻訳だけ。ほかを使いたくなったら、Firefox の設定画面で、一つずつ入れられる。"
+      },
+      "firefox": {
+        "label": "ここに無い設定は、Firefox の設定画面に全部ある",
+        "desc": "パスワード、同期、更新など。新しいタブで開く。"
+      }
     }
   },
   "drops": {
@@ -263,6 +504,7 @@
     }
   },
   "newtab": {
+    "name": "新しいタブ",
     "greet": {
       "late": "おやすみ前",
       "morning": "おはよう",
@@ -287,7 +529,8 @@
     "recent": {
       "title": "さっきの続き",
       "reading": "読んでいる…",
-      "empty": "最近見たページと栞が、ここに並ぶ。",
+      "empty": "閉じたタブと、最近見たページと栞が、ここに並ぶ。閉じても、途中から戻れる。",
+      "closed": "閉じた",
       "bookmark": "栞"
     },
     "note": {

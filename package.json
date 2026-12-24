@@ -10,7 +10,6 @@
   "workspaces": [
     "libs/@types/gecko",
     "libs/preact-xul",
-    "libs/solid-xul",
     "libs/vite-plugin-gen-jarmn",
     "bridge/*",
     "browser-features/*"
@@ -18,17 +17,19 @@
   "scripts": {
     "feles-build": "ruby tools/feles-build.rb",
     "launcher": "ruby tools/launcher.rb",
-    "test:tools": "ruby tools/test/dev_browser_test.rb && ruby tools/test/gecko_lock_test.rb && ruby tools/test/drops_spec_test.rb && ruby tools/test/injector_test.rb",
+    "test:tools": "ruby tools/test/dev_browser_test.rb && ruby tools/test/gecko_lock_test.rb && ruby tools/test/drops_spec_test.rb && ruby tools/test/injector_test.rb && ruby tools/test/language_test.rb",
     "spec:gen": "ruby tools/scripts/gen-spec.rb",
+    "readings:gen": "node tools/scripts/gen-readings.ts",
     "test:spec": "node --test spec/spec_test.ts",
-    "test:ui": "node --test browser-features/shared/nora-ui/test/i18n_test.ts browser-features/settings/test/firefox_test.ts",
-    "test:chrome": "node --test browser-features/chrome/features/site-accounts/tests/accounts_test.ts",
+    "test:ui": "node --test browser-features/shared/nora-ui/test/i18n_test.ts browser-features/settings/test/firefox_test.ts browser-features/settings/test/find_test.ts",
+    "test:chrome": "node --test browser-features/chrome/features/site-accounts/tests/accounts_test.ts browser-features/chrome/features/desk/tests/errands_test.ts browser-features/chrome/features/demo/tests/demo_test.ts browser-features/chrome/tests/shape_test.ts browser-features/modules/test/desk_keeper_test.ts browser-features/modules/test/same_answers_test.ts",
     "drop:build": "ruby tools/scripts/build-drop.rb",
     "gha:dev": "gaji dev",
     "gha:build": "gaji build",
     "check:tabbrowser": "ruby tools/scripts/check-tabbrowser-methods.rb",
     "check:gecko": "ruby tools/scripts/check-gecko-lock.rb",
-    "test:tabbrowser": "ruby tools/scripts/tabbrowser-headless.rb"
+    "test:tabbrowser": "ruby tools/scripts/tabbrowser-headless.rb",
+    "test:newtab": "node --test browser-features/pages-newtab/test/recent_test.ts"
   },
   "dependencies": {
     "@freedomofpress/sigstore-browser": "^0.1.13",
@@ -43,7 +44,6 @@
     "@swc/core": "^1.15.18",
     "@tailwindcss/vite": "^4.2.1",
     "i18next": "^25.8.14",
-    "solid-js": "^1.9.11",
     "tailwindcss": "^4.2.1",
     "unplugin-swc": "^1.5.9",
     "vite-plugin-istanbul": "^7.2.1",
@@ -51,6 +51,7 @@
   },
   "devDependencies": {
     "@bytecodealliance/preview2-shim": "^0.17.8",
+    "@f3liz/sudachi-wasm": "^0.1.8",
     "@prettier/plugin-oxc": "^0.1.3",
     "@types/node": "^25.3.5",
     "@vitejs/plugin-react-swc": "^4.2.3",
@@ -65,8 +66,7 @@
     "puppeteer-core": "^24.38.0",
     "tsdown": "^0.21.0",
     "typescript": "^5.9.3",
-    "vite": "^7.3.1",
-    "vite-plugin-solid": "^2.11.10"
+    "vite": "^7.3.1"
   },
   "overrides": {
     "@noble/curves": "^2.0.1",

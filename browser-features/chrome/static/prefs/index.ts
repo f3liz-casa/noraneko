@@ -17,7 +17,6 @@ export function initBeforeSessionStoreInit() {
     "general.useragent.override",
     userAgent.replace("Noraneko", "Firefox"),
   );
-  prefs.setBoolPref("browser.preferences.moreFromMozilla", false);
 }
 
 export function init() {}

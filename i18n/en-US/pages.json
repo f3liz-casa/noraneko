@@ -4,12 +4,215 @@
     "hint": "Show pref names and the parts for developers on every Noraneko page",
     "label": "Back"
   },
+  "resting": "Started in Troubleshoot Mode, so the cat's features and drops are resting. Restart normally to wake them.",
   "settings": {
     "title": "Settings",
     "question": "How should the cat behave?",
     "readOnly": "No privileges here, so you can only look",
-    "tabs": {
-      "title": "Tabs and pages",
+    "lobby": {
+      "drops": "Add something to the cat (Drops)"
+    },
+    "find": {
+      "label": "Find a feature",
+      "title": "Matches for “{q}”",
+      "reading": "Gathering…",
+      "none": "Nothing matched. Try saying what the trouble is in other words.",
+      "inFirefox": "Open Firefox’s settings",
+      "menu": "Menu",
+      "words": {
+        "appearance": "dark mode, night, light, black, white, bright, tired eyes, color scheme",
+        "windowDensity": "size, compact, spacing, padding, smaller toolbar, tab height",
+        "browserTheme": "skin, color, look, customize",
+        "zoom": "bigger, smaller, larger text, text size, magnify",
+        "fonts": "text size, typeface, small letters, hard to read, serif, tired eyes",
+        "contrast": "color, faint, hard to see, background, tired eyes",
+        "motionAndLink": "animation, smooth, motion sickness, underline",
+        "keyboardAndScrolling": "mouse, scrollbar, media keys, arrow keys",
+        "browserLayout": "vertical tabs, horizontal tabs, tabs on the left, tabs on the side, sidebar",
+        "tabs": "close, confirm, switch, group, too many, order",
+        "pageNavigation": "text cursor, arrow keys, find in page",
+        "keyboardShortcuts": "hotkeys, key bindings, rebind",
+        "media": "video, small window, sound, can’t play, paid video, streaming",
+        "performance": "slow, fast, heavy, memory, freeze, hardware acceleration",
+        "startupHome": "start, launch, last tabs, continue, restore, default browser",
+        "homepage": "first page, opening page, launch, start page",
+        "defaultEngine": "Google, change search engine, search site",
+        "searchSuggestions": "predictions, stop suggestions, recommendations",
+        "searchShortcuts": "add search engine, search site, other than Google",
+        "addressBarNavigation": "URL",
+        "firefoxSuggest": "URL, predictions, stop suggestions, hide history",
+        "downloads": "save to, folder, location, ask every time",
+        "applications": "open with, PDF, file types",
+        "browserLanguage": "English, Japanese, menu language, change language",
+        "websiteLanguage": "English, Japanese, page language",
+        "translations": "foreign language, translate a page",
+        "spellCheck": "spelling, red underline, typo",
+        "etpStatus": "ads, trackers, block, follow me",
+        "cookiesAndSiteData": "cookies, cache, clear, delete, sign out, storage",
+        "history": "browsing history, forget, do not remember, clear, pages I saw",
+        "httpsOnly": "encryption, secure connection, padlock",
+        "dnsOverHttps": "name lookup, encryption",
+        "browsingProtection": "virus, scam, phishing, dangerous sites",
+        "nonTechnicalPrivacy": "do not sell, share, do not track",
+        "permissions": "allow, sound, plays by itself, popups",
+        "notificationsEntry": "alerts, annoying, stop, push",
+        "dataCollection": "send, telemetry, statistics, usage",
+        "certificates": "digital certificate, authority",
+        "networkProxy": "connection, company network, school",
+        "passwords": "sign in, login, remember, do not save, master password",
+        "payments": "credit card",
+        "addresses": "name, phone number, autofill",
+        "personalInfo": "name, autofill",
+        "containers": "separate accounts, work, two accounts",
+        "siteContainers": "separate accounts, work",
+        "desk": "too many tabs, group, tidy, organize",
+        "menu_openAddons": "add-ons, plugins, add features, skin",
+        "historyRestoreLastSession": "bring back closed tabs, last tabs",
+        "menu_historySidebar": "pages I saw before",
+        "menu_bookmarksSidebar": "favorites",
+        "bookmarksShowAll": "favorites, organize",
+        "menu_bookmarkThisPage": "add to favorites",
+        "menu_openHelp": "stuck, how to use",
+        "fullScreenItem": "whole screen",
+        "menu_taskManager": "slow, memory, freeze",
+        "helpSafeMode": "broken, not working, safe mode",
+        "menu_print": "paper",
+        "menu_newPrivateWindow": "incognito, leave no history",
+        "sanitizeItem": "delete history",
+        "menu_customizeToolbars": "add buttons, rearrange",
+        "menu_sendLink": "share",
+        "links": "open in new tab, new window, switch right away, background",
+        "savedPasswords": "login, view passwords, forgot",
+        "passwordSafety": "primary password, lock, leaked",
+        "requests": "extensions, install, open in app",
+        "here": "settings page entrance",
+        "ai": "artificial intelligence chatbot summarize generate ChatGPT Claude Gemini turn off disable"
+      }
+    },
+    "chapter": {
+      "first": {
+        "title": "Decide first",
+        "hint": "Choose once, then leave alone for a good while."
+      },
+      "often": {
+        "title": "Change now and then",
+        "hint": "Things you come to want different as you use them."
+      },
+      "also": {
+        "title": "It can also do this",
+        "hint": "Nothing you need to know. A place to look around when you feel like it."
+      },
+      "deep": {
+        "title": "Further back",
+        "hint": "Rarely touched. For when you’re tracking down a problem, or someone asked you to."
+      }
+    },
+    "card": {
+      "links": "How links open",
+      "passwords": "Remembering passwords",
+      "translations": "Translation",
+      "savedPasswords": "Remembered passwords",
+      "containers": "Keep accounts apart",
+      "newtab": "The new tab view",
+      "tabs": "How tabs behave",
+      "passwordSafety": "Keeping passwords safe",
+      "requests": "What sites may ask",
+      "downloads": "Where downloads go",
+      "here": "About this page",
+      "more": "Other Firefox settings"
+    },
+    "plain": {
+      "appearance": {
+        "label": "Light or dark"
+      },
+      "windowDensity": {
+        "label": "How tightly toolbars are packed"
+      },
+      "browserLayout": {
+        "label": "Where tabs sit"
+      },
+      "homepage": {
+        "label": "The page you start on"
+      },
+      "defaultEngine": {
+        "label": "Your usual search engine"
+      },
+      "etpStatus": {
+        "label": "Stop ads from following you",
+        "desc": "Blocks what records your visits from site to site. Firefox calls this “{name}”."
+      },
+      "zoom": {
+        "label": "Page size"
+      },
+      "searchSuggestions": {
+        "label": "Search suggestions as you type"
+      },
+      "firefoxSuggest": {
+        "label": "What the address bar shows"
+      },
+      "permissions": {
+        "label": "What sites are allowed to do"
+      },
+      "cookiesAndSiteData": {
+        "label": "What sites left behind",
+        "desc": "Sign-in marks (cookies) and copies kept for speed (cache). Clearing them signs you out of some sites."
+      },
+      "siteContainers": {
+        "label": "Sites that always open in one container"
+      },
+      "motionAndLink": {
+        "label": "Motion and underlines"
+      },
+      "contrast": {
+        "label": "Text and background colors"
+      },
+      "media": {
+        "label": "Watch while doing something else"
+      },
+      "pageNavigation": {
+        "label": "Moving around a page with keys"
+      },
+      "searchShortcuts": {
+        "label": "More ways to search"
+      },
+      "addressBarNavigation": {
+        "label": "The Tab key in the address bar"
+      },
+      "applications": {
+        "label": "Which app opens a file"
+      },
+      "httpsOnly": {
+        "label": "Pause before unencrypted sites",
+        "desc": "Asks before opening a site others could read along the way. Firefox calls this “{name}”."
+      },
+      "browsingProtection": {
+        "label": "Stop dangerous sites and files"
+      },
+      "dataCollection": {
+        "label": "Data collection"
+      },
+      "dnsOverHttps": {
+        "label": "Keep where you go from your internet provider",
+        "desc": "Encrypts the lookup that finds a site’s address. Firefox calls this “{name}”."
+      },
+      "networkProxy": {
+        "label": "Go through a work or school network",
+        "desc": "Only if someone asked you to. Firefox calls this “{name}”."
+      }
+    },
+    "hint": {
+      "newtab": "What to show and the wallpaper are set from the new tab's own button.",
+      "containers": "Stay signed in to one site twice, say for work and for yourself. Each “container” keeps its own."
+    },
+    "pref": {
+      "desk": {
+        "label": "Desk and Later",
+        "desc": "Tabs gather by what you are doing. On a new day, all but the one you were on wait under Later. Turning this off brings every tab back."
+      },
+      "swipe": {
+        "label": "Swipe back to the opening tab",
+        "desc": "With nothing to go back to, a two-finger swipe takes you to the tab this one was opened from. Nothing is closed."
+      },
       "insertAfterCurrent": {
         "label": "Open new tabs next to the current one",
         "desc": "Tabs opened with + or Ctrl+T go next to this tab, not at the end."
@@ -25,24 +228,15 @@
       "closeWindowWithLastTab": {
         "label": "Close the window with its last tab",
         "desc": "Turn off to keep an empty new tab instead."
-      }
-    },
-    "downloads": {
-      "title": "Downloads",
+      },
       "bar": {
         "label": "Download bar",
         "desc": "Lists what is downloading at the bottom of the window."
-      }
-    },
-    "check": {
-      "title": "Privilege check",
-      "privileged": "Reading with privileges",
-      "readOnly": "No privileges",
-      "desc": "Reads one Firefox pref to show it works."
-    },
-    "newtab": {
-      "title": "New tab and startup",
-      "hint": "What to show and the wallpaper are set from the new tab's own button.",
+      },
+      "same": {
+        "label": "After three matching answers, ask about other sites too",
+        "desc": "Only once, in a small popup, when you set the same size or turn down the same request on three sites. Even when off, it still shows when you open Settings."
+      },
       "light": {
         "label": "Veranda light",
         "desc": "The background warms and cools a little with the time of day. Stops when a wallpaper is set."
@@ -50,32 +244,77 @@
       "cat": {
         "label": "Napping cat",
         "desc": "A cat sleeps on the place you opened most recently."
+      },
+      "offerTranslation": {
+        "label": "Ask to translate pages in other languages",
+        "desc": "Even when off, you can always translate from the address bar icon."
+      },
+      "menu": {
+        "label": "Open this page from “Settings” in the menu",
+        "desc": "When off, the menu opens Firefox’s own settings as always."
       }
     },
-    "look": {
-      "title": "Look and readability"
-    },
-    "search": {
-      "title": "Search"
-    },
-    "lang": {
-      "title": "Language"
-    },
-    "privacy": {
-      "title": "Privacy and safety"
-    },
-    "containers": {
-      "title": "Containers"
-    },
-    "more": {
-      "title": "Other Firefox settings",
-      "label": "Everything not here is in Firefox's own settings",
-      "desc": "Passwords, sync, updates and more. Opens in a new tab.",
-      "open": "Open Firefox settings",
-      "inFirefox": "See more of this in Firefox's settings"
+    "same": {
+      "title": "You gave several sites the same answer",
+      "more": "{names} and {n} more",
+      "undo": "Undo",
+      "zoom": {
+        "ask": "Open other sites at {percent}% too?",
+        "seen": "You use {percent}% on {names}.",
+        "now": "Other sites open at {now}% now.",
+        "yes": "Open at {percent}%",
+        "no": "Keep {now}%",
+        "done": "Other sites will open at {percent}% too."
+      },
+      "notifications": {
+        "ask": "Say no to notifications on other sites too?",
+        "seen": "You said no on {names}.",
+        "now": "Other sites still ask each time.",
+        "yes": "Always say no",
+        "no": "Keep asking",
+        "done": "Sites can’t ask about notifications now."
+      },
+      "geo": {
+        "ask": "Say no to location on other sites too?",
+        "seen": "You said no on {names}.",
+        "now": "Other sites still ask each time.",
+        "yes": "Always say no",
+        "no": "Keep asking",
+        "done": "Sites can’t ask for your location now."
+      },
+      "camera": {
+        "ask": "Say no to the camera on other sites too?",
+        "seen": "You said no on {names}.",
+        "now": "Other sites still ask each time.",
+        "yes": "Always say no",
+        "no": "Keep asking",
+        "done": "Sites can’t ask for the camera now."
+      },
+      "microphone": {
+        "ask": "Say no to the microphone on other sites too?",
+        "seen": "You said no on {names}.",
+        "now": "Other sites still ask each time.",
+        "yes": "Always say no",
+        "no": "Keep asking",
+        "done": "Sites can’t ask for the microphone now."
+      },
+      "passwords": {
+        "ask": "Stop asking to save passwords?",
+        "seen": "You chose not to save on {names}.",
+        "now": "On other sites, you’re still asked each time.",
+        "yes": "Stop asking",
+        "no": "Keep asking",
+        "done": "You won’t be asked to save passwords."
+      }
     },
     "ff": {
       "loading": "Reading Firefox's settings…"
+    },
+    "check": {
+      "title": "Privilege check",
+      "privileged": "Reading with privileges",
+      "readOnly": "No privileges",
+      "desc": "Reads one Firefox pref to show it works."
     },
     "drift": {
       "title": "Difference from Firefox's settings",
@@ -87,20 +326,22 @@
       "failed": "Couldn't read: {n}",
       "failedDesc": "Their groups don't show. The reason is in the Console too.",
       "unplaced": "Firefox settings with no place: {n}",
-      "unplacedDesc": "Groups Firefox added. Add each to a section or to HIDDEN in firefox/groups.ts.",
-      "missing": "Groups not found: {n}",
-      "missingDesc": "Renamed or removed upstream. Fix firefox/groups.ts.",
+      "unplacedDesc": "Groups Firefox added. Place them in chapters.ts, or add them to HIDDEN in firefox/groups.ts.",
+      "missing": "Not found: {n}",
+      "missingDesc": "A group or row was renamed or removed. Fix chapters.ts.",
       "inProgress": "Groups held back while being redone: {n}",
       "inProgressDesc": "Firefox marks them inProgress. They show by themselves once done."
     },
-    "autofill": {
-      "title": "Passwords and autofill"
-    },
-    "own": {
-      "title": "noraneko's own"
-    },
-    "group": {
-      "dataCollection": "Data collection"
+    "door": {
+      "open": "Open in Firefox’s settings",
+      "ai": {
+        "label": "AI features",
+        "desc": "Off from the start; only translation works. If you come to want another, turn it on in Firefox’s settings, one by one."
+      },
+      "firefox": {
+        "label": "Everything not here is in Firefox's own settings",
+        "desc": "Passwords, sync, updates and more. Opens in a new tab."
+      }
     }
   },
   "drops": {
@@ -263,6 +504,7 @@
     }
   },
   "newtab": {
+    "name": "New Tab",
     "greet": {
       "late": "Nearly bedtime",
       "morning": "Good morning",
@@ -287,7 +529,8 @@
     "recent": {
       "title": "Pick up where you left off",
       "reading": "Reading…",
-      "empty": "Pages you saw recently and bookmarks will show up here.",
+      "empty": "Closed tabs, pages you saw recently and bookmarks show up here. Closing a tab does not lose your place.",
+      "closed": "Closed",
       "bookmark": "Bookmark"
     },
     "note": {

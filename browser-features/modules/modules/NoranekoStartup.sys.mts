@@ -32,23 +32,49 @@ export function executeOnce(id: string, callback: () => void): boolean {
  *
  * BrowserGlue calls this from _beforeUIStartup (final-ui-startup), before the
  * first browser window opens. No patch to BrowserGlue.sys.mjs is needed.
+ *
+ * トラブルシューティングモードでは、猫も寝る(docs/decisions/0021)。起きたままなのは二つだけ:
+ *   - 値を置くだけのもの。置かないと、声かけが戻ったり、人の並びが動いたりする
+ *   - 人が開いたときだけ動く頁(about:nora:settings など)。drop をここから外せるように
  */
 export const NoranekoStartup = {
   init(): void {
     executeOnce("NoranekoStartup.init", () => {
-      setupNoranekoNewTab().catch(console.error);
-      registerCustomAboutPages().catch(console.error);
+      // ブラウザのほうから声をかけない(Quiet.sys.mts)。最初の窓より先に
+      try {
+        const gone = ChromeUtils.importESModule("resource://noraneko/modules/Quiet.sys.mjs").applyQuiet();
+        if (gone.length) console.warn(`[noraneko-quiet] この Firefox に無い pref: ${gone.join(", ")}`);
+      } catch (error) {
+        console.error("[noraneko-quiet] failed:", error);
+      }
+      // サイドバーは、呼んだら一枚だけ(Sidebar.sys.mts)。ツールバーが組まれる前に
+      try {
+        ChromeUtils.importESModule("resource://noraneko/modules/Sidebar.sys.mjs").settleSidebar();
+      } catch (error) {
+        console.error("[noraneko-sidebar] failed:", error);
+      }
+      // ウェブページを一つのアプリとして開く、Firefox の仕組み(docs/decisions/0016)。
+      // アプリからの起動(-taskbar-tab)を読むより先に要る。macOS では Firefox がまだ支えていない
+      if (["WINNT", "Linux"].includes(Services.appinfo.OS)) {
+        Services.prefs.getDefaultBranch("").setBoolPref("browser.taskbarTabs.enabled", true);
+      }
+
+      const resting = Services.appinfo.inSafeMode;
+      if (!resting) setupNoranekoNewTab().catch(console.error);
+      registerCustomAboutPages(resting).catch(console.error);
       if (!isMainBrowser) return;
+
+      const builtins = registerBuiltinWebExtActors().catch((error) => {
+        console.error("Failed to register builtin WebExtension actors:", error);
+      });
+      if (resting) return;
 
       createDefaultUserChromeFiles().catch((error) => {
         console.error("Failed to create default userChrome files:", error);
       });
 
       // built-in の actor を登録してから、drops(手元の xpi)で置き換える。NORANEKO_DROP_UUID=<uuid> があれば落として入れる(Drops.sys.mts)
-      registerBuiltinWebExtActors()
-        .catch((error) => {
-          console.error("Failed to register builtin WebExtension actors:", error);
-        })
+      builtins
         .then(() => ChromeUtils.importESModule("resource://noraneko/modules/Drops.sys.mjs").restoreDropsAtStartup())
         .catch((error: unknown) => {
           console.error("[noraneko-drops] startup install failed:", error);
@@ -120,6 +146,8 @@ export async function registerBuiltinWebExtActors(): Promise<void> {
 
   const NoraActors = ChromeUtils.importESModule("resource://noraneko/modules/NoraActors.sys.mjs");
   for (const entry of entries) {
+    // 猫が寝ているあいだ、新しいタブは Firefox のもの。その頁に入る役も休む
+    if (Services.appinfo.inSafeMode && entry.actor.matches.some((page) => page.startsWith("about:newtab"))) continue;
     try {
       await AddonManager.maybeInstallBuiltinAddon(
         entry.id,
@@ -245,7 +273,7 @@ async function checkNewtabUserPreference(): Promise<boolean> {
  * File referred: https://github.com/angelbruni/Geckium/blob/main/Profile%20Folder/chrome/JS/Geckium_aboutPageRegisterer.uc.js
  */
 
-const getCustomAboutPages = async (): Promise<Record<string, string>> => {
+const getCustomAboutPages = async (resting: boolean): Promise<Record<string, string>> => {
   const customAboutPages: Record<string, string> = {
     hub: "chrome://noraneko-settings/content/index.html",
     welcome: "chrome://noraneko-welcome/content/index.html",
@@ -260,7 +288,8 @@ const getCustomAboutPages = async (): Promise<Record<string, string>> => {
     "nora:drops": "chrome://noraneko-settings/content/index.html",
   };
 
-  if (await checkNewtabUserPreference()) {
+  // 猫が寝ているあいだ、新しいタブは Firefox のもの
+  if (!resting && (await checkNewtabUserPreference())) {
     customAboutPages["newtab"] = "chrome://noraneko-newtab/content/index.html";
     customAboutPages["home"] = "chrome://noraneko-newtab/content/index.html";
   }
@@ -301,8 +330,8 @@ class CustomAboutPage {
   QueryInterface = ChromeUtils.generateQI(["nsIAboutModule"]);
 }
 
-async function registerCustomAboutPages(): Promise<void> {
-  const customAboutPages = await getCustomAboutPages();
+async function registerCustomAboutPages(resting: boolean): Promise<void> {
+  const customAboutPages = await getCustomAboutPages(resting);
 
   for (const aboutKey in customAboutPages) {
     const AboutModuleFactory: nsIFactory = {

@@ -313,13 +313,17 @@ export const methods = {
   /**
    * Triggers async l10n translation of the tab context menu (`#tabContextMenu`).
    */
-  // upstream: translateTabContextMenu@179edd9812 FIREFOX_143_0_1_RELEASE
   translateTabContextMenu() {
-    // Translate context menu items for tabs
-    try {
-      (this.window.document as any).l10n?.translateFragment?.(
-        this.window.document.getElementById("tabContextMenu")
-      );
-    } catch (_) { /* */ }
+    const win = this.window as any;
+    win.MozXULElement.insertFTLIfNeeded("browser/tabContextMenu.ftl");
+    // Un-lazify the l10n-ids now that the FTL file has been inserted.
+    // A second call finds nothing left to do.
+    win.document
+      .getElementById("tabContextMenu")
+      .querySelectorAll("[data-lazy-l10n-id]")
+      .forEach((el: Element) => {
+        el.setAttribute("data-l10n-id", el.getAttribute("data-lazy-l10n-id")!);
+        el.removeAttribute("data-lazy-l10n-id");
+      });
   },
 } satisfies Partial<TabbrowserCompat> & ThisType<TabbrowserCompat>;

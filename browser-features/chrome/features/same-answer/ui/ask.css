@@ -1,0 +1,31 @@
+/* 三つそろったときの吹き出し。地と字の色、ふち、影は Firefox の panel のまま */
+#nora-same-answer {
+  --panel-padding: 0;
+
+  .body {
+    box-sizing: border-box;
+    width: 25rem;
+    padding: 16px;
+  }
+
+  h2,
+  p {
+    margin: 0;
+    word-break: keep-all; /* 日本語は、読点と空きで折る */
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+
+  h2 {
+    font-size: 1.1em;
+    font-weight: 600;
+  }
+
+  p {
+    margin-block-start: 4px;
+  }
+
+  moz-button-group {
+    margin-block-start: 14px;
+  }
+}

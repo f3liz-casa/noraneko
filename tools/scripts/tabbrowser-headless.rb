@@ -7,6 +7,7 @@
 #   npm run feles-build -- prepare stage          # 先に、建てて omni を結ぶ
 #   npm run test:tabbrowser                    # = ruby tools/scripts/tabbrowser-headless.rb
 #   npm run test:tabbrowser -- --only listener.js
+#   npm run test:tabbrowser -- --port             # 前の写し(gecko-compat)で(docs/decisions/0013)
 #   npm run test:tabbrowser -- --record           # 出た値を tests/headless/expect/ に控える
 #
 # 一つの試験ごとに、まっさらな profile で起こし直す(前の試験のタブが残ると数が合わない)。
@@ -35,7 +36,33 @@ TESTS = %w[listener.js marionette-select.py lazy-remoteness.js insert-move-pin-h
 
 # tabbrowser の上に乗る機能の試験。自分の中で値を確かめて、合わなければ投げる
 FEATURES = Defines.in_root("browser-features/chrome/features")
-FEATURE_TESTS = { "site-accounts.js" => File.join(FEATURES, "site-accounts/tests/headless/site-accounts.js") }.freeze
+FEATURE_TESTS = {
+  "site-accounts.js" => File.join(FEATURES, "site-accounts/tests/headless/site-accounts.js"),
+  "tab-menu-labels.js" => File.join(HEADLESS, "tab-menu-labels.js"),
+  "desk.js" => File.join(FEATURES, "desk/tests/headless/desk.js"),
+  "web-apps.js" => File.join(FEATURES, "web-apps/tests/headless/web-apps.js"),
+  "trackpad.js" => File.join(FEATURES, "trackpad/tests/headless/trackpad.js"),
+  "demo.js" => File.join(FEATURES, "demo/tests/headless/demo.js"),
+  "demo-stop.js" => File.join(FEATURES, "demo/tests/headless/demo-stop.js"),
+  "demo-sample.js" => File.join(FEATURES, "demo/tests/headless/demo-sample.js"),
+  "demo-desk.js" => File.join(FEATURES, "demo/tests/headless/demo-desk.js"),
+  "second-window.js" => Defines.in_root("browser-features/chrome/tests/headless/second-window.js"),
+  "one-away.js" => Defines.in_root("browser-features/chrome/tests/headless/one-away.js"),
+  "resting.js" => Defines.in_root("browser-features/modules/test/headless/resting.js"),
+  "vertical-strip.js" => File.join(FEATURES, "desk/tests/headless/vertical-strip.js"),
+  "sidebar.js" => Defines.in_root("browser-features/modules/test/headless/sidebar.js"),
+  "sidebar-old-profile.js" => Defines.in_root("browser-features/modules/test/headless/sidebar-old-profile.js"),
+  "quiet.js" => Defines.in_root("browser-features/modules/test/headless/quiet.js"),
+  "quiet-old-profile.js" => Defines.in_root("browser-features/modules/test/headless/quiet-old-profile.js"),
+  "same-answer.js" => File.join(FEATURES, "same-answer/tests/headless/same-answer.js"),
+  "settings-door.js" => File.join(FEATURES, "settings-door/tests/headless/settings-door.js"),
+  "settings-chapters.js" => Defines.in_root("browser-features/settings/test/headless/chapters.js"),
+  "settings-rail.js" => Defines.in_root("browser-features/settings/test/headless/rail.js"),
+  "settings-find.js" => Defines.in_root("browser-features/settings/test/headless/find.js"),
+  "newtab.js" => Defines.in_root("browser-features/pages-newtab/test/headless/newtab.js")
+}.freeze
+# 写し(gecko-compat)の中身を見る試験。--port のときだけ回す
+PORT_ONLY = %w[listener.js].freeze
 
 def flag(name) = ARGV.include?(name)
 def opt(name, default = nil)
@@ -47,7 +74,9 @@ out_dir = File.expand_path(opt("--out", Defines.in_root("_dist", "headless")))
 only = opt("--only")
 record = flag("--record")
 settle = Integer(ENV.fetch("HEADLESS_SETTLE", "5"))
+native = !flag("--port")
 tests = only ? [only] : TESTS + FEATURE_TESTS.keys
+tests -= PORT_ONLY if native
 exe = Defines::BIN_PATH_EXE
 
 abort "browser が無い: #{exe}\n先に `npm run feles-build -- prepare stage`" unless File.exist?(exe)
@@ -117,11 +146,20 @@ results = tests.map do |name|
     user_pref("browser.shell.checkDefaultBrowser", false);
     user_pref("browser.aboutwelcome.enabled", false);
     user_pref("datareporting.policy.dataSubmissionEnabled", false);
+    user_pref("noraneko.tabbrowser.port", #{!native});
   JS
+  # 試験の頭に `// pref <名前> <JSON の値>` とあれば、その値のある profile で起こす
+  # `// env <名前> <値>` なら、その環境変数で(困ったときの起動は、環境変数で頼む)
+  head = File.readlines(src, encoding: "UTF-8")
+  own = head.filter_map { |l| l[%r{\A// pref (\S+ .+)}, 1]&.split(" ", 2) }
+  own_env = head.filter_map { |l| l[%r{\A// env (\S+ \S+)}, 1]&.split(" ", 2) }.to_h
+  File.write(File.join(profile, "user.js"), own.map { |k, v| "user_pref(#{k.to_json}, #{v.strip});\n" }.join, mode: "a")
 
   log = File.join(out_dir, "#{base}.browser.log")
   # 162 から --remote-allow-system-access は command line では効かず、env で渡す。古い版のために旗も残す
-  env = { "MOZ_HEADLESS" => "1", "MOZ_MARIONETTE" => "1", "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS" => "1" }
+  # XDG_DATA_HOME: アプリの登録(web-apps.js)が、試す人の本物のアプリ一覧に書かれないように、profile の中へ
+  env = { "MOZ_HEADLESS" => "1", "MOZ_MARIONETTE" => "1", "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS" => "1",
+          "XDG_DATA_HOME" => File.join(File.expand_path(profile), "xdg-data"), **own_env }
   pid = Process.spawn(env, exe, "--profile", profile, "--remote-allow-system-access",
                       out: log, err: [:child, :out], pgroup: true)
   puts "== #{name} (pid #{pid}, marionette #{port})"

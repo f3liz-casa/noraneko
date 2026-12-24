@@ -2,71 +2,85 @@
 // about:nora:settings。問いは一つ:「ねこにどう振る舞ってほしい?」
 // system principal で開くので Services と noraneko の module に直接触れる(lib/privileged.ts)。
 //
-// 一度に見せるのは一つの節だけ(#look・#tabs …、URL の # が節の名前)。全部を一枚に並べると、
-// どこに何があるか分からなくなる。節は使う人がよく触る順(firefox/groups.ts の SECTIONS):
-//   見た目と読みやすさ / タブとページ / 新しいタブと起動 / さがす / ダウンロード / ことば /
-//   プライバシーと安全 / パスワードと自動入力 / コンテナ / ほかの Firefox の設定 / (裏)
+// 名前なしで開いたら、ロビー(Lobby.tsx)。扉が四つと、さがす一行だけ。
+// 一度に見せるのは一つの章だけ(#first・#often …、URL の # が章か一枚の名前)。
+// 章は「いつ触るか」で四つ(chapters.ts、docs/decisions/0022、0023):
+//   はじめに決める / ときどき変える / こんなこともできる / 奥のほう / (裏)
 // Drops はレールの一段目にある別の頁(about:nora:drops)。古い #drops の入口もそこへ送る。
 //
-// 節の中は、まとまりごとに一枚ずつ。頭に noraneko 自身の pref、後ろに Firefox の設定。
-// 左のレールは「いまの節」を塗り、その下に節の中のまとまりを並べて、読んでいる所に点を打つ。
-// Firefox の設定は写さずに、Firefox 自身の定義と部品をその場で読んで出す(firefox/host.ts)。
+// 章の中は、一枚ずつ。Firefox の設定は写さずに、Firefox 自身の定義と部品をその場で読んで出す(firefox/host.ts)。
+// 左のレールは「いまの章」を塗り、その下に一枚ずつを並べて、画面に見えているものを塗る。
+// 一覧の上で、機能をさがせる(find/)。書いているあいだだけ、右が「合うもの」に替わる。
 //
 // 形と色は nora-ui(docs/decisions/0009)。Firefox の部品の色も nora-ui の値に置き換える(styles.ts の .nf)。
 
-import { useEffect, useMemo, useState } from "preact/hooks";
-import { Group, Mark, Page, Row, Switch } from "@nora/shared/nora-ui/parts.tsx";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { Group, Icon, Mark, Page, Row, Switch } from "@nora/shared/nora-ui/parts.tsx";
+import { Rail } from "@nora/shared/nora-ui/Rail.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 import { readUra, useUra } from "@nora/shared/nora-ui/ura.ts";
-import { useScrollSpy } from "@nora/shared/nora-ui/spy.ts";
+import { useInView } from "@nora/shared/nora-ui/spy.ts";
 import { prefsApi } from "./lib/privileged.ts";
-import { DOWNLOAD_PREFS, NEWTAB_PREFS, TAB_PREFS, type BoolPref, useBoolPref } from "./lib/prefs.ts";
+import { Resting } from "./Resting.tsx";
+import { type BoolPref, ownPref, useBoolPref } from "./lib/prefs.ts";
 import { railFor, type Spot } from "./rail.ts";
-import { SECTIONS, type SectionId } from "./firefox/groups.ts";
-import { type FirefoxHost, loadFirefoxSettings, openPrefs } from "./firefox/host.ts";
+import { type Card, cardId, chapterOf, type ChapterId, CHAPTERS, type DoorId, DOORS, MOVED, TOPICS } from "./chapters.ts";
+import { Lobby } from "./Lobby.tsx";
+import { said } from "./lib/said.ts";
+import { SameCard } from "./SameCard.tsx";
+import { type FirefoxHost, loadFirefoxSettings, openPrefs, type Text } from "./firefox/host.ts";
 import { FirefoxGroup } from "./firefox/FirefoxGroup.tsx";
+import { FindBox, Found } from "./find/Find.tsx";
+import { type Feature, gather } from "./find/features.ts";
+import { type Index, indexOf, search, settled } from "./find/match.ts";
+import readings from "./find/readings.ja.json";
 
-/** 節の頭に置く、noraneko 自身の pref */
-const NORA_PREFS: Partial<Record<SectionId, BoolPref[]>> = {
-  tabs: TAB_PREFS,
-  newtab: NEWTAB_PREFS,
-  downloads: DOWNLOAD_PREFS,
-};
-/** 節の下の一言(あるものだけ) */
-const HINTS: Partial<Record<SectionId, string>> = { newtab: "settings.newtab.hint" };
+/** ロビーと、レールに並ぶ章と、(裏を見るときだけ)裏 */
+export type PageId = "lobby" | ChapterId | "dev";
 
-/** レールに並ぶ節。Firefox の節のあとに、ほかの Firefox の設定、(裏を見るときだけ)裏 */
-export type PageId = SectionId | "more" | "dev";
-const OWN = "g-own";
+/**
+ * むずかしい題を、ふつうの言葉に(pages.json の settings.plain)。替えないものは null。
+ * 説明は、書いてあればそれを。無ければ Firefox のまま。{name} は、もとの名前
+ */
+function plainOf(c: Card, ff: FirefoxHost | null | undefined): Text | null {
+  const label = c.titled ? null : said(`settings.plain.${c.id}.label`);
+  if (!label) return null;
+  const firefox = ff?.headOf(c.id);
+  return { label, desc: said(`settings.plain.${c.id}.desc`, { name: firefox?.label ?? c.id }) ?? firefox?.desc ?? "" };
+}
+/** 一枚の名前。題を付けたものと替えたものはこちらの言葉、ほかは Firefox の見出し */
+const cardName = (c: Card, ff: FirefoxHost | null | undefined): string =>
+  c.titled ? t(`settings.card.${c.id}`) : plainOf(c, ff)?.label ?? ff?.headOf(c.id)?.label ?? c.id;
 
-/** 見出しを持たない Firefox の group の名前(こちらの言葉)。無ければ group の名前のまま */
-const UNTITLED: Record<string, string> = { dataCollection: "settings.group.dataCollection" };
-const groupName = (g: string, label: string | null | undefined) =>
-  label ?? (UNTITLED[g] ? t(UNTITLED[g]) : g);
+const isPage = (id: string, ura: boolean): id is PageId => CHAPTERS.some((c) => c.id === id) || (ura && id === "dev");
 
-// 裏を見ているかは、その時の pref を読む(画面の状態より先に # が変わることがある)
-function readHash(ura = readUra()): PageId {
+/** URL の # から、章と、行き先の一枚(あれば)。裏を見ているかは、その時の pref を読む(画面の状態より先に # が変わることがある) */
+function readHash(ura = readUra()): { page: PageId; card?: string } {
   const at = location.hash.slice(1);
   if (at === "drops") location.replace("about:nora:drops");
-  const ids: string[] = [...SECTIONS.map((s) => s.id), "more", ...(ura ? ["dev"] : [])];
-  return (ids.includes(at) ? at : SECTIONS[0].id) as PageId;
+  const id = MOVED[at] ?? at;
+  if (isPage(id, ura)) return { page: id };
+  const chapter = chapterOf(id);
+  if (chapter) return { page: chapter.id, card: id };
+  return { page: "lobby" };
 }
 
 function PrefRow({ p }: { p: BoolPref }) {
   const [value, set] = useBoolPref(p);
   const label = t(`${p.text}.label`);
   return (
-    <Row label={label} desc={t(`${p.text}.desc`)} prefKey={p.key} value={value}>
+    <Row id={p.key} label={label} desc={t(`${p.text}.desc`)} prefKey={p.key} value={value}>
       <Switch checked={value} onChange={set} disabled={!prefsApi} label={label} />
     </Row>
   );
 }
 
-function MoreLink({ pane }: { pane: string }) {
+/** Firefox の設定画面への入口 */
+function DoorRow({ id }: { id: DoorId }) {
   return (
-    <a class="nf-more" href={`about:preferences#${pane}`} onClick={(e) => { e.preventDefault(); openPrefs(pane); }}>
-      {t("settings.more.inFirefox")}
-    </a>
+    <Row id={`door-${id}`} label={t(`settings.door.${id}.label`)} desc={t(`settings.door.${id}.desc`)}>
+      <button type="button" class="nu-btn quiet" onClick={() => openPrefs(DOORS[id])}>{t("settings.door.open")}</button>
+    </Row>
   );
 }
 
@@ -107,44 +121,68 @@ function Drift({ ff }: { ff: FirefoxHost | null | undefined }) {
   );
 }
 
-/** 一つの節。まとまりごとに一枚 */
-function SectionView({ id, ff, labels }: {
-  id: SectionId;
-  ff: FirefoxHost | null | undefined;
-  labels: Record<string, string | null>;
-}) {
-  const s = SECTIONS.find((x) => x.id === id)!;
-  const own = NORA_PREFS[id] ?? [];
+/** 一枚。題を付けたものは noraneko の見出し、ほかは Firefox の group が自分の見出しを持つ。絵は、どちらも話題の絵 */
+function CardView({ card, ff }: { card: Card; ff: FirefoxHost | null | undefined }) {
+  const parts = card.parts.filter((p) => !("group" in p) || ff?.has(p.group));
+  if (!parts.length) return null;
+  const icon = TOPICS[card.topic];
+  const head = card.titled ? null : { icon, text: plainOf(card, ff) ?? undefined };
+  const hint = said(`settings.hint.${card.id}`);
   return (
-    <>
-      {own.length > 0 && (
-        <Group id={OWN} title={t("settings.own.title")}>
-          {own.map((p) => <PrefRow key={p.key} p={p} />)}
-        </Group>
+    <section id={cardId(card.id)} class="nu-group nf-card">
+      {card.titled && <h2 class="nf-cardtitle"><Icon src={icon} />{cardName(card, ff)}</h2>}
+      {hint && <p class="nu-hint">{hint}</p>}
+      {parts.map((p) =>
+        "own" in p ? <PrefRow key={p.own} p={ownPref(p.own)} />
+          : "door" in p ? <DoorRow key={p.door} id={p.door} />
+          : ff && <FirefoxGroup key={`${p.group}.${p.rows ?? ""}`} host={ff} part={p} head={head} />
       )}
-      {ff === undefined && prefsApi && <p class="nf-wait">{t("settings.ff.loading")}</p>}
-      {ff && s.groups.filter((g) => ff.has(g)).map((g) => (
-        <section key={g} id={`g-${g}`} class="nu-group nf-card">
-          {/* Firefox が見出しを持たない group には、こちらで付ける */}
-          {labels[g] === null && <h2 class="nf-cardtitle">{groupName(g, null)}</h2>}
-          <FirefoxGroup host={ff} id={g} />
-        </section>
-      ))}
-      <MoreLink pane={s.pane} />
-    </>
+    </section>
   );
+}
+
+/** 連れていった所を、少しのあいだだけ塗る */
+async function show(ids: string[]) {
+  // 章が描かれて、Firefox の部品が高さを持つまで待つ
+  for (let i = 0; i < 40; i++) {
+    const found = ids.map((id) => document.getElementById(id)).filter((el) => el?.getBoundingClientRect().height);
+    // 行が先。二秒待っても無ければ、その一枚へ
+    const el = found[0]?.id === ids[0] || i === 39 ? found[0] : null;
+    if (el) {
+      el.scrollIntoView({ block: el.classList.contains("nu-group") ? "start" : "center" });
+      el.toggleAttribute("data-found", true);
+      setTimeout(() => el.removeAttribute("data-found"), 2400);
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 50));
+  }
 }
 
 export function Settings() {
   const [ura] = useUra();
-  const [page, setPage] = useState<PageId>(() => readHash());
+  const [page, setPage] = useState<PageId>(() => readHash().page);
+  // 機能をさがす。q が書いた言葉、finding が「合うもの」を見せているか
+  const box = useRef<HTMLInputElement>(null);
+  const [q, setQ] = useState("");
+  const [finding, setFinding] = useState(false);
+  const leave = useCallback(() => { setFinding(false); setQ(""); box.current?.blur(); }, []);
   useEffect(() => {
-    const go = () => { setPage(readHash()); window.scrollTo(0, 0); };
+    const go = () => {
+      const { page, card } = readHash();
+      setPage(page);
+      setFinding(false);
+      window.scrollTo(0, 0);
+      if (card) void show([cardId(card)]);
+      if (page === "lobby") setQ("");
+    };
+    // 一枚の名前で開いたときは、そこまで行く
+    const { card } = readHash();
+    if (card) void show([cardId(card)]);
     window.addEventListener("hashchange", go);
     return () => window.removeEventListener("hashchange", go);
   }, []);
-  // 裏を閉じたら、裏の節にはいられない
-  useEffect(() => { if (page === "dev" && !ura) location.hash = SECTIONS[0].id; }, [ura, page]);
+  // 裏を閉じたら、裏にはいられない
+  useEffect(() => { if (page === "dev" && !ura) location.hash = ""; }, [ura, page]);
 
   // Firefox の設定は、noraneko の分を先に出してから読む(読むあいだも頁は使える)
   const [ff, setFf] = useState<FirefoxHost | null | undefined>(undefined);
@@ -159,54 +197,78 @@ export function Settings() {
     return () => { alive = false; };
   }, []);
 
-  // 節の中のまとまり(レールの三段目)。見出しは Firefox の訳から
-  const section = SECTIONS.find((s) => s.id === page);
-  const groups = useMemo(() => (section && ff ? section.groups.filter((g) => ff.has(g)) : []), [section, ff]);
-  const [labels, setLabels] = useState<Record<string, string | null>>({});
-  useEffect(() => {
-    if (!ff) return;
-    let alive = true;
-    Promise.all(groups.map(async (g) => [g, await ff.labelOf(g)] as const))
-      .then((xs) => alive && setLabels((old) => ({ ...old, ...Object.fromEntries(xs) })));
-    return () => { alive = false; };
-  }, [ff, groups]);
+  const chapter = CHAPTERS.find((c) => c.id === page);
+  const cards = chapter?.cards ?? [];
 
-  const hasOwn = !!section && (NORA_PREFS[section.id]?.length ?? 0) > 0;
-  const spotIds = [...(hasOwn ? [OWN] : []), ...groups.map((g) => `g-${g}`)];
-  const here = useScrollSpy(spotIds);
-  const spots: Spot[] = spotIds.map((sid) => ({
-    id: sid,
-    label: sid === OWN ? t("settings.own.title") : groupName(sid.slice(2), labels[sid.slice(2)]),
-  }));
+  // 探せるものは、欄に来るたびに集め直す(見える条件やメニューは、使ううちに変わる)
+  // from: どの Firefox から集めたか。読み終わる前に集めたものでは、答えない(メニューのものだけになる)
+  const [gathered, setGathered] = useState<{ from: typeof ff; index: Index<Feature> } | null>(null);
+  const collect = useCallback(async () => {
+    setGathered({ from: ff, index: indexOf(await gather(ff, (c) => cardName(c, ff)), readings) });
+  }, [ff]);
+  useEffect(() => { if (gathered || finding) void collect(); }, [collect]);
+  const index = gathered && gathered.from === ff ? gathered.index : null;
+  const ask = settled(q);
+  const asked = finding && ask !== "";
+  const hits = useMemo(() => (asked && index && ff !== undefined ? search(index, ask) : null), [asked, index, ask, ff]);
+  const pick = ({ place, run }: Feature) => {
+    if (!place) return run?.();
+    setFinding(false);
+    if (location.hash.slice(1) !== place.chapter) location.hash = place.chapter;
+    // # が変わった知らせで頁の頭に戻ったあとに
+    setTimeout(() => void show(place.ids), 50);
+  };
 
-  const title = page === "dev" ? t("ura.label") : t(`settings.${page}.title`);
-  const hint = section && HINTS[section.id] ? t(HINTS[section.id]!) : undefined;
+  // 中身が隠れている一枚は、一覧にも並べない(押しても、どこにも着かないので)
+  const { there, seen } = useInView(cards.map((c) => cardId(c.id)));
+  const spots: Spot[] = cards.map((c) => ({ id: cardId(c.id), label: cardName(c, ff), topic: c.topic })).filter((s) => there.includes(s.id));
 
+  const lobby = page === "lobby";
+  const find = (
+    <FindBox
+      box={box}
+      value={q}
+      onInput={(v) => { setQ(v); setFinding(true); }}
+      onFocus={() => { setFinding(true); void collect(); }}
+      onOpenFirst={() => { if (hits?.[0]) pick(hits[0].doc); }}
+      onLeave={leave}
+    />
+  );
   return (
-    <Page title={t("settings.title")} sub={t("settings.question")} rail={railFor("settings", [], { page, ura, spots, here })}>
-      {!prefsApi && <p class="nu-caution">{t("settings.readOnly")}</p>}
-      <h2 class="nf-title">{title}</h2>
-      {hint && <p class="nf-hint">{hint}</p>}
-      {section && <SectionView key={section.id} id={section.id} ff={ff} labels={labels} />}
-      {page === "more" && (
-        <Group id="more" title={t("settings.more.title")}>
-          <Row label={t("settings.more.label")} desc={t("settings.more.desc")}>
-            <a class="nu-btn" href="about:preferences" onClick={(e) => { e.preventDefault(); openPrefs(); }}>
-              {t("settings.more.open")}
-            </a>
-          </Row>
-        </Group>
+    <Page
+      title={t("settings.title")}
+      sub={t("settings.question")}
+      rail={!lobby && (
+        <Rail items={railFor("settings", [], { page: asked ? "" : page, ura, spots, seen, onGo: () => setFinding(false) })} head={find} />
       )}
-      {page === "dev" && (
+    >
+      {!prefsApi && <p class="nu-caution">{t("settings.readOnly")}</p>}
+      <Resting />
+      {lobby && find}
+      {asked && <Found query={ask} hits={hits} onPick={pick} onLeave={() => box.current?.focus()} />}
+      {lobby && !asked && (
         <>
-          <Group id="drift" title={t("settings.drift.title")}>
-            <Drift ff={ff} />
-          </Group>
-          <Group id="check" title={t("settings.check.title")}>
-            <ReadCheck />
-          </Group>
+          <SameCard onChange={() => ff?.refresh("defaultZoom")} />
+          <Lobby nameOf={(c) => cardName(c, ff)} />
         </>
       )}
+      {/* 探しているあいだも、開いていた章はそのまま裏に置いておく(Firefox の部品を作り直さない) */}
+      <div hidden={asked || lobby}>
+        {!lobby && <h2 class="nf-title">{page === "dev" ? t("ura.label") : t(`settings.chapter.${page}.title`)}</h2>}
+        {chapter && <p class="nf-hint">{t(`settings.chapter.${page}.hint`)}</p>}
+        {cards.map((c) => <CardView key={c.id} card={c} ff={ff} />)}
+        {chapter && ff === undefined && prefsApi && <p class="nf-wait">{t("settings.ff.loading")}</p>}
+        {page === "dev" && (
+          <>
+            <Group id="drift" title={t("settings.drift.title")}>
+              <Drift ff={ff} />
+            </Group>
+            <Group id="check" title={t("settings.check.title")}>
+              <ReadCheck />
+            </Group>
+          </>
+        )}
+      </div>
     </Page>
   );
 }

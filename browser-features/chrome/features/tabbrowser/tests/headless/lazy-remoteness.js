@@ -1,5 +1,6 @@
 return (async () => {
   const gb = window.gBrowser;
+  const port = gb._tabListeners ? gb : null; // 写しのときだけ、内側の控えも見る
   const out = {};
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const wait = (pred, max = 60) => new Promise(r => { let n = 0; const t = setInterval(() => { n++; if (pred() || n > max) { clearInterval(t); r(n <= max); } }, 100); });
@@ -14,7 +15,7 @@ return (async () => {
     currentURI: lb.currentURI?.spec,
     label: lazy.label,
     pending: lazy.hasAttribute("pending"),
-    listenerBefore: gb._tabListeners.has(lazy),
+    listenerBefore: port?._tabListeners.has(lazy),
     panelsInDeck: gb.tabpanels.childElementCount,
     tabAnimationsInProgress: gb.tabAnimationsInProgress,
   };
@@ -24,8 +25,8 @@ return (async () => {
   await sleep(800);
   out.lazyAfterSelect = {
     linkedPanel: lazy.linkedPanel ?? null,
-    ownProps: Object.getOwnPropertyNames(lb).filter(n => gb._browserBindingProperties.includes(n)).length,
-    listener: gb._tabListeners.get(lazy)?.mTabBrowser === gb,
+    ownProps: port && Object.getOwnPropertyNames(lb).filter(n => port._browserBindingProperties.includes(n)).length,
+    listener: port && port._tabListeners.get(lazy)?.mTabBrowser === gb,
     currentURI: lb.currentURI?.spec,
     selected: gb.selectedTab === lazy,
     tabAnimationsInProgress: gb.tabAnimationsInProgress,
@@ -43,7 +44,7 @@ return (async () => {
     switched = gb.updateBrowserRemoteness(web.linkedBrowser, { remoteType: E10SUtils.NOT_REMOTE });
   } catch (e) { switched = "threw: " + e.message; }
   await sleep(300);
-  out.remoteness = { before: rt0, switched, after: web.linkedBrowser.remoteType, events: remoteEvents, listener: gb._tabListeners.get(web)?.mTabBrowser === gb };
+  out.remoteness = { before: rt0, switched, after: web.linkedBrowser.remoteType, events: remoteEvents, listener: port && port._tabListeners.get(web)?.mTabBrowser === gb };
   // now load about:robots into it (parent-process page) and see it render
   web.linkedBrowser.loadURI(Services.io.newURI("about:robots"), { triggeringPrincipal: sys });
   await wait(() => web.linkedBrowser.currentURI?.spec === "about:robots" && !web.linkedBrowser.webProgress.isLoadingDocument, 40);
@@ -56,6 +57,6 @@ return (async () => {
 
   gb.removeTab(lazy); gb.removeTab(web);
   await sleep(300);
-  out.cleanup = { tabs: gb.tabs.length, listeners: gb._tabListeners.size, filters: gb._tabFilters.size, tabAnimationsInProgress: gb.tabAnimationsInProgress };
+  out.cleanup = { tabs: gb.tabs.length, listeners: port?._tabListeners.size, filters: port?._tabFilters.size, tabAnimationsInProgress: gb.tabAnimationsInProgress };
   return JSON.stringify(out, null, 1);
 })();

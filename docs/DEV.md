@@ -70,6 +70,17 @@ Tags are the releases of
 Delete the cached `noraneko-*-moz-artifact.tar.xz` (and `_dist/bin`) when you
 switch.
 
+### Building in another language
+
+```sh
+NORANEKO_LANG=ja mise exec -- npm run feles-build -- prepare stage
+```
+
+The runtime ships in English only. This lays Mozilla's own translation for the
+same Firefox version into it and makes that the default; the name stays
+Noraneko. Leave the variable out to go back to English. Works with the flat
+runtime layout (Linux) for now.
+
 ## Where things are
 
 | Path | What |

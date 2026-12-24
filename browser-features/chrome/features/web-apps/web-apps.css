@@ -1,0 +1,2 @@
+/* どのページでも「アプリにして」と言っているように見えるので、ふつうの窓では出さない。入口はタブの右クリック */
+:root:not([taskbartab]) #taskbar-tabs-button { display: none !important; }
