@@ -8,24 +8,24 @@
     "tooltiptext": "Rename this tab"
   },
   "site-accounts": {
-    "none": "No container",
-    "tooltip": "You also use this site in another container. Click to switch.",
-    "title": "Containers for {site}",
+    "none": "Usual account",
+    "tooltip": "You also use this site with another account. Click to switch.",
+    "title": "Accounts you use on {site}",
     "here": "{name} (this tab)",
     "opened": "{name} (go to open tab)",
-    "others": "Open this page in another container",
+    "others": "Open this page with another account",
     "unbind": "Stop always opening this site in {name}"
   },
   "desk": {
-    "title": "Later",
-    "count": "Later {n}",
-    "tooltip": "Open something you set aside",
+    "title": "Put tabs away",
+    "count": "Tabs put away: {n}",
+    "tooltip": "Put tabs away, or bring them back",
     "edge": "Drag to resize. Double-click for a narrow strip",
     "today": "Today",
     "yesterday": "Yesterday",
     "daysAgo": "{n} days ago",
     "tabsAndDay": "{n} tabs · {day}",
-    "tidy": "Keep only what I'm doing now",
+    "tidy": "Put my other tabs away (I can bring them back)",
     "close": "Close",
     "closeNamed": "Close {name}"
   },
@@ -43,7 +43,7 @@
       "bye": "That's all. Everything opened gets put away"
     },
     "desk": {
-      "menu": "Watch how Later works",
+      "menu": "Watch how tabs are put away",
       "trip": "A trip to Kyoto",
       "inn": "Places to stay",
       "map": "Walking map",
@@ -51,7 +51,7 @@
       "jar": "Glass jars",
       "two": "Going back and forth between a trip and a jar of yuzu tea",
       "only": "Right now, just the trip",
-      "kept": "The tea is under Later. Nothing was closed",
+      "kept": "The tea tabs are put away. Nothing was closed",
       "back": "When you want it again, it's here",
       "together": "The tabs you had open with it come back too"
     }

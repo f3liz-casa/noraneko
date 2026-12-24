@@ -13,7 +13,7 @@
 
   &:hover, &[open] { background-color: color-mix(in srgb, currentColor 12%, transparent); }
 
-  /* 縦の帯では、タブと同じ幅の一行。細くしたときは「続き」の字だけが収まる */
+  /* 縦の帯では、タブと同じ幅の一行。細くしたときは、字を折り返して収める */
   #vertical-tabs > & {
     align-self: stretch;
     margin: 2px var(--tab-margin-inline-inner) 4px;
@@ -24,7 +24,8 @@
   #tabbrowser-tabs:not([expanded]) + & {
     margin-inline: 4px;
     padding-inline: 0;
-    > .toolbarbutton-text { flex: 1; justify-content: center; text-align: center; font-size: 11px; }
+    padding-block: 4px;
+    > .toolbarbutton-text { flex: 1; justify-content: center; text-align: center; text-wrap: balance; white-space: normal; font-size: 11px; }
   }
 }
 #vertical-tabs[visible] { flex-direction: column; }

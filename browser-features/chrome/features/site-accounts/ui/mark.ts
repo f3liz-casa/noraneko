@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// アドレスバーの印。コンテナーのタブには Firefox の印が出るので、足すのは「コンテナーなし」の一つだけ。
+// アドレスバーの印。コンテナーのタブには Firefox の印が出るので、足すのは「ふだんのアカウント」の一つだけ。
 
 import css from "./mark.css?inline";
 import { t } from "../../../lib/i18n.ts";

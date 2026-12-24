@@ -48,6 +48,7 @@ export function createShelf(actions: ShelfActions): Shelf {
   button.setAttribute("aria-haspopup", "dialog");
   button.setAttribute("tooltiptext", t("desk.tooltip"));
   button.setAttribute("skipintoolbarset", "true"); // ツールバーを組み直すときに、片づけられないように
+  button.setAttribute("wrap", "true"); // 細い縦の帯では、字を折り返す
   button.hidden = true;
   const place = () => {
     const strip = win.gBrowser.tabContainer;
@@ -96,8 +97,9 @@ export function createShelf(actions: ShelfActions): Shelf {
 
   const draw = () => {
     const { resting, tidyable } = actions.look();
+    const away = resting.flatMap((errand) => errand.tabs).filter((tab) => tab.resting).length;
     button.hidden = resting.length + tidyable.length === 0;
-    button.setAttribute("label", resting.length ? t("desk.count", { n: resting.length }) : t("desk.title"));
+    button.setAttribute("label", away ? t("desk.count", { n: away }) : t("desk.title"));
     if (panel.state !== "open") return;
     if (button.hidden) panel.hidePopup();
     else fill();
