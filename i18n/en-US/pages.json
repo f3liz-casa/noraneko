@@ -147,8 +147,8 @@
         "desc": "Lists what is downloading at the bottom of the window."
       },
       "same": {
-        "label": "After three matching answers, ask in the address bar",
-        "desc": "Only once, when you set the same size or turn down the same request on three sites. Even when off, it still shows at the top of Settings."
+        "label": "After three matching answers, ask about other sites too",
+        "desc": "Only once, in a small popup, when you set the same size or turn down the same request on three sites. Even when off, it still shows at the top of Settings."
       },
       "light": {
         "label": "Veranda light",
@@ -166,37 +166,54 @@
     "same": {
       "title": "You gave several sites the same answer",
       "more": "{names} and {n} more",
-      "leave": "Fine as it is",
       "undo": "Undo",
       "zoom": {
-        "now": "You keep the size at {percent}%",
-        "do": "Use {percent}% everywhere",
-        "done": "{percent}% everywhere now"
+        "ask": "Open other sites at {percent}% too?",
+        "seen": "You use {percent}% on {names}.",
+        "now": "Other sites open at {now}% now.",
+        "yes": "Open at {percent}%",
+        "no": "Keep {now}%",
+        "done": "Other sites will open at {percent}% too."
       },
       "notifications": {
-        "now": "You turn down notifications",
-        "do": "Always say no",
-        "done": "Sites can’t ask about notifications now"
+        "ask": "Say no to notifications on other sites too?",
+        "seen": "You said no on {names}.",
+        "now": "Other sites still ask each time.",
+        "yes": "Always say no",
+        "no": "Keep asking",
+        "done": "Sites can’t ask about notifications now."
       },
       "geo": {
-        "now": "You turn down location",
-        "do": "Always say no",
-        "done": "Sites can’t ask for your location now"
+        "ask": "Say no to location on other sites too?",
+        "seen": "You said no on {names}.",
+        "now": "Other sites still ask each time.",
+        "yes": "Always say no",
+        "no": "Keep asking",
+        "done": "Sites can’t ask for your location now."
       },
       "camera": {
-        "now": "You turn down the camera",
-        "do": "Always say no",
-        "done": "Sites can’t ask for the camera now"
+        "ask": "Say no to the camera on other sites too?",
+        "seen": "You said no on {names}.",
+        "now": "Other sites still ask each time.",
+        "yes": "Always say no",
+        "no": "Keep asking",
+        "done": "Sites can’t ask for the camera now."
       },
       "microphone": {
-        "now": "You turn down the microphone",
-        "do": "Always say no",
-        "done": "Sites can’t ask for the microphone now"
+        "ask": "Say no to the microphone on other sites too?",
+        "seen": "You said no on {names}.",
+        "now": "Other sites still ask each time.",
+        "yes": "Always say no",
+        "no": "Keep asking",
+        "done": "Sites can’t ask for the microphone now."
       },
       "passwords": {
-        "now": "You choose not to save passwords",
-        "do": "Stop asking",
-        "done": "No more asking to save passwords"
+        "ask": "Stop asking to save passwords?",
+        "seen": "You chose not to save on {names}.",
+        "now": "On other sites, you’re still asked each time.",
+        "yes": "Stop asking",
+        "no": "Keep asking",
+        "done": "You won’t be asked to save passwords."
       }
     },
     "more": {

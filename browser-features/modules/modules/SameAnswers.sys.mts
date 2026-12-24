@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// サイトごとに出した同じ答えが三つそろったら、「どのサイトでも、そうする?」と一度だけ言えるように数える
+// サイトごとに出した同じ答えが三つそろったら、「ほかのサイトも、そうする?」と一度だけ聞けるように数える
 // (docs/decisions/0022)。
 //
 // - 猫は何も記録しない。Firefox がもうサイトごとに覚えているもの(拡大、断った許可、「このサイトでは保存しない」)を、
-//   その場で数える。覚えておくのは、もう言ったことと、「このままでいい」と返されたことだけ。
+//   その場で数える。覚えておくのは、もう聞いたことと、「いまのまま」と返されたことだけ。
 // - 言うのは、その人が自分の手で出した答えのことだけ。使ったことのない機能は、薦めない(0012)。
-// - 言う所は二つ: アドレスバーの中(features/same-answer、三つめを出したそのとき一度だけ)と、設定の頁。
+// - 聞く所は二つ: 小さな吹き出し(features/same-answer、三つめを出したそのとき一度だけ)と、設定の頁。言葉は同じ。
 
 export type Kind = "zoom" | "notifications" | "geo" | "camera" | "microphone" | "passwords";
 
@@ -15,6 +15,8 @@ export interface Same {
   id: string;
   kind: Kind;
   value: number;
+  /** ほかのサイトが、いまどうなっているか。拡大ならその大きさ。ほかは、そのつど聞く(0) */
+  now: number;
   /** その答えを出したサイト。名前の順 */
   sites: string[];
 }
@@ -22,7 +24,8 @@ export interface Same {
 /** いくつそろったら言うか */
 export const ENOUGH = 3;
 
-/** 聞かれたとき断る、の値(nsIPermissionManager.DENY_ACTION) */
+/** そのつど聞く / 断る(nsIPermissionManager の UNKNOWN_ACTION と DENY_ACTION) */
+const ASK = 0;
 const DENY = 2;
 const PERMISSIONS: Partial<Record<Kind, string>> = {
   notifications: "desktop-notification",
@@ -34,7 +37,7 @@ const KINDS: Kind[] = ["zoom", "notifications", "geo", "camera", "microphone", "
 
 const ZOOM = "browser.content.full-zoom";
 const PASSWORDS = "signon.rememberSignons";
-/** もうアドレスバーで言ったもの / 「このままでいい」と返されたもの */
+/** もう吹き出しで聞いたもの / 「いまのまま」と返されたもの */
 const SAID = "noraneko.same.said";
 const LEFT = "noraneko.same.left";
 
@@ -86,27 +89,28 @@ const setZoom = (value: number): Promise<void> =>
 
 const permissionPref = (kind: Kind) => `permissions.default.${PERMISSIONS[kind]}`;
 
-/** 答えがそろっていて、まだ「どのサイトでも」そうなっていないもの */
-async function count(kind: Kind): Promise<{ value: number; sites: string[] } | null> {
+/** 答えがそろっていて、ほかのサイトは、まだそうなっていないもの */
+async function count(kind: Kind): Promise<{ value: number; now: number; sites: string[] } | null> {
   if (kind === "zoom") {
     const { everywhere, answers } = await zooms();
     const same = agreed(answers);
-    return same && same.value !== everywhere ? same : null;
+    return same && same.value !== everywhere ? { ...same, now: everywhere } : null;
   }
   if (kind === "passwords") {
     if (!Services.prefs.getBoolPref(PASSWORDS, true)) return null;
     // 覚えさせているサイトは数だけ聞く(中身を開けると、マスターパスワードを訊かれる)
     const kept = await (Services as any).logins.countLoginsAsync("", "", "");
     const never: string[] = (Services as any).logins.getAllDisabledHosts();
-    return agreed(never.map((origin) => ({ site: siteOf(new URL(origin).hostname), value: DENY })), kept);
+    const same = agreed(never.map((origin) => ({ site: siteOf(new URL(origin).hostname), value: DENY })), kept);
+    return same && { ...same, now: ASK };
   }
-  if (Services.prefs.getIntPref(permissionPref(kind), 0) === DENY) return null;
+  if (Services.prefs.getIntPref(permissionPref(kind), ASK) !== ASK) return null; // もう自分で決めてある
   // その場かぎりの答えと、プライベートな窓の答えは入れない
   const answers = (Services as any).perms.getAllByTypes([PERMISSIONS[kind]])
     .filter((p: any) => p.expireType === 0 && !p.principal.privateBrowsingId && p.principal.host)
     .map((p: any) => ({ site: siteOf(p.principal.host), value: p.capability }));
   const same = agreed(answers);
-  return same?.value === DENY ? same : null; // 「どのサイトでも許す」は、言わない
+  return same?.value === DENY ? { ...same, now: ASK } : null; // 「どのサイトでも許す」は、聞かない
 }
 
 const listed = (pref: string): string[] => Services.prefs.getStringPref(pref, "").split(",").filter(Boolean);
@@ -114,7 +118,7 @@ const list = (pref: string, id: string): void => {
   if (!listed(pref).includes(id)) Services.prefs.setStringPref(pref, [...listed(pref), id].join(","));
 };
 
-/** そろっているもの。「このままでいい」と返されたものは出さない */
+/** そろっているもの。「いまのまま」と返されたものは出さない */
 export async function look(kind: Kind): Promise<Same | null> {
   const same = await count(kind);
   if (!same) return null;
@@ -127,17 +131,17 @@ export async function lookAll(): Promise<Same[]> {
   return all.filter((s) => s !== null);
 }
 
-/** アドレスバーでは、一つのことを一度だけ。初めてなら true */
+/** 吹き出しでは、一つのことを一度だけ。初めてなら true */
 export function sayOnce({ id }: Same): boolean {
   if (listed(SAID).includes(id)) return false;
   list(SAID, id);
   return true;
 }
 
-/** このままでいい。設定の頁でも、もう出さない */
+/** いまのまま。設定の頁でも、もう出さない */
 export const leave = ({ id }: Same): void => list(LEFT, id);
 
-/** どのサイトでも、そうする。返り値で、もとに戻す(戻したら、もう言わない) */
+/** ほかのサイトも、そうする。返り値で、もとに戻す(戻したら、もう聞かない) */
 export async function everywhere(same: Same): Promise<() => Promise<void>> {
   const { kind, value } = same;
   let back: () => unknown;
@@ -146,10 +150,11 @@ export async function everywhere(same: Same): Promise<() => Promise<void>> {
     await setZoom(value);
     back = () => setZoom(before);
   } else {
-    const pref = kind === "passwords" ? PASSWORDS : permissionPref(kind);
-    if (kind === "passwords") Services.prefs.setBoolPref(pref, false);
-    else Services.prefs.setIntPref(pref, DENY);
-    back = () => Services.prefs.clearUserPref(pref);
+    // 数えたときに、保存は入、許可はそのつど聞く、だったと分かっている
+    const set = (on: boolean) =>
+      kind === "passwords" ? Services.prefs.setBoolPref(PASSWORDS, !on) : Services.prefs.setIntPref(permissionPref(kind), on ? DENY : ASK);
+    set(true);
+    back = () => set(false);
   }
   return async () => {
     await back();

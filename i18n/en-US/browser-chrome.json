@@ -57,31 +57,55 @@
     }
   },
   "same": {
-    "why": "Shown once, because you gave {n} sites the same answer ({sites}). Leave it, and nothing changes",
-    "undo": "Click to undo",
+    "more": "{names} and {n} more",
+    "undo": "Undo",
     "zoom": {
-      "ask": "Use {percent}% on every site",
-      "done": "{percent}% everywhere now · Undo"
+      "ask": "Open other sites at {percent}% too?",
+      "seen": "You use {percent}% on {names}.",
+      "now": "Other sites open at {now}% now.",
+      "yes": "Open at {percent}%",
+      "no": "Keep {now}%",
+      "done": "Other sites will open at {percent}% too."
     },
     "notifications": {
-      "ask": "Block notifications on every site",
-      "done": "Sites can’t ask now · Undo"
+      "ask": "Say no to notifications on other sites too?",
+      "seen": "You said no on {names}.",
+      "now": "Other sites still ask each time.",
+      "yes": "Always say no",
+      "no": "Keep asking",
+      "done": "Sites can’t ask about notifications now."
     },
     "geo": {
-      "ask": "Block location on every site",
-      "done": "Sites can’t ask now · Undo"
+      "ask": "Say no to location on other sites too?",
+      "seen": "You said no on {names}.",
+      "now": "Other sites still ask each time.",
+      "yes": "Always say no",
+      "no": "Keep asking",
+      "done": "Sites can’t ask for your location now."
     },
     "camera": {
-      "ask": "Block the camera on every site",
-      "done": "Sites can’t ask now · Undo"
+      "ask": "Say no to the camera on other sites too?",
+      "seen": "You said no on {names}.",
+      "now": "Other sites still ask each time.",
+      "yes": "Always say no",
+      "no": "Keep asking",
+      "done": "Sites can’t ask for the camera now."
     },
     "microphone": {
-      "ask": "Block the microphone on every site",
-      "done": "Sites can’t ask now · Undo"
+      "ask": "Say no to the microphone on other sites too?",
+      "seen": "You said no on {names}.",
+      "now": "Other sites still ask each time.",
+      "yes": "Always say no",
+      "no": "Keep asking",
+      "done": "Sites can’t ask for the microphone now."
     },
     "passwords": {
-      "ask": "Stop asking to save passwords",
-      "done": "No more asking · Undo"
+      "ask": "Stop asking to save passwords?",
+      "seen": "You chose not to save on {names}.",
+      "now": "On other sites, you’re still asked each time.",
+      "yes": "Stop asking",
+      "no": "Keep asking",
+      "done": "You won’t be asked to save passwords."
     }
   }
 }

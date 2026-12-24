@@ -73,7 +73,7 @@ export function Group({ id, title, hint, ura, children }: {
 export function Row({ id, label, desc, prefKey, value, children }: {
   id?: string;
   label: string;
-  desc?: string;
+  desc?: ComponentChildren;
   /** 裏で見せる pref の名前 */
   prefKey?: string;
   /** 裏で見せる、いまの値 */

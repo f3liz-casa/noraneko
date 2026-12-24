@@ -26,6 +26,7 @@ export interface Same {
   id: string;
   kind: "zoom" | "notifications" | "geo" | "camera" | "microphone" | "passwords";
   value: number;
+  now: number;
   sites: string[];
 }
 export interface SameApi {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-// 三つのサイトで同じ答えだったもの。あるときだけ、章の頭に一枚。決めたか、このままでいいと返したら、消える。
-// アドレスバーで見のがした人は、ここで見つける(docs/decisions/0022)。
+// 三つのサイトで同じ答えだったもの。あるときだけ、章の頭に一枚。決めたか、いまのままと返したら、消える。
+// 吹き出しで見のがした人は、ここで見つける。言葉は吹き出しと同じ(docs/decisions/0022)。
 
 import { useEffect, useState } from "preact/hooks";
 import { Group, Row } from "@nora/shared/nora-ui/parts.tsx";
@@ -12,9 +12,14 @@ const NAMES = 3;
 
 function SameRow({ same, onLeave, onChange }: { same: Same; onLeave: () => void; onChange: () => void }) {
   const [back, setBack] = useState<(() => Promise<void>) | null>(null);
-  const vars = { percent: Math.round(same.value * 100) };
   const names = same.sites.slice(0, NAMES).join(" / ");
   const more = same.sites.length - NAMES;
+  const vars = {
+    percent: Math.round(same.value * 100),
+    now: Math.round(same.now * 100),
+    names: more > 0 ? t("settings.same.more", { names, n: more }) : names,
+  };
+  const say = (what: string) => t(`settings.same.${same.kind}.${what}`, vars);
   const accept = async () => {
     const undo = await sameApi!.everywhere(same);
     setBack(() => undo);
@@ -26,15 +31,12 @@ function SameRow({ same, onLeave, onChange }: { same: Same; onLeave: () => void;
     onChange();
   };
   return (
-    <Row
-      label={t(`settings.same.${same.kind}.${back ? "done" : "now"}`, vars)}
-      desc={more > 0 ? t("settings.same.more", { names, n: more }) : names}
-    >
+    <Row label={say(back ? "done" : "ask")} desc={back ? undefined : <>{say("seen")}<br />{say("now")}</>}>
       <span class="nf-same-do" role="group">
         {back ? <button type="button" class="nu-btn quiet" onClick={undo}>{t("settings.same.undo")}</button> : (
           <>
-            <button type="button" class="nu-btn primary" onClick={accept}>{t(`settings.same.${same.kind}.do`, vars)}</button>
-            <button type="button" class="nu-btn quiet" onClick={() => { sameApi!.leave(same); onLeave(); }}>{t("settings.same.leave")}</button>
+            <button type="button" class="nu-btn primary" onClick={accept}>{say("yes")}</button>
+            <button type="button" class="nu-btn quiet" onClick={() => { sameApi!.leave(same); onLeave(); }}>{say("no")}</button>
           </>
         )}
       </span>

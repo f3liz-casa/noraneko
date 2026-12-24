@@ -47,6 +47,16 @@ test("pages.json: en-US と ja-JP の key が揃っている", () => {
   }
 });
 
+// 吹き出しと設定で、同じことを同じ言葉で聞く(docs/decisions/0022)。表が二つに分かれているので、ずれていないか見張る
+test("同じ答えが三つそろったときの言葉は、吹き出しも設定も同じ", () => {
+  const root = join(import.meta.dirname, "../../../../i18n");
+  const read = (l: string, table: string) => JSON.parse(readFileSync(join(root, l, `${table}.json`), "utf8"));
+  for (const l of ["en-US", "ja-JP"]) {
+    const { title: _, ...page } = read(l, "pages").settings.same;
+    assert.deepEqual(page, read(l, "browser-chrome").same, l);
+  }
+});
+
 // 頁の source に書いた key が、en-US の表に全部あること(抜けると key がそのまま画面に出る)
 test("source の t(\"…\") の key が en-US にある", () => {
   const root = join(import.meta.dirname, "../../../..");

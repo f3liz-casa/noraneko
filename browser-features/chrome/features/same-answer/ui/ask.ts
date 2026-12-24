@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// アドレスバーの中の一言。押すとそうして、同じ場所がそのまま「戻す」になる。
+// 小さな吹き出し。いまどうなっていて、押すとどうなるかを言う。その場で作って、閉じたら片づける。
 
 import css from "./ask.css?inline";
 import { t } from "../../../lib/i18n.ts";
@@ -9,75 +9,111 @@ export const ASK_ID = "nora-same-answer";
 interface Same {
   kind: string;
   value: number;
+  now: number;
   sites: string[];
 }
 
-export interface Ask {
-  /** accept は、戻しかたを返す */
-  show(same: Same, accept: () => Promise<() => Promise<void>>): void;
-  hide(): void;
-  remove(): void;
+interface Answers {
+  /** ほかのサイトも、そうする。返り値で、もとに戻す */
+  yes(): Promise<() => Promise<void>>;
+  /** いまのまま */
+  no(): void;
 }
 
-/** 頁の印(翻訳、拡大)の手前に置く。アドレスバーの無い窓では null */
-export function createAsk(): Ask | null {
-  const actions = document.getElementById("page-action-buttons");
-  if (!actions) return null;
-  const doc = document as any;
+/** 名前を見せるサイトの数 */
+const NAMES = 3;
 
+/** その答えを出した所。見えているうちの、はじめの一つ。どれも無ければアドレスバー */
+const ANCHORS: Record<string, string[]> = {
+  zoom: ["urlbar-zoom-button"],
+  passwords: ["password-notification-icon"],
+};
+const PERMISSION = ["identity-permission-box", "blocked-permissions-container"];
+
+function anchorOf(kind: string): Element | null {
+  const near = (ANCHORS[kind] ?? PERMISSION).map((id) => document.getElementById(id));
+  return near.find((el) => el?.getBoundingClientRect().width) ?? document.getElementById("urlbar");
+}
+
+function put<K extends keyof HTMLElementTagNameMap>(tag: K | "moz-button" | "moz-button-group", props: Record<string, unknown> = {}, ...children: Node[]): HTMLElement {
+  const el = document.createElementNS("http://www.w3.org/1999/xhtml", tag) as HTMLElement;
+  Object.assign(el, props);
+  el.append(...children);
+  return el;
+}
+
+/** 開く。返り値で閉じる。いま読んでいる所から、焦点は取らない */
+export function openAsk({ kind, value, now, sites }: Same, { yes, no }: Answers): () => void {
+  const doc = document as any;
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(css);
   doc.adoptedStyleSheets.push(sheet);
 
-  const node = doc.createXULElement("hbox");
-  node.id = ASK_ID;
-  node.setAttribute("role", "button"); // toolbartabstop が、これで button と見て Tab と Enter を渡す
-  node.hidden = true;
-  const label = doc.createXULElement("label");
-  node.append(label);
-  actions.before(node);
+  const panel = doc.createXULElement("panel");
+  panel.id = ASK_ID;
+  for (const [name, v] of Object.entries({
+    type: "arrow",
+    role: "alertdialog", // 目で見えない人にも、開いたときに同じだけ伝わる
+    flip: "slide",
+    noautofocus: "true",
+    consumeoutsideclicks: "false", // ほかの所を押したら閉じて、その押したことも、ちゃんと届く
+    tabspecific: "true",
+    "aria-labelledby": `${ASK_ID}-title`,
+    "aria-describedby": `${ASK_ID}-text`,
+  })) panel.setAttribute(name, v);
 
-  let press: (() => Promise<void>) | null = null;
-  const say = (text: string, tooltip: string) => {
-    label.setAttribute("value", text);
-    node.setAttribute("aria-label", text);
-    node.setAttribute("tooltiptext", tooltip);
-    node.hidden = false;
-    // 目で見えない人にも同じだけ。いま読んでいるものは、さえぎらない
-    (window as any).A11yUtils?.announce({ raw: text });
+  const names = sites.slice(0, NAMES).join(" / ");
+  const more = sites.length - NAMES;
+  const vars = {
+    percent: Math.round(value * 100),
+    now: Math.round(now * 100),
+    names: more > 0 ? t("same.more", { names, n: more }) : names,
   };
-  const hide = () => {
-    press = null;
-    node.hidden = true;
-  };
-  node.addEventListener("click", (e: MouseEvent) => {
-    if (e.button !== 0) return;
-    e.stopPropagation(); // アドレスバーの、押したら字を選ぶ動きに渡さない
-    const run = press;
-    press = null; // 二度押しても、一度
-    run?.().catch((error) => {
-      console.error("[same-answer]", error);
-      hide();
+  const title = put("h2", { id: `${ASK_ID}-title`, textContent: t(`same.${kind}.ask`, vars) });
+  const text = put("div", { id: `${ASK_ID}-text` },
+    put("p", { textContent: t(`same.${kind}.seen`, vars) }),
+    put("p", { textContent: t(`same.${kind}.now`, vars) }));
+  const buttons = put("moz-button-group");
+  const close = () => panel.hidePopup();
+  const button = (name: string, label: string, press: () => unknown, type = "default") => {
+    const el = put("moz-button", { label, type, className: name });
+    el.addEventListener("click", async () => {
+      for (const b of buttons.children) (b as any).disabled = true; // 二度押しても、一度
+      try {
+        await press();
+      } catch (error) {
+        console.error("[same-answer]", error);
+        close();
+      }
     });
-  });
-
-  return {
-    show({ kind, value, sites }, accept) {
-      const vars = { percent: Math.round(value * 100), n: sites.length };
-      press = async () => {
-        const back = await accept();
-        press = async () => {
-          await back();
-          hide();
-        };
-        say(t(`same.${kind}.done`, vars), t("same.undo"));
-      };
-      say(t(`same.${kind}.ask`, vars), t("same.why", { ...vars, sites: sites.slice(0, 3).join(" / ") }));
-    },
-    hide,
-    remove() {
-      node.remove();
-      doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((s: CSSStyleSheet) => s !== sheet);
-    },
+    return el;
   };
+  buttons.append(
+    button("yes", t(`same.${kind}.yes`, vars), async () => {
+      const back = await yes();
+      const done = t(`same.${kind}.done`, vars);
+      title.textContent = done;
+      text.remove();
+      panel.removeAttribute("aria-describedby");
+      buttons.replaceChildren(button("undo", t("same.undo"), async () => {
+        await back();
+        close();
+      }));
+      (window as any).A11yUtils?.announce({ raw: done });
+    }, "primary"),
+    button("no", t(`same.${kind}.no`, vars), () => {
+      no();
+      close();
+    }),
+  );
+
+  panel.append(put("div", { className: "body" }, title, text, buttons));
+  panel.addEventListener("popuphidden", (e: Event) => {
+    if (e.target !== panel) return;
+    panel.remove();
+    doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((s: CSSStyleSheet) => s !== sheet);
+  });
+  document.getElementById("mainPopupSet")!.append(panel);
+  panel.openPopup(anchorOf(kind), "bottomright topright");
+  return close;
 }
