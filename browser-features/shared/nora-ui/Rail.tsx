@@ -22,7 +22,7 @@ export type RailItem = {
   seen?: boolean;
   /** 数(棚の件数など) */
   n?: number;
-  /** 目を引きたい数(新しい版など)。強調色で */
+  /** 目を引きたい数(新しい版など)。知らせの印(↑)で。危険の知らせ(!)とは分ける */
   badge?: number;
   sub?: RailItem[];
 };
@@ -65,7 +65,7 @@ function RailLink({ item, depth }: { item: RailItem; depth: number }) {
     <>
       {item.icon !== undefined && <Icon src={item.icon} />}
       <span class="nu-rail-label">{words(item.label)}</span>
-      {item.badge ? <span class="nu-mark caution">{item.badge}</span>
+      {item.badge ? <span class="nu-mark news">{item.badge}</span>
         : item.n !== undefined ? <span class="nu-n">{item.n}</span> : null}
     </>
   );

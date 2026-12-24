@@ -71,12 +71,8 @@ export const HIDDEN_ROWS: string[] = [
   "browserContainersSettings",
 ];
 
-/**
- * 送る部分を組み立てで切ってある Firefox では、出さない行。入れても切っても、何も送らないので。
- * 技術データと対話データ、毎日の使用頻度、その送信を止めたという札。
- * クラッシュレポートの行は、送る部分が無ければ Firefox が自分で隠す
- */
-export const UNSENT_ROWS: string[] = ["submitHealthReportBox", "submitUsagePingBox", "telemetryContainer"];
+/** 送っていない利用データの行。Firefox の側の設定画面でも、同じものを外している */
+export { UNSENT_ROWS } from "../../../webext-actors/about-preferences/unsent.ts";
 
 /** 絵だけを描き直したもの(public/)。Firefox の絵は二枚で大きさの割りつけが違い、タブがどこか読みとりにくい */
 export const DRAWN: Record<string, string> = {
