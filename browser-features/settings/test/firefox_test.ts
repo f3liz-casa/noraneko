@@ -111,6 +111,14 @@ test("group を行で分ける。取られた行は残りに出ず、出さな�
   assert.equal(config.items[1].items!.length, 2, "Firefox の定義には触らない");
 });
 
+test("送らない行は外し、中の行は一段上に残す", () => {
+  const box = { id: "box", items: [{ id: "send", items: [{ id: "tips" }, { id: "study", items: [{ id: "link" }] }] }, { id: "ping" }, { id: "rollout" }] };
+  assert.deepEqual(pickRows({ items: [box] }, undefined, [], [], ["send", "ping"]), {
+    items: [{ id: "box", items: [{ id: "tips" }, { id: "study", items: [{ id: "link" }] }, { id: "rollout" }] }],
+  });
+  assert.equal(box.items.length, 3, "Firefox の定義には触らない");
+});
+
 test("描き直した絵は、絵だけが替わる。file も本当にある", () => {
   for (const [id, src] of Object.entries(DRAWN)) {
     const config = { items: [{ id: "picker", options: [{ id, value: "x", controlAttrs: { class: "c", imagesrc: "old" } }, { id: "other" }] }] };

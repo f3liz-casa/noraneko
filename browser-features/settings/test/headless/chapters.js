@@ -106,6 +106,13 @@ return (async () => {
   // 翻訳の行は、noraneko の言葉で一つだけ
   await open("#often");
   check("翻訳の行は一つ", doc().getElementById("browser.translations.automaticallyPopup") && !doc().getElementById("setting-control-offerTranslations"), null);
+  // 利用データを送らない Firefox では、送る・送らないの行を出さない。中にあった行は残る
+  await open("#dataCollection");
+  await until("おすすめの行", () => doc().getElementById("setting-control-addonRecommendationEnabled"));
+  const { AppConstants } = ChromeUtils.importESModule("resource://gre/modules/AppConstants.sys.mjs");
+  const unsent = ["submitHealthReportBox", "submitUsagePingBox", "telemetryContainer"].filter((id) => doc().getElementById(`setting-control-${id}`)).length;
+  // 三つそろって見つかることは、Firefox で名前が変わっていないことも確かめる
+  check("送るときだけ、送る行がある", unsent === (AppConstants.MOZILLA_OFFICIAL ? 3 : 0), [unsent, AppConstants.MOZILLA_OFFICIAL]);
   await go("look");
   check("前の節の名前でも着く", at() === 0, at());
   await go("");

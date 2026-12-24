@@ -44,6 +44,10 @@
   Drops はレールの一段目の別の頁なので、設定の節からは外した(古い `#drops` は about:nora:drops へ送る)。
   裏(Firefox の設定との差、特権の確認)は、裏を見ているときだけレールに出る節。
 - Mozilla の宣伝・アカウントと同期・更新(noraneko は About が持つ)・作り直し中の画面にだけ出る札は置かない。
+- 送っていないものの行は出さない(2026-12-24、本人が決めた)。noraneko-runtime は利用データを送る部分を組み立てで
+  切ってあるのに、「技術データと対話データを NyanRus に送信する」と「毎日の使用頻度を NyanRus に送信する」が
+  入った形で出ていた。`AppConstants.MOZILLA_OFFICIAL` でないときだけ外す(`groups.ts` の UNSENT_ROWS)。
+  その中にあった、拡張機能のおすすめと調査の行は、いまも働くので残す。
 - 作り直し中(`inProgress`)の group は、Firefox と同じく `browser.settings-redesign.enabled` が切れているあいだ出さない。
 
 ## 追従のしかた

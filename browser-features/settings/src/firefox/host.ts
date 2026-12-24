@@ -17,7 +17,7 @@
 // system principal の親 process で開く頁なので(NoranekoStartup の CustomAboutPage)、
 // ChromeUtils / Services / topChromeWindow に触れる。無い環境(vite で単体表示)では何もしない。
 
-import { DRAWN, HIDDEN, HIDDEN_ROWS, SKIP_MODULES } from "./groups.ts";
+import { DRAWN, HIDDEN, HIDDEN_ROWS, SKIP_MODULES, UNSENT_ROWS } from "./groups.ts";
 import { type FirefoxPart, PLACED, TAKEN } from "../chapters.ts";
 
 declare const ChromeUtils: any;
@@ -137,12 +137,17 @@ export function rowsOf(config: any, visible: (id: string) => boolean): { rows: a
   return { rows, options };
 }
 
-/** group の config から、その一枚に載せる行だけを残す。rows が無ければ、よその一枚が取った行(taken)を除いた残り */
-export function pickRows(config: any, rows: string[] | undefined, taken: string[], hidden: string[] = HIDDEN_ROWS): any {
+/**
+ * group の config から、その一枚に載せる行だけを残す。rows が無ければ、よその一枚が取った行(taken)を除いた残り。
+ * hidden は中の行ごと、unwrapped はその行だけを外す(中の行は、一段上に出す)
+ */
+export function pickRows(config: any, rows: string[] | undefined, taken: string[], hidden: string[] = HIDDEN_ROWS, unwrapped: string[] = []): any {
   const drawn = (o: any) => (DRAWN[o.id] ? { ...o, controlAttrs: { ...o.controlAttrs, imagesrc: DRAWN[o.id] } } : o);
+  const shown = (items: any[]): any[] =>
+    items.flatMap((i) => (hidden.includes(i.id) ? [] : unwrapped.includes(i.id) ? shown(i.items ?? []) : [i]));
   const prune = (c: any): any => ({
     ...c,
-    ...(c.items && { items: c.items.filter((i: any) => !hidden.includes(i.id)).map(prune) }),
+    ...(c.items && { items: shown(c.items).map(prune) }),
     ...(c.options && { options: c.options.map(drawn) }),
   });
   const items = (config.items ?? []).filter((i: any) => (rows ? rows.includes(i.id) : !taken.includes(i.id)));
@@ -430,7 +435,10 @@ async function load(): Promise<FirefoxHost | null> {
       return false; // 見えるかどうかを決められないものは、連れていけない
     }
   };
-  const rowsIn = ({ group, rows }: FirefoxPart): any => pickRows(SettingGroupManager.get(group), rows, TAKEN[group] ?? []);
+  // Mozilla 自身が建てたものだけが、利用データを送る(TelemetrySend.sys.mjs と、Glean の disable_upload)
+  const { AppConstants } = ChromeUtils.importESModule("resource://gre/modules/AppConstants.sys.mjs" as any) as any;
+  const unsent = AppConstants.MOZILLA_OFFICIAL ? [] : UNSENT_ROWS;
+  const rowsIn = ({ group, rows }: FirefoxPart): any => pickRows(SettingGroupManager.get(group), rows, TAKEN[group] ?? [], HIDDEN_ROWS, unsent);
 
   // 見出しの訳は、先にまとめて引いておく
   const named = PLACED.filter(can).map((id) => [id, headIn(SettingGroupManager.get(id))?.l10nId]).filter(([, l10n]) => l10n);
