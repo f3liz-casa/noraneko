@@ -7,8 +7,8 @@
 [runtime]
 # noraneko-runtime の browser/config/version.txt と、それを読んだ commit
 repo = "f3liz-casa/noraneko-runtime"
-gecko = "160.0"
-commit = "0647363276c2630770910828b304353c85a8cf3b"
+gecko = "157.0.1"
+commit = "e81f504560b2c7009a7df98076a6c8cd4f6967dd"
 
 [stock]
 # NORANEKO_STOCK_FIREFOX=1 で取る素の Firefox(NORANEKO_STOCK_FIREFOX_VERSION で上書きできる)
