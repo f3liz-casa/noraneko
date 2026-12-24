@@ -31,7 +31,7 @@ include FelesBuild
 HEADLESS = Defines.in_root("browser-features/chrome/features/tabbrowser/tests/headless")
 EXPECT = File.join(HEADLESS, "expect")
 # HANDOFF.md の表の順(上ほど土台)
-TESTS = %w[listener.js marionette-select.py lazy-remoteness.js insert-move-pin-hide.js groups-multiselect.js mirror.js restore-and-first-tab.js move-to-window.js].freeze
+TESTS = %w[listener.js marionette-select.py lazy-remoteness.js insert-move-pin-hide.js groups-multiselect.js mirror.js restore-and-first-tab.js move-to-window.js sharing-indicator.js].freeze
 
 # tabbrowser の上に乗る機能の試験。自分の中で値を確かめて、合わなければ投げる
 FEATURES = Defines.in_root("browser-features/chrome/features")

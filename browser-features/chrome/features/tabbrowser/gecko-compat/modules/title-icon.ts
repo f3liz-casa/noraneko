@@ -4,7 +4,7 @@
 
 import type { TabbrowserCompat } from "../TabbrowserCompat.ts";
 import { FAVICON_DEFAULTS } from "../tabbrowser-scope.ts";
-import { dispatch } from "../compat-helpers.ts";
+import { dispatch, setSharingState } from "../compat-helpers.ts";
 
 /** @augments TabbrowserCompat */
 declare module "../TabbrowserCompat.ts" {
@@ -198,7 +198,7 @@ export const methods = {
     const tab = this.getTabForBrowser(browser);
     if (!tab) return;
     // If WebRTC was used, leave object to enable tracking of grace periods
-    tab._sharingState = tab._sharingState?.webRTC ? { webRTC: {} } : {};
+    setSharingState(tab, browser, tab._sharingState?.webRTC ? { webRTC: {} } : {});
     tab.removeAttribute("sharing");
     this._tabAttrModified(tab, ["sharing"]);
     if (browser === this.selectedBrowser) {
@@ -215,16 +215,16 @@ export const methods = {
   updateBrowserSharing(browser: XULBrowserElement, state: any) {
     const tab = this.getTabForBrowser(browser);
     if (!tab) return;
-    if (tab._sharingState == null) tab._sharingState = {};
-    tab._sharingState = Object.assign(tab._sharingState, state);
+    setSharingState(tab, browser, Object.assign(tab._sharingState ?? {}, state));
 
-    if ("webRTC" in state) {
-      if (tab._sharingState!.webRTC?.sharing) {
-        if (tab._sharingState!.webRTC.paused) {
-          tab.removeAttribute("sharing");
-        } else {
-          tab.setAttribute("sharing", state.webRTC.sharing);
-        }
+    if ("webRTC" in state || "serial" in state) {
+      const { webRTC, serial } = tab._sharingState as any;
+      // If both are being shared, prefer showing the webRTC sharing icon since
+      // microphone/camera/screen are more sensitive than a serial device.
+      if (webRTC?.sharing && !webRTC.paused) {
+        tab.setAttribute("sharing", webRTC.sharing);
+      } else if (serial) {
+        tab.setAttribute("sharing", "serial");
       } else {
         tab.removeAttribute("sharing");
       }
