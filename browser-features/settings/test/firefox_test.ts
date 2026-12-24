@@ -10,6 +10,7 @@ import { configModulesFrom, headed, pickRows, readHead, untitled } from "../src/
 import { DRAWN, HIDDEN } from "../src/firefox/groups.ts";
 import { type Card, chapterOf, CHAPTERS, DOORS, doorsOf, MOVED, ownOf, partsOf, PLACED, TAKEN, TOPICS } from "../src/chapters.ts";
 import { OWN_PREFS } from "../src/lib/prefs.ts";
+import { withoutRows } from "../../webext-actors/about-preferences/unsent.ts";
 
 const XHTML = `
   <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
@@ -117,6 +118,8 @@ test("送らない行は外し、中の行は一段上に残す", () => {
     items: [{ id: "box", items: [{ id: "tips" }, { id: "study", items: [{ id: "link" }] }, { id: "rollout" }] }],
   });
   assert.equal(box.items.length, 3, "Firefox の定義には触らない");
+  // Firefox の側の設定画面でも、同じ形になる
+  assert.deepEqual(withoutRows({ items: [box] }, ["send", "ping"]), pickRows({ items: [box] }, undefined, [], [], ["send", "ping"]));
 });
 
 test("描き直した絵は、絵だけが替わる。file も本当にある", () => {

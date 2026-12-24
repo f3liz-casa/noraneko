@@ -59,6 +59,7 @@ FEATURE_TESTS = {
   "settings-chapters.js" => Defines.in_root("browser-features/settings/test/headless/chapters.js"),
   "settings-rail.js" => Defines.in_root("browser-features/settings/test/headless/rail.js"),
   "settings-find.js" => Defines.in_root("browser-features/settings/test/headless/find.js"),
+  "about-preferences.js" => Defines.in_root("browser-features/settings/test/headless/about-preferences.js"),
   "newtab.js" => Defines.in_root("browser-features/pages-newtab/test/headless/newtab.js")
 }.freeze
 # 写し(gecko-compat)の中身を見る試験。--port のときだけ回す
