@@ -10,3 +10,18 @@ menuitem[badge]::after {
     display: none;
   }
 }
+
+/* 三本線のメニューの、いちばん上のログインの行。一度も入ったことの無い人には出さない(アカウントの印と同じ)。
+   入っている人、入り直しが要る人、出た人には、そのまま。はじめて入る口は、設定の「ほかの端末とそろえる」 */
+:root[fxastatus="not_configured"]:not([fxasignedout]) #appMenu-mainView {
+  #appMenu-fxa-status2,
+  &:not(:has(#appMenu-profiles-button:not([hidden]), #appMenu-create-profile-button:not([hidden]))) #appMenu-fxa-separator {
+    display: none;
+  }
+}
+
+/* 「ヘルプと報告」の中の、新しい端末にも Firefox を、という札 */
+#appMenu-nova-switch-device-promo,
+#appMenu_helpSwitchDevice {
+  display: none;
+}

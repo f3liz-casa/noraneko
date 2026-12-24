@@ -86,7 +86,8 @@
         "passwordSafety": "primary password, lock, leaked",
         "requests": "extensions, install, open in app",
         "here": "settings page entrance",
-        "ai": "artificial intelligence chatbot summarize generate ChatGPT Claude Gemini turn off disable"
+        "ai": "artificial intelligence chatbot summarize generate ChatGPT Claude Gemini turn off disable",
+        "sync": "phone, mobile, tablet, account, sign in, log in, new computer, move, share bookmarks"
       }
     },
     "chapter": {
@@ -110,6 +111,7 @@
     "card": {
       "links": "How links open",
       "passwords": "Remembering passwords",
+      "devices": "Same on your other devices",
       "translations": "Translation",
       "savedPasswords": "Remembered passwords",
       "containers": "Keep accounts apart",
@@ -251,7 +253,7 @@
       },
       "menu": {
         "label": "Open this page from “Settings” in the menu",
-        "desc": "When off, the menu opens Firefox’s own settings as always."
+        "desc": "When off, the menu opens Firefox’s own settings."
       }
     },
     "same": {
@@ -338,9 +340,13 @@
         "label": "AI features",
         "desc": "Off from the start; only translation works. If you come to want another, turn it on in Firefox’s settings, one by one."
       },
+      "sync": {
+        "label": "Keep your phone and other computers the same (sync)",
+        "desc": "Bookmarks, history, passwords and more. Sign in to an account in Firefox’s settings to use it."
+      },
       "firefox": {
         "label": "Everything not here is in Firefox's own settings",
-        "desc": "Passwords, sync, updates and more. Opens in a new tab."
+        "desc": "Passwords, updates and more. Opens in a new tab."
       }
     }
   },
