@@ -6,6 +6,7 @@
 //   Row         一行: 名前・説明・(裏で)pref の名前、右に操作
 //   Switch      on/off(role=switch)
 //   Mark        ✓ と !。色だけに頼らない
+//   Icon        話題の絵。Firefox の絵を、字の色で
 //   Tile        絵の無いものの頭文字(六色から名前で決める)
 
 import type { ComponentChildren } from "preact";
@@ -42,6 +43,10 @@ export function Page({ title, sub, end, rail, children }: {
     </main>
   );
 }
+
+/** 字に添える絵。意味は隣の字が言うので、読み上げない。src が空なら、同じ幅の空き */
+export const Icon = ({ src }: { src: string }) =>
+  src ? <img class="nu-icon" src={src} alt="" /> : <span class="nu-icon" />;
 
 export function UraToggle() {
   const [on, set] = useUra();

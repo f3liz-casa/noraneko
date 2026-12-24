@@ -9,6 +9,9 @@
     "title": "設定",
     "question": "ねこにどう振る舞ってほしい?",
     "readOnly": "特権が無いので、見るだけ(変えられない)",
+    "lobby": {
+      "drops": "猫に何かを足す(Drops)"
+    },
     "find": {
       "label": "機能をさがす",
       "title": "「{q}」に合うもの",
@@ -81,7 +84,9 @@
         "links": "新しいタブで開く 新しいウィンドウ すぐ切り替える 裏で開く",
         "savedPasswords": "ログイン 保存したパスワード 見る 忘れた",
         "passwordSafety": "マスターパスワード 鍵をかける 漏れた",
-        "requests": "拡張機能 インストール アプリで開く 勝手に開く"
+        "requests": "拡張機能 インストール アプリで開く 勝手に開く",
+        "here": "設定画面 入口",
+        "ai": "人工知能 チャット 要約 生成 ChatGPT Claude Gemini 使わない 切る"
       }
     },
     "chapter": {
@@ -107,15 +112,97 @@
       "passwords": "パスワードを覚えるか",
       "translations": "翻訳",
       "savedPasswords": "覚えたパスワード",
-      "containers": "コンテナー",
-      "cat": "ねこの手つだい",
+      "containers": "アカウントを使い分ける",
       "newtab": "新しいタブの景色",
       "tabs": "タブの動き",
       "passwordSafety": "パスワードの守り",
-      "requests": "サイトからのお願い"
+      "requests": "サイトからのお願い",
+      "downloads": "保存する場所",
+      "here": "この頁のこと",
+      "more": "ほかの Firefox の設定"
     },
-    "newtab": {
-      "hint": "見せるまとまりと壁紙は、新しいタブの歯車から変える。"
+    "plain": {
+      "appearance": {
+        "label": "明るい色か、暗い色か"
+      },
+      "windowDensity": {
+        "label": "ツールバーの詰めかた"
+      },
+      "browserLayout": {
+        "label": "タブを並べる場所"
+      },
+      "homepage": {
+        "label": "最初に出るページ"
+      },
+      "defaultEngine": {
+        "label": "いつもの検索エンジン"
+      },
+      "etpStatus": {
+        "label": "追いかけてくる広告を止める",
+        "desc": "見たものをサイトをまたいで記録する仕掛けを、止める。Firefox では「{name}」。"
+      },
+      "zoom": {
+        "label": "ページの大きさ"
+      },
+      "searchSuggestions": {
+        "label": "打っている途中の、検索の候補"
+      },
+      "firefoxSuggest": {
+        "label": "アドレスバーに出すもの"
+      },
+      "permissions": {
+        "label": "サイトに許すこと"
+      },
+      "cookiesAndSiteData": {
+        "label": "サイトが残していったもの",
+        "desc": "ログインの印(Cookie)や、早く開くための写し(キャッシュ)。消すと、ログインし直しになる所がある。"
+      },
+      "siteContainers": {
+        "label": "いつも決まったコンテナーで開くサイト"
+      },
+      "motionAndLink": {
+        "label": "動きと下線"
+      },
+      "contrast": {
+        "label": "文字と背景の色"
+      },
+      "media": {
+        "label": "動画を見ながら、ほかのことをする"
+      },
+      "pageNavigation": {
+        "label": "キーでページの中を動く"
+      },
+      "searchShortcuts": {
+        "label": "検索のしかたを足す"
+      },
+      "addressBarNavigation": {
+        "label": "アドレスバーでの Tab キー"
+      },
+      "applications": {
+        "label": "ファイルを開くアプリ"
+      },
+      "httpsOnly": {
+        "label": "暗号化していないサイトの前で止まる",
+        "desc": "途中で読まれるかもしれないサイトを開く前に、聞く。Firefox では「{name}」。"
+      },
+      "browsingProtection": {
+        "label": "あぶないサイトとファイルを止める"
+      },
+      "dataCollection": {
+        "label": "データの収集"
+      },
+      "dnsOverHttps": {
+        "label": "どのサイトへ行くかを、回線の会社に見せない",
+        "desc": "サイトの場所を調べるやりとりを、暗号化する。Firefox では「{name}」。"
+      },
+      "networkProxy": {
+        "label": "会社や学校の回線を通る",
+        "desc": "そう言われたときだけ。Firefox では「{name}」。"
+      }
+    },
+    "hint": {
+      "newtab": "見せるまとまりと壁紙は、新しいタブの歯車から変える。",
+      "containers": "同じサイトに、仕事用と自分用のように、二つで入っていられる。「コンテナー」ごとに分かれる。"
     },
     "pref": {
       "desk": {
@@ -148,7 +235,7 @@
       },
       "same": {
         "label": "同じ答えが三つそろったら、ほかのサイトもそうするか聞く",
-        "desc": "三つのサイトで同じ大きさにしたり、同じお願いを断ったりしたとき、小さな吹き出しで一度だけ。切っても、設定の頭には出る。"
+        "desc": "三つのサイトで同じ大きさにしたり、同じお願いを断ったりしたとき、小さな吹き出しで一度だけ。切っても、設定を開いたところには出る。"
       },
       "light": {
         "label": "縁側の光",
@@ -161,6 +248,10 @@
       "offerTranslation": {
         "label": "外国語のページを開いたら、訳すか聞く",
         "desc": "切ってあっても、アドレスバーの印から、いつでも訳せる。"
+      },
+      "menu": {
+        "label": "メニューの「設定」で、この頁を開く",
+        "desc": "切ってあれば、いままでどおり Firefox の設定画面が開く。"
       }
     },
     "same": {
@@ -216,17 +307,8 @@
         "done": "パスワードを保存するか、もう聞きません。"
       }
     },
-    "more": {
-      "title": "ほかの Firefox の設定",
-      "label": "ここに無い設定は、Firefox の設定画面に全部ある",
-      "desc": "パスワード、同期、更新など。新しいタブで開く。",
-      "open": "Firefox の設定を開く"
-    },
     "ff": {
       "loading": "Firefox の設定を読んでいる…"
-    },
-    "group": {
-      "dataCollection": "データの収集"
     },
     "check": {
       "title": "特権の確認",
@@ -249,6 +331,17 @@
       "missingDesc": "group か行の名前が変わったか、消えた。chapters.ts を直す。",
       "inProgress": "作り直し中で出していない group: {n} 個",
       "inProgressDesc": "Firefox 側で作り直し中(inProgress)。出来たら自動で出る。"
+    },
+    "door": {
+      "open": "Firefox で開く",
+      "ai": {
+        "label": "AI の機能",
+        "desc": "はじめから切ってある。使えるのは、翻訳だけ。ほかを使いたくなったら、Firefox の設定画面で、一つずつ入れられる。"
+      },
+      "firefox": {
+        "label": "ここに無い設定は、Firefox の設定画面に全部ある",
+        "desc": "パスワード、同期、更新など。新しいタブで開く。"
+      }
     }
   },
   "drops": {

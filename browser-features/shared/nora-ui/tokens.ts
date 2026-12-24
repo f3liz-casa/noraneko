@@ -121,7 +121,8 @@ code, kbd, pre, .nu-latin { font-family: var(--mono); letter-spacing: 0; }
 .nu-rail-d2 .nu-rail-item[data-seen] { background: var(--page); color: var(--page-ink); font-weight: inherit; }
 .nu-rail-d2 .nu-rail-item[data-seen] + [data-seen] { border-start-start-radius: 0; border-start-end-radius: 0; }
 .nu-rail-d2 .nu-rail-item[data-seen]:has(+ [data-seen]) { border-end-start-radius: 0; border-end-end-radius: 0; }
-.nu-rail-item > span:first-child { flex: 1; word-break: keep-all; overflow-wrap: anywhere; }
+.nu-icon { width: 1em; height: 1em; flex: none; -moz-context-properties: fill, fill-opacity, stroke; fill: currentColor; stroke: currentColor; }
+.nu-rail-label { flex: 1; word-break: keep-all; overflow-wrap: anywhere; }
 .nu-rail-item .nu-n { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 46rem) {
   .nu-frame { grid-template-columns: minmax(0, 1fr); gap: 1rem; }

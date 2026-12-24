@@ -73,12 +73,12 @@ return (async () => {
   gBrowser.removeTab(tab);
   check("押さなければ、何も変わらない", Services.prefs.getIntPref("permissions.default.desktop-notification") === 0, null);
 
-  // 4. 見のがしても、設定の頭にある。戻した拡大は、もう出ない
-  const settings = gBrowser.addTab("about:nora:settings#often", { triggeringPrincipal: system });
+  // 4. 見のがしても、設定のロビーにある。戻した拡大は、もう出ない
+  const settings = gBrowser.addTab("about:nora:settings", { triggeringPrincipal: system });
   gBrowser.selectedTab = settings;
   const doc = () => settings.linkedBrowser.contentDocument;
   const rows = () => [...(doc()?.querySelectorAll("[data-same] .nu-row") ?? [])];
-  await until("設定の頭に出る", () => rows().length);
+  await until("設定のロビーに出る", () => rows().length);
   check("通知の一つだけ", rows().length === 1 && rows()[0].textContent.includes("a.example"), rows().map((r) => r.textContent));
   rows()[0].querySelector("button").click();
   await until("はじめから断る", () => Services.prefs.getIntPref("permissions.default.desktop-notification") === 2);
@@ -89,11 +89,16 @@ return (async () => {
   // 5. 設定で決めたら、下の Firefox の部品も変わる
   Services.prefs.clearUserPref("noraneko.same.left");
   settings.linkedBrowser.reload();
-  const row = await until("大きさの行", () => rows().find((r) => r.textContent.includes("120%")));
+  await until("大きさの行", () => rows().find((r) => r.textContent.includes("120%")));
+  const go = (hash) => (settings.linkedBrowser.contentWindow.location.hash = hash);
+  go("often");
   const select = () => doc().getElementById("setting-control-defaultZoom")?.querySelector("moz-select");
   await until("既定のズーム", () => select()?.value);
   check("初めは 100%", Number(select().value) === 100, select().value);
-  row.querySelector("button.primary").click();
+  go("");
+  (await until("ロビーの行", () => rows().find((r) => r.textContent.includes("120%")))).querySelector("button.primary").click();
+  await until("決まる", async () => (await ZoomUI.getGlobalValue()) === 1.2);
+  go("often");
   await until("既定のズームが 120% に", () => Number(select()?.value) === 120);
   steps.push("下の行も、そろって変わる");
   gBrowser.removeTab(settings);

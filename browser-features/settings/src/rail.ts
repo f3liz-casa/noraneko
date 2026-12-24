@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: MPL-2.0
 // 設定と Drops は同じ束から出る二つの頁。レールも一つにして、どちらからでも行き来できる。
 //
-//   一段目  設定 / Drops(頁)
+//   一段目  設定(ロビー) / Drops(頁)
 //   二段目  設定の章(いまの章を塗る)。押すと URL の # が変わり、その章だけが出る
-//   三段目  いまの章の中の一枚ずつ。画面に見えているものを、全部塗る。押すとそこへ巻く
+//   三段目  いまの章の中の一枚ずつ。話題の絵は、その話題の一枚めにだけ。画面に見えているものを、全部塗る。押すとそこへ巻く
 
 import type { RailItem } from "@nora/shared/nora-ui/Rail.tsx";
 import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
-import { CHAPTERS } from "./chapters.ts";
+import { CHAPTERS, type TopicId, TOPICS } from "./chapters.ts";
 
 export interface Spot {
   id: string;
   label: string;
+  topic: TopicId;
 }
 
 const go = (id: string, then?: () => void) => () => {
@@ -34,7 +35,7 @@ export function railFor(
     {
       id: "settings",
       label: t("settings.title"),
-      href: "about:nora:settings",
+      ...(page === "settings" ? { onClick: go("", at?.onGo) } : { href: "about:nora:settings" }),
       current: page === "settings",
       sub: page === "settings" && at
         ? ids.map((id) => ({
@@ -43,7 +44,9 @@ export function railFor(
           current: at.page === id,
           onClick: go(id, at.onGo),
           sub: at.page === id
-            ? at.spots.map((s) => ({ id: s.id, label: s.label, current: at.seen[0] === s.id, seen: at.seen.includes(s.id), onClick: jump(s.id) }))
+            ? at.spots.map((s, i, all) => ({
+              id: s.id, label: s.label, icon: s.topic === all[i - 1]?.topic ? "" : TOPICS[s.topic], current: at.seen[0] === s.id, seen: at.seen.includes(s.id), onClick: jump(s.id),
+            }))
             : [],
         }))
         : [],

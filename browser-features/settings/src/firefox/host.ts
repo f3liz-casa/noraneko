@@ -96,19 +96,21 @@ export interface FirefoxItem {
 export interface FirefoxHost {
   /** その group を描けるか(登録されていて、作り直し中でない) */
   has(id: string): boolean;
-  /** <setting-group> に渡すもの。bare なら Firefox の見出しを外す(題はこちらで付ける) */
-  configOf(part: FirefoxPart, bare?: boolean): unknown;
+  /** <setting-group> に渡すもの。head が null なら Firefox の見出しを外す(題はこちらで付ける) */
+  configOf(part: FirefoxPart, head: Head | null): unknown;
   getSetting(id: string): unknown;
   /** pref でない所から値を読む行(既定のズームなど)は、よそで変わっても気づかない。読み直させる */
   refresh(id: string): void;
-  /** group の見出し(Firefox の訳)。見出しの無い group は null。レールの「いまどこ」に使う */
-  labelOf(id: string): Promise<string | null>;
+  /** group の見出しと説明(Firefox の訳)。見出しの無い group は null */
+  headOf(id: string): Text | null;
   /** その分の説明と選べるもの、中の行。いま隠れている行は出さず、一つも見えなければ null。さがすときに使う(find/features.ts) */
   itemsOf(part: FirefoxPart): Promise<{ desc: string; options: string[]; items: FirefoxItem[] } | null>;
   report: FirefoxReport;
 }
 
-type Text = { label: string; desc: string };
+export type Text = { label: string; desc: string };
+/** 一枚の頭。text があれば、Firefox の見出しと説明の代わりに */
+export type Head = { icon: string; text?: Text };
 
 /** Fluent の一つを、見出しと説明に。<a> などの印と、埋められなかった {$名前} は除く */
 export function textOf(m: { value?: string | null; attributes?: { name: string; value: string }[] | null } | null): Text {
@@ -152,6 +154,21 @@ export function untitled(config: any): any {
   const { l10nId: _name, headingLevel: _level, iconSrc: _icon, supportPage: _help, ...body } = config;
   const [only, ...others] = body.items;
   return only?.control === "moz-fieldset" && !others.length ? { ...body, items: only.items } : body;
+}
+
+/** 見出しを持っているのは、group か、その一行目(アドレスバーなど) */
+const headIn = (config: any): any => (config?.l10nId ? config : config?.items?.[0]?.headingLevel ? config.items[0] : null);
+
+/** 見出しの絵と、あれば題と説明を替える。「詳細情報」の行き先や、中の行は Firefox のまま */
+export function headed(config: any, { icon, text }: Head): any {
+  const head = headIn(config);
+  if (!head) return config;
+  const next = { ...head, iconSrc: icon };
+  if (text) {
+    delete next.l10nId;
+    next.controlAttrs = { ...head.controlAttrs, ".label": text.label, ".description": text.desc };
+  }
+  return head === config ? next : { ...config, items: [next, ...config.items.slice(1)] };
 }
 
 const short = (uri: string) => uri.slice(uri.lastIndexOf("/") + 1);
@@ -413,32 +430,21 @@ async function load(): Promise<FirefoxHost | null> {
       return false; // 見えるかどうかを決められないものは、連れていけない
     }
   };
-  const configOf = ({ group, rows }: FirefoxPart, bare = false): any => {
-    const config = pickRows(SettingGroupManager.get(group), rows, TAKEN[group] ?? []);
-    if (!bare) return config;
-    return untitled(config);
-  };
+  const rowsIn = ({ group, rows }: FirefoxPart): any => pickRows(SettingGroupManager.get(group), rows, TAKEN[group] ?? []);
+
+  // 見出しの訳は、先にまとめて引いておく
+  const named = PLACED.filter(can).map((id) => [id, headIn(SettingGroupManager.get(id))?.l10nId]).filter(([, l10n]) => l10n);
+  const texts = await (document as any).l10n.formatMessages(named.map(([, id]) => ({ id })));
+  const heads = new Map<string, Text>(named.map(([id], i) => [id, textOf(texts[i])]));
 
   return {
     has: can,
-    configOf,
+    configOf: (part, head) => (head ? headed(rowsIn(part), head) : untitled(rowsIn(part))),
     getSetting: (id) => Preferences.getSetting(id),
     refresh: (id) => Preferences.getSetting(id)?.config?.refresh?.(),
-    labelOf: async (id) => {
-      const config = SettingGroupManager.get(id) as any;
-      const first = config?.items?.[0];
-      // 見出しを自分では持たずに、中の一行目に置いている group がある(アドレスバーなど)
-      const l10nId = config?.l10nId ?? (first?.headingLevel ? first.l10nId : null);
-      if (!l10nId) return null;
-      try {
-        const [m] = await (document as any).l10n.formatMessages([{ id: l10nId }]);
-        return textOf(m).label || null;
-      } catch {
-        return null;
-      }
-    },
+    headOf: (id) => (heads.get(id)?.label ? heads.get(id)! : null),
     itemsOf: async (part) => {
-      const config = configOf(part);
+      const config = rowsIn(part);
       const all = rowsOf(config, () => true);
       const ids = [...all.rows.map((r) => r.config), ...all.rows.flatMap((r) => r.options), ...all.options].map((c) => c.id).filter(Boolean);
       const seen = new Set((await Promise.all(ids.map(async (id) => ((await visible(id)) ? id : null)))).filter(Boolean));

@@ -146,7 +146,7 @@ Holds the Drops host described above.
 ### browser-features/settings
 The settings page, `chrome://noraneko-settings/`, shown as about:nora:settings.
 Settings are placed by when a person touches them, in one table: `src/chapters.ts`
-(docs/decisions/0022). It keeps a copy of the Drops types in `src/lib/privileged.ts`.
+(docs/decisions/0022), behind a lobby with four doors (0023). It keeps a copy of the Drops types in `src/lib/privileged.ts`.
 
 ### browser-features/webext-actors
 Built-in features in the same xpi + JSWindowActor shape as drops. One file per

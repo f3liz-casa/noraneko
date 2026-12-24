@@ -3,7 +3,7 @@
 // どれも、この profile だけに効く。
 
 import { useState } from "preact/hooks";
-import { prefsApi, readBool, readString } from "./privileged.ts";
+import { prefsApi, readBool } from "./privileged.ts";
 
 export type BoolPref = {
   key: string;
@@ -18,6 +18,8 @@ export const OWN_PREFS: BoolPref[] = [
   { key: "noraneko.trackpad.swipe-to-opener", fallback: true, text: "settings.pref.swipe" },
   { key: "noraneko.downloadbar.enable", fallback: false, text: "settings.pref.bar" },
   { key: "noraneko.same.ask", fallback: true, text: "settings.pref.same" },
+  // メニューの「設定」の行き先(chrome/features/settings-door)
+  { key: "noraneko.settings.menu", fallback: false, text: "settings.pref.menu" },
   // 新しいタブの縁側。new tab の actor が読んで、ページに渡す
   { key: "noraneko.newtab.light", fallback: true, text: "settings.pref.light" },
   { key: "noraneko.newtab.cat", fallback: true, text: "settings.pref.cat" },
@@ -29,11 +31,6 @@ export const OWN_PREFS: BoolPref[] = [
 ];
 
 export const ownPref = (key: string): BoolPref => OWN_PREFS.find((p) => p.key === key)!;
-
-/** 前に見ていた章。次に開いたとき、そこから */
-const LAST = "noraneko.settings.chapter";
-export const lastChapter = (): string => readString(LAST);
-export const rememberChapter = (id: string): void => prefsApi?.setStringPref(LAST, id);
 
 /** 一つの bool pref を読んで書く。書いたあとは pref から読み直す(本当に入った値を見せる) */
 export function useBoolPref(p: BoolPref): [boolean, (v: boolean) => void] {

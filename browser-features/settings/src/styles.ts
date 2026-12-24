@@ -170,8 +170,28 @@ details.fold { margin-bottom: 0.8rem; }
 .nf-hint { margin: -0.5rem 0 1rem; color: var(--muted); font-size: 0.9rem; }
 /* Firefox のまとまりは一つずつ一枚に。見出しは Firefox の部品が持つ */
 .nf-card { padding-top: 1.1rem; scroll-margin-top: 1.2rem; }
+/* Firefox の部品の css は、頁の section 全部に広い間を入れる。こちらの一枚は、こちらの間で */
+.nu-group { display: block; }
+.nf-card { display: flex; flex-direction: column; gap: 0.4rem; }
 .nf-card > .nf { margin: 0; }
-.nf-card > .nf-cardtitle { font-size: 1.1rem; margin: 0 0 0.4rem; }
+.nf-card > .nf-cardtitle { display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; margin: 0 0 0.4rem; }
+/* ロビー: 扉が四つ。扉はどこを押しても章へ、名前はその一枚へ */
+.nf-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin-bottom: 1.4rem; }
+.nf-door { position: relative; margin: 0; padding: 1.4rem 1.6rem 1.2rem; }
+.nf-door:hover { background: color-mix(in srgb, var(--page) 45%, var(--card)); }
+.nf-door > h2 { font-size: 1.25rem; }
+.nf-door > .nu-hint { margin: 0; }
+.nf-door > h2 a { color: inherit; text-decoration: none; }
+.nf-door > h2 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-out); }
+.nf-door > h2 a:focus-visible { outline: none; }
+.nf-door > h2 a:focus-visible::after { outline: 2px solid var(--page-ink); }
+.nf-door > ul { list-style: none; margin: 0.9rem 0 0 -0.6rem; padding: 0; }
+.nf-door li { display: flex; }
+.nf-door li a { position: relative; display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.6rem; border-radius: var(--r-in);
+  color: var(--muted); font-size: 0.86rem; text-decoration: none; }
+.nf-door li a:hover { background: var(--page); color: var(--page-ink); }
+.nf-foot { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; font-size: 0.88rem; }
+.nf-foot a { color: var(--muted); }
 .nu-group[id] { scroll-margin-top: 1.2rem; }
 /* 中身が全部隠れたまとまりは、一枚ごと隠す(Firefox が見せない条件のとき) */
 .nf-card:not(:has(> .nu-row, > setting-group:not([data-hidden-by-setting-group]))) { display: none; }
@@ -186,6 +206,8 @@ details.fold { margin-bottom: 0.8rem; }
 .nf-find { position: sticky; top: 0; z-index: 1; background: var(--paper); padding-bottom: 0.6rem; flex: none; }
 .nf-find input { box-sizing: border-box; width: 100%; font-size: 0.93rem; padding: 0.5rem 0.7rem; letter-spacing: inherit; }
 .nf-find input:focus-visible { outline-offset: -2px; }
+/* ロビーでは、扉の上に短く */
+.nu-page > .nf-find { position: static; max-width: 22rem; margin-bottom: 1.2rem; padding: 0; }
 @media (max-width: 46rem) { .nf-find { position: static; width: 100%; } }
 /* 合うもの: 一枚の紙に行が並ぶ。上の段に名前とキー、下の段に置いてある場所 */
 .nf-hits { list-style: none; margin: 0 0 1.6rem; padding: 0.5rem; }

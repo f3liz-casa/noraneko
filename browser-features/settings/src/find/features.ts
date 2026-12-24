@@ -11,7 +11,8 @@ import { t } from "@nora/shared/nora-ui/i18n/mod.ts";
 import { type Card, cardId, type ChapterId, CHAPTERS, partsOf } from "../chapters.ts";
 import type { FirefoxHost } from "../firefox/host.ts";
 import { ownPref } from "../lib/prefs.ts";
-import type { Doc } from "./match.ts";
+import { said } from "../lib/said.ts";
+import { type Doc, TITLE } from "./match.ts";
 
 declare const ChromeUtils: any;
 
@@ -39,11 +40,7 @@ const DESC = 3;
 const JOIN = " › ";
 
 /** 言いかえ。無ければ空 */
-function wordsFor(id: string): string {
-  const key = `settings.find.words.${id}`;
-  const found = t(key);
-  return found === key ? "" : found;
-}
+const wordsFor = (id: string): string => said(`settings.find.words.${id}`) ?? "";
 
 /** メニューにあっても出さないもの。お願いごと(ログイン、宣伝、他の端末へ)と、いま居る頁 */
 const NOT_FROM_MENU = new Set([
@@ -92,18 +89,20 @@ export function menuFeatures(win: any): Feature[] {
 }
 
 /** 一枚と、その中の行。Firefox の行も noraneko の行も、置いた順に */
-async function cardFeatures(chapter: ChapterId, c: Card, ff: FirefoxHost | null, nameOf: (c: Card) => Promise<string>): Promise<Feature[]> {
+async function cardFeatures(chapter: ChapterId, c: Card, ff: FirefoxHost | null, nameOf: (c: Card) => string): Promise<Feature[]> {
   const parts = ff ? partsOf(c).filter((p) => ff.has(p.group)) : [];
-  const [title, found] = await Promise.all([nameOf(c), Promise.all(parts.map((p) => ff!.itemsOf(p)))]);
+  const title = nameOf(c);
+  const found = await Promise.all(parts.map((p) => ff!.itemsOf(p)));
   const inside = found.filter((i) => i !== null);
-  if (!inside.length && !c.parts.some((p) => "own" in p)) return [];
+  if (!inside.length && c.parts.every((p) => "group" in p)) return [];
   const where = t(`settings.chapter.${chapter}.title`);
   const here = (id: string) => ({ chapter, ids: [id, cardId(c.id)] });
   const out: Feature[] = [{
     id: c.id,
     title,
     where,
-    more: [[WORDS, wordsFor(c.id)], [OPTIONS, inside.flatMap((i) => i.options).join(" / ")], [DESC, inside.map((i) => i.desc).join(" ")]],
+    // 題を替えていても、もとの名前で同じように着けるように(人に「DNS over HTTPS を」と言われて来る)
+    more: [[WORDS, wordsFor(c.id)], [TITLE, c.titled ? "" : ff?.headOf(c.id)?.label ?? ""], [OPTIONS, inside.flatMap((i) => i.options).join(" / ")], [DESC, inside.map((i) => i.desc).join(" ")]],
     place: { chapter, ids: [cardId(c.id)] },
   }];
   for (const p of c.parts) {
@@ -115,6 +114,17 @@ async function cardFeatures(chapter: ChapterId, c: Card, ff: FirefoxHost | null,
         where: [where, title].join(JOIN),
         more: [[WORDS, wordsFor(text.split(".").at(-1)!)], [DESC, t(`${text}.desc`)]],
         place: here(key),
+      });
+      continue;
+    }
+    if ("door" in p) {
+      const said = `settings.door.${p.door}`;
+      out.push({
+        id: `door-${p.door}`,
+        title: t(`${said}.label`),
+        where: [where, title].join(JOIN),
+        more: [[WORDS, wordsFor(p.door)], [DESC, t(`${said}.desc`)]],
+        place: here(`door-${p.door}`),
       });
       continue;
     }
@@ -132,7 +142,7 @@ async function cardFeatures(chapter: ChapterId, c: Card, ff: FirefoxHost | null,
   return out;
 }
 
-export async function gather(ff: FirefoxHost | null | undefined, nameOf: (c: Card) => Promise<string>): Promise<Feature[]> {
+export async function gather(ff: FirefoxHost | null | undefined, nameOf: (c: Card) => string): Promise<Feature[]> {
   const win = (window as any).browsingContext?.topChromeWindow;
   const cards = await Promise.all(CHAPTERS.flatMap((ch) => ch.cards.map((c) => cardFeatures(ch.id, c, ff ?? null, nameOf))));
   return [...cards.flat(), ...menuFeatures(win)];

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fold, hasKanji, units } from "../src/find/reading.ts";
 import { type Doc, indexOf, piecesIn, search, settled } from "../src/find/match.ts";
-import { CHAPTERS } from "../src/chapters.ts";
+import { CHAPTERS, DOORS } from "../src/chapters.ts";
 import { rowsOf, textOf } from "../src/firefox/host.ts";
 import { phrases } from "../../shared/nora-ui/words.ts";
 
@@ -110,7 +110,7 @@ test("noraneko が書いた字の漢字は、全部読める(だめなら npm ru
 test("言いかえの行き先が、どれもある", () => {
   const prefs = readFileSync(at("../src/lib/prefs.ts"), "utf8");
   const headless = readFileSync(at("headless/find.js"), "utf8"); // メニューの名前は、動いている窓で確かめる
-  const cards = CHAPTERS.flatMap((c) => c.cards.map((k) => k.id));
+  const cards = [...CHAPTERS.flatMap((c) => c.cards.map((k) => k.id)), ...Object.keys(DOORS)];
   for (const lang of ["ja-JP", "en-US"]) {
     const lost = Object.keys(pages(lang).settings.find.words).filter((id) =>
       !cards.includes(id) && !prefs.includes(`.${id}" }`) && !headless.includes(`"${id}"`));

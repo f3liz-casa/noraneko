@@ -6,9 +6,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { configModulesFrom, pickRows, readHead, untitled } from "../src/firefox/host.ts";
+import { configModulesFrom, headed, pickRows, readHead, untitled } from "../src/firefox/host.ts";
 import { DRAWN, HIDDEN } from "../src/firefox/groups.ts";
-import { type Card, chapterOf, CHAPTERS, MOVED, ownOf, partsOf, PLACED, TAKEN } from "../src/chapters.ts";
+import { type Card, chapterOf, CHAPTERS, DOORS, doorsOf, MOVED, ownOf, partsOf, PLACED, TAKEN, TOPICS } from "../src/chapters.ts";
 import { OWN_PREFS } from "../src/lib/prefs.ts";
 
 const XHTML = `
@@ -58,6 +58,7 @@ const once = (xs: string[], what: string) => assert.deepEqual(xs.filter((x, i) =
 test("どの設定も、一つの場所にだけある", () => {
   once(cards.map((c) => c.id), "一枚の名前");
   once(cards.flatMap(ownOf), "noraneko の行");
+  assert.deepEqual(cards.flatMap(doorsOf).sort(), Object.keys(DOORS).sort(), "入口は、どれも一つずつ");
   once(Object.entries(TAKEN).flatMap(([g, rows]) => rows.map((r) => `${g}.${r}`)), "Firefox の行");
   for (const id of HIDDEN) assert.ok(!PLACED.includes(id), `${id} は章にも HIDDEN にもある`);
 });
@@ -72,11 +73,25 @@ test("noraneko の行は、全部どこかに置いてある", () => {
   assert.deepEqual(OWN_PREFS.map((p) => p.key).sort(), cards.flatMap(ownOf).sort());
 });
 
+test("章の中は話題でまとまり、話題の順は、どの章でも同じ", () => {
+  const order = Object.keys(TOPICS);
+  for (const c of CHAPTERS) {
+    const at = c.cards.map((k) => order.indexOf(k.topic));
+    assert.deepEqual(at, at.toSorted((a, b) => a - b), c.id);
+  }
+});
+
 test("章と、題を付けた一枚と、noraneko の行に、どの言葉でも字がある", () => {
   for (const lang of ["ja-JP", "en-US"]) {
     const { settings } = JSON.parse(readFileSync(join(import.meta.dirname, "../../../i18n", lang, "pages.json"), "utf8"));
     for (const c of CHAPTERS) assert.ok(settings.chapter[c.id]?.title && settings.chapter[c.id].hint, `${lang} ${c.id}`);
     assert.deepEqual(Object.keys(settings.card).sort(), cards.filter((c) => c.titled).map((c) => c.id).sort(), lang);
+    for (const c of CHAPTERS) for (const id of c.faces) {
+      assert.ok(c.cards.some((k) => k.id === id) && (settings.card[id] ?? settings.plain[id]?.label), `${lang} ${c.id}: 扉に出せない ${id}`);
+    }
+    for (const id of Object.keys(settings.plain)) assert.ok(cards.some((c) => !c.titled && c.id === id), `${lang}: 替える相手が無い ${id}`);
+    for (const id of Object.keys(settings.hint)) assert.ok(cards.some((c) => c.titled && c.id === id), `${lang}: 添える相手が無い ${id}`);
+    for (const id of Object.keys(DOORS)) assert.ok(settings.door[id]?.label && settings.door[id].desc, `${lang} ${id}`);
     assert.deepEqual(Object.keys(settings.pref).sort(), OWN_PREFS.map((p) => p.text.split(".").at(-1)!).sort(), lang);
   }
 });
@@ -109,4 +124,15 @@ test("題が二重にならない", () => {
   const box = { id: "box", l10nId: "inner", control: "moz-fieldset", items: inner };
   assert.deepEqual(untitled({ l10nId: "head", headingLevel: 2, items: [box] }), { items: inner });
   assert.deepEqual(untitled({ l10nId: "head", items: [box, { id: "c" }] }), { items: [box, { id: "c" }] }, "ほかの行と並ぶなら、見出しは要る");
+});
+
+test("題だけを替える。絵もそろえる。行と「詳細情報」は、Firefox のまま", () => {
+  const items = [{ id: "a" }];
+  const own = { l10nId: "head", iconSrc: "old", supportPage: "help", controlAttrs: { x: 1 }, items };
+  assert.deepEqual(headed(own, { icon: "i" }), { ...own, iconSrc: "i" });
+  const text = { label: "題", desc: "説明" };
+  assert.deepEqual(headed(own, { icon: "i", text }), { iconSrc: "i", supportPage: "help", controlAttrs: { x: 1, ".label": "題", ".description": "説明" }, items });
+  const inner = { items: [{ id: "f", headingLevel: 2, l10nId: "head", items }, { id: "b" }] };
+  assert.deepEqual(headed(inner, { icon: "i", text }).items, [{ id: "f", headingLevel: 2, iconSrc: "i", items, controlAttrs: { ".label": "題", ".description": "説明" } }, { id: "b" }]);
+  assert.equal(inner.items[0].l10nId, "head", "Firefox の定義には触らない");
 });

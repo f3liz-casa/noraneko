@@ -26,7 +26,7 @@ export interface Hit<D extends Doc> {
   marks: [number, number][];
 }
 
-const TITLE = 10;
+export const TITLE = 10;
 const HIRAGANA = /^\p{Script=Hiragana}$/u;
 
 /** それだけでは手がかりにならない言葉(助詞と助動詞など。fold した形で)。問いの頭にあるときは落とさない */

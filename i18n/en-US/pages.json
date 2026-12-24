@@ -9,6 +9,9 @@
     "title": "Settings",
     "question": "How should the cat behave?",
     "readOnly": "No privileges here, so you can only look",
+    "lobby": {
+      "drops": "Add something to the cat (Drops)"
+    },
     "find": {
       "label": "Find a feature",
       "title": "Matches for “{q}”",
@@ -81,7 +84,9 @@
         "links": "open in new tab, new window, switch right away, background",
         "savedPasswords": "login, view passwords, forgot",
         "passwordSafety": "primary password, lock, leaked",
-        "requests": "extensions, install, open in app"
+        "requests": "extensions, install, open in app",
+        "here": "settings page entrance",
+        "ai": "artificial intelligence chatbot summarize generate ChatGPT Claude Gemini turn off disable"
       }
     },
     "chapter": {
@@ -107,15 +112,97 @@
       "passwords": "Remembering passwords",
       "translations": "Translation",
       "savedPasswords": "Remembered passwords",
-      "containers": "Containers",
-      "cat": "The cat’s helping paws",
+      "containers": "Keep accounts apart",
       "newtab": "The new tab view",
       "tabs": "How tabs behave",
       "passwordSafety": "Keeping passwords safe",
-      "requests": "What sites may ask"
+      "requests": "What sites may ask",
+      "downloads": "Where downloads go",
+      "here": "About this page",
+      "more": "Other Firefox settings"
     },
-    "newtab": {
-      "hint": "What to show and the wallpaper are set from the new tab's own button."
+    "plain": {
+      "appearance": {
+        "label": "Light or dark"
+      },
+      "windowDensity": {
+        "label": "How tightly toolbars are packed"
+      },
+      "browserLayout": {
+        "label": "Where tabs sit"
+      },
+      "homepage": {
+        "label": "The page you start on"
+      },
+      "defaultEngine": {
+        "label": "Your usual search engine"
+      },
+      "etpStatus": {
+        "label": "Stop ads from following you",
+        "desc": "Blocks what records your visits from site to site. Firefox calls this “{name}”."
+      },
+      "zoom": {
+        "label": "Page size"
+      },
+      "searchSuggestions": {
+        "label": "Search suggestions as you type"
+      },
+      "firefoxSuggest": {
+        "label": "What the address bar shows"
+      },
+      "permissions": {
+        "label": "What sites are allowed to do"
+      },
+      "cookiesAndSiteData": {
+        "label": "What sites left behind",
+        "desc": "Sign-in marks (cookies) and copies kept for speed (cache). Clearing them signs you out of some sites."
+      },
+      "siteContainers": {
+        "label": "Sites that always open in one container"
+      },
+      "motionAndLink": {
+        "label": "Motion and underlines"
+      },
+      "contrast": {
+        "label": "Text and background colors"
+      },
+      "media": {
+        "label": "Watch while doing something else"
+      },
+      "pageNavigation": {
+        "label": "Moving around a page with keys"
+      },
+      "searchShortcuts": {
+        "label": "More ways to search"
+      },
+      "addressBarNavigation": {
+        "label": "The Tab key in the address bar"
+      },
+      "applications": {
+        "label": "Which app opens a file"
+      },
+      "httpsOnly": {
+        "label": "Pause before unencrypted sites",
+        "desc": "Asks before opening a site others could read along the way. Firefox calls this “{name}”."
+      },
+      "browsingProtection": {
+        "label": "Stop dangerous sites and files"
+      },
+      "dataCollection": {
+        "label": "Data collection"
+      },
+      "dnsOverHttps": {
+        "label": "Keep where you go from your internet provider",
+        "desc": "Encrypts the lookup that finds a site’s address. Firefox calls this “{name}”."
+      },
+      "networkProxy": {
+        "label": "Go through a work or school network",
+        "desc": "Only if someone asked you to. Firefox calls this “{name}”."
+      }
+    },
+    "hint": {
+      "newtab": "What to show and the wallpaper are set from the new tab's own button.",
+      "containers": "Stay signed in to one site twice, say for work and for yourself. Each “container” keeps its own."
     },
     "pref": {
       "desk": {
@@ -148,7 +235,7 @@
       },
       "same": {
         "label": "After three matching answers, ask about other sites too",
-        "desc": "Only once, in a small popup, when you set the same size or turn down the same request on three sites. Even when off, it still shows at the top of Settings."
+        "desc": "Only once, in a small popup, when you set the same size or turn down the same request on three sites. Even when off, it still shows when you open Settings."
       },
       "light": {
         "label": "Veranda light",
@@ -161,6 +248,10 @@
       "offerTranslation": {
         "label": "Ask to translate pages in other languages",
         "desc": "Even when off, you can always translate from the address bar icon."
+      },
+      "menu": {
+        "label": "Open this page from “Settings” in the menu",
+        "desc": "When off, the menu opens Firefox’s own settings as always."
       }
     },
     "same": {
@@ -216,17 +307,8 @@
         "done": "You won’t be asked to save passwords."
       }
     },
-    "more": {
-      "title": "Other Firefox settings",
-      "label": "Everything not here is in Firefox's own settings",
-      "desc": "Passwords, sync, updates and more. Opens in a new tab.",
-      "open": "Open Firefox settings"
-    },
     "ff": {
       "loading": "Reading Firefox's settings…"
-    },
-    "group": {
-      "dataCollection": "Data collection"
     },
     "check": {
       "title": "Privilege check",
@@ -249,6 +331,17 @@
       "missingDesc": "A group or row was renamed or removed. Fix chapters.ts.",
       "inProgress": "Groups held back while being redone: {n}",
       "inProgressDesc": "Firefox marks them inProgress. They show by themselves once done."
+    },
+    "door": {
+      "open": "Open in Firefox’s settings",
+      "ai": {
+        "label": "AI features",
+        "desc": "Off from the start; only translation works. If you come to want another, turn it on in Firefox’s settings, one by one."
+      },
+      "firefox": {
+        "label": "Everything not here is in Firefox's own settings",
+        "desc": "Passwords, sync, updates and more. Opens in a new tab."
+      }
     }
   },
   "drops": {

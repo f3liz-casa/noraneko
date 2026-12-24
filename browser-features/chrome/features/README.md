@@ -8,6 +8,7 @@ features/
 ├── demo/           # plays a script with its own cursor and captions, driving the real UI
 ├── desk/           # gathers tabs by errand; the rest wait under "Later" (ADR 0014)
 ├── same-answer/    # after the same answer on three sites, asks once, in a small popup, about the other sites too (ADR 0022)
+├── settings-door/  # opt-in: "Settings" in the menu opens about:nora:settings (ADR 0023)
 ├── site-accounts/  # switch between containers for the current site (ADR 0010)
 ├── trackpad/       # inertia for the tab strip, swipe back to the opening tab (ADR 0017)
 ├── web-apps/       # open a page as an app, on Firefox's taskbar tabs (ADR 0016)

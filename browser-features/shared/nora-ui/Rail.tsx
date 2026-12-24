@@ -7,11 +7,14 @@
 // 言葉の切れ目(BudouX)を連れてくるので、部品(parts.tsx)とは分けてある。一覧の無い頁は読まない。
 
 import { Fragment, type ComponentChildren } from "preact";
+import { Icon } from "./parts.tsx";
 import { phrases } from "./words.ts";
 
 export type RailItem = {
   id: string;
   label: string;
+  /** 頭の絵。"" なら、絵の分だけ空けて字をそろえる */
+  icon?: string;
   href?: string;
   onClick?: () => void;
   current?: boolean;
@@ -60,7 +63,8 @@ const words = (text: string): ComponentChildren =>
 function RailLink({ item, depth }: { item: RailItem; depth: number }) {
   const inner = (
     <>
-      <span>{words(item.label)}</span>
+      {item.icon !== undefined && <Icon src={item.icon} />}
+      <span class="nu-rail-label">{words(item.label)}</span>
       {item.badge ? <span class="nu-mark caution">{item.badge}</span>
         : item.n !== undefined ? <span class="nu-n">{item.n}</span> : null}
     </>
