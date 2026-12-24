@@ -12,6 +12,7 @@ import {
   defineParent,
   type ActorMeta,
 } from "../_shared/defineActor.ts";
+import { UNSENT_ROWS, withoutRows } from "./unsent.ts";
 
 export const meta: ActorMeta = {
   id: "about-preferences@noraneko.app",
@@ -35,7 +36,31 @@ export const parent = defineParent({
   },
 });
 
+/**
+ * 送っていない利用データの行を、「データの収集」から外す(docs/decisions/0011)。
+ * 読む前でも描いたあとでも、同じ所(initSettingGroup)を通して置き直す。161 までの形(XUL の行)には無い
+ */
+function dropUnsent(): void {
+  const win = window as any;
+  const { AppConstants } = win.ChromeUtils.importESModule("resource://gre/modules/AppConstants.sys.mjs");
+  const groups = win.SettingGroupManager;
+  if (AppConstants.MOZILLA_OFFICIAL || !groups) return;
+  const drop = (id: string) => {
+    if (id !== "dataCollection") return;
+    Object.assign(groups.get(id), withoutRows(groups.get(id), UNSENT_ROWS));
+    for (const el of document.querySelectorAll<any>(`setting-group[groupid="${id}"]`)) if (el.config) el.config = { ...groups.get(id) };
+  };
+  if (groups.has("dataCollection")) drop("dataCollection");
+  else groups.onRegister?.(drop); // 節を開くまで読まないことがある
+}
+
 export const content = defineContent<typeof parent>((parent) => {
+  try {
+    dropUnsent();
+  } catch (e) {
+    console.error("[about-preferences] 送っていない行を外せなかった", e);
+  }
+
   const navRoot = document?.querySelector("#categories");
   if (!navRoot || document.querySelector("#category-nora-link")) return;
 
