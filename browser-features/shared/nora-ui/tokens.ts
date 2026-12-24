@@ -4,7 +4,7 @@
 // 決まり(docs/decisions/0009)は「伝わるデザイン」(tsutawarudesign.com)から:
 //
 //   色      一枚のページに 4 色まで: 紙(背景)・墨(文字)・ページの色・強調(桃)。
-//           赤と緑で意味を分けない。うまくいった = 水色と ✓、気をつけて = 桃と !。言葉も必ず添える。
+//           赤と緑で意味を分けない。うまくいった = 水色と ✓ の絵、気をつけて = 桃と ! の絵(ICON)。言葉も必ず添える。
 //           背景はほぼ無彩色。色の地が欲しいときは灰色(「裏」がそれ)。
 //   文字組み 日本語は行間 1.75・字間 0.04em。英語と pref の名前は字間 0。左揃え。語の途中で切らない。
 //   形      まとまりは薄い塗りと余白で。枠線・罫線・影は使わない。角丸は外 12px・内 8px の二つ。
@@ -53,6 +53,26 @@ const pageRules = (Object.entries(PAGE_TINT) as [PageName, Tint][])
   .join("\n");
 
 const tintClasses = TINTS.map((t) => `.nu-tint-${t} { background: var(--${t}); color: var(--${t}-ink); }`).join("\n");
+
+/**
+ * 印の絵(✓ と !)。字の「✓」「!」は書体ごとに形も太さも違い、BIZ UDPゴシック では小さく沈んでいた。
+ * 絵にして、色は字の色(currentColor)をそのまま使う ── 意味は今までどおり、色だけに頼らない:
+ * うまくいった = 丸の中の ✓、気をつけて = 三角の中の !。どちらも言葉を必ず添える。
+ *
+ * 使いかた: 印を出したい要素の ::before に `${ICON}` を書き、`--nu-icon` で絵を選ぶ。
+ */
+const svg = (d: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill-rule='evenodd' d='${d}'/></svg>`)}")`;
+export const ICON_OK = svg(
+  "M8 .5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15Zm3.53 4.72a.9.9 0 0 0-1.27 0L7 8.48 5.74 7.22a.9.9 0 1 0-1.27 1.27l1.9 1.9a.9.9 0 0 0 1.27 0l3.9-3.9a.9.9 0 0 0 0-1.27Z",
+);
+export const ICON_CAUTION = svg(
+  "M8 .9c.52 0 1 .28 1.26.73l6.3 10.94c.56.97-.14 2.18-1.26 2.18H1.7c-1.12 0-1.82-1.21-1.26-2.18L6.74 1.63C7 1.18 7.48.9 8 .9Zm-.95 4.3.25 5.1h1.4l.25-5.1Zm.95 6.15a.95.95 0 1 0 0 1.9.95.95 0 0 0 0-1.9Z",
+);
+/** ::before に書く形。大きさは字に合わせる(1.05em)。字が無い印(絵だけ)は .bare で隙間を消す */
+export const ICON = `content: ""; display: inline-block; flex: none; width: 1.05em; height: 1.05em; margin-inline-end: 0.32em;
+  vertical-align: -0.17em; background: currentColor;
+  -webkit-mask: var(--nu-icon) center / contain no-repeat; mask: var(--nu-icon) center / contain no-repeat;`;
 
 export const css = `
 :root {
@@ -170,11 +190,12 @@ code, kbd, pre, .nu-latin { font-family: var(--mono); letter-spacing: 0; }
 /* 印。色だけに頼らない: いつも形と言葉と一緒 */
 .nu-mark { font-size: 0.84rem; font-weight: var(--bold); }
 .nu-mark.ok { color: var(--ok-ink); }
-.nu-mark.ok::before { content: "✓ "; }
+.nu-mark.ok { --nu-icon: ${ICON_OK}; }
+.nu-mark.ok::before, .nu-mark.caution::before, .nu-caution::before { ${ICON} }
+.nu-mark.bare::before { margin-inline-end: 0; }
 .nu-mark.caution { color: var(--accent-ink); }
-.nu-mark.caution::before { content: "! "; }
+.nu-mark.caution, .nu-caution { --nu-icon: ${ICON_CAUTION}; }
 .nu-caution { background: var(--accent); color: var(--accent-ink); border-radius: var(--r-in); padding: 0.7rem 0.9rem; font-size: 0.9rem; }
-.nu-caution::before { content: "! "; font-weight: var(--bold); }
 
 /* ボタン。主はページの色の塗り(濃い塗りや強いコントラストは避ける) */
 .nu-btn { font: inherit; font-size: 0.9rem; padding: 0.45rem 1rem; border-radius: var(--r-in); border: 0;
