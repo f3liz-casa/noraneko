@@ -169,7 +169,7 @@
         "label": "Text and background colors"
       },
       "media": {
-        "label": "Watch while doing something else"
+        "label": "Keep a video playing while you do something else"
       },
       "pageNavigation": {
         "label": "Moving around a page with keys"
@@ -245,11 +245,15 @@
       },
       "cat": {
         "label": "Napping cat",
-        "desc": "A cat sleeps on the place you opened most recently."
+        "desc": "A cat sleeps on the place you opened most recently, and at the bottom of the small video window when it is paused."
       },
       "offerTranslation": {
         "label": "Ask to translate pages in other languages",
         "desc": "Even when off, you can always translate from the address bar icon."
+      },
+      "pip": {
+        "label": "Bigger buttons in the middle of the small video window",
+        "desc": "Pause and move the pointer away, and the buttons clear off the picture. Turn this off to keep Firefox’s own window. Applies to the next one you open."
       },
       "menu": {
         "label": "Open this page from “Settings” in the menu",

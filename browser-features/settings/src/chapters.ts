@@ -122,7 +122,7 @@ export const CHAPTERS: Chapter[] = [
         rest("tabs"),
       ),
     ),
-    on("media", "media"),
+    on("media", { id: "media", titled: false, parts: [...rest("media"), ...own("noraneko.pip.enabled")] }),
     on("hands", "keyboardShortcuts", "pageNavigation", "keyboardAndScrolling"),
     on("find", "searchShortcuts"),
     on("words", "spellCheck"),
